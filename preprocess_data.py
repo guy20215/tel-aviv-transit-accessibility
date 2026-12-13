@@ -1,18 +1,21 @@
 # -*- coding: utf-8 -*-
 """
-preprocess_data.py
+preprocess_data.py (v2)
 עיבוד מוקדם (Pre-processing) מלא לדאשבורד הנגישות לתחבורה ציבורית בתל אביב-יפו
 =============================================================================
 משלב את:
   1. מפקד האוכלוסין 2022 (מפקד אוכלוסין.xlsx) - 57 יחידות מפקד
   2. תוצאות מודל הנגישות המשוקלל (access_scores) מתוך מחברת הניתוח (GTFS + GIS 511/512/611)
-  3. ספירת תחנות אוטובוס ורכבת/רק"ל לשכונה (BusStops_Count_per_Nieghborhood_CSV.csv, Train Stations Count...)
-  4. מאגר 39,401 בתי העסק (Business_TLV_csv.csv) ו-1,279 תחנות האוטובוס (Bus_Stops_TLV.csv)
-     לחישוב מרחק אווירי מדויק לתחנה הקרובה וכמות תחנות ברדיוס 400 מ' באמצעות cKDTree.
+  3. ספירת תחנות אוטובוס ורכבת/רק"ל לשכונה
+  4. מאגר 39,401 בתי העסק ו-1,279 תחנות האוטובוס:
+     - מרחק אווירי לתחנה הקרובה + תחנות ב-400 מ' (cKDTree)
+     - חישוב עסקי הייטק וידע (hitech_count, hitech_pcnt)
+     - חישוב עסקי תעשייה, מלאכה ומפעלים (industry_count, industry_pcnt) להשוואת "הייטק מול מפעלים"
+     - חישוב ציונים מנורמלים 0-100 עבור דירוג השכונות המשוקלל האינטראקטיבי והשוואת "כחול/ורוד"
 
 פלט:
-  - neighborhoods_summary.csv : טבלה מאוחדת של 57 השכונות עם כל המדדים
-  - dashboard_data.json       : קובץ JSON מובנה ומותאם לדאשבורד הווב (index.html)
+  - neighborhoods_summary.csv
+  - dashboard_data.json
 """
 
 import json
@@ -23,11 +26,7 @@ from io import StringIO
 import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
-from scipy.stats import spearmanr
 
-# ------------------------------------------------------------------------------
-# קואורדינטות מרכזי שכונות תל אביב-יפו (WGS84) וחלוקה ל-5 אזורים גיאוגרפיים
-# ------------------------------------------------------------------------------
 NBHD_GEO = {
     'גלילות, צוקי אביב ואזור שדה דב': (32.1260, 34.7910, 'צפון עבר הירקון'),
     'נופי ים': (32.1180, 34.7835, 'צפון עבר הירקון'),
@@ -97,8 +96,15 @@ HITECH_CATS = {
 
 NON_WORKPLACE = {
     'חדר טרנספורמציה', 'חניונים במבנה ללא תשלום', 'חנות סגורה',
-    'בתי כנסת', 'מתקן תקשורת', 'חניון בתשלום'
+    'בתי כנסת', 'מתקן תקשורת', 'חניון בתשלום', 'תעשיה ומלאכה - סגור'
 }
+
+
+def is_industry_factory(cat):
+    c = str(cat)
+    if 'סגור' in c or 'מפעל הפיס' in c:
+        return False
+    return any(k in c for k in ['תעשייה', 'תעשית', 'מלאכה', 'מוסך', 'מחסנים', 'נגרות', 'בית דפוס'])
 
 
 def norm_gis(s):
@@ -111,21 +117,21 @@ def map_sector(cat):
         return 'הייטק, פיננסים והנדסה'
     if c in NON_WORKPLACE or 'חניון' in c or 'טרנספורמציה' in c or 'סגור' in c:
         return 'תשתיות / לא עסק פעיל'
+    if is_industry_factory(c):
+        return 'תעשייה, מלאכה ולוגיסטיקה'
     if 'משרד' in c or 'עורכי דין' in c or 'ראיית חשבון' in c:
         return 'משרדים ושירותים מקצועיים'
-    if 'מסעדות' in c or 'קפה' in c or 'מזון' in c or 'מאפיה' in c or 'בר' in c or 'אוכל' in c:
+    if any(k in c for k in ['מסעדות', 'קפה', 'מזון', 'מאפיה', 'בר', 'אוכל']):
         return 'מסעדנות, קפה ומזון'
-    if 'תעשייה' in c or 'מלאכה' in c or 'מוסך' in c or 'מחסן' in c or 'מחסנים' in c or 'נגריה' in c:
-        return 'תעשייה, מלאכה ולוגיסטיקה'
-    if 'מרפאה' in c or 'רפוא' in c or 'בית מרקחת' in c or 'בריאות' in c or 'קופת חולים' in c:
+    if any(k in c for k in ['מרפאה', 'רפוא', 'בית מרקחת', 'בריאות', 'קופת חולים']):
         return 'בריאות ורפואה'
-    if 'בתי ספר' in c or 'גן ילדים' in c or 'חינוך' in c or 'מכללה' in c or 'אוניברסיטה' in c or 'מעון' in c:
+    if any(k in c for k in ['בתי ספר', 'גן ילדים', 'חינוך', 'מכללה', 'אוניברסיטה', 'מעון']):
         return 'חינוך והשכלה'
-    if 'מסחר' in c or 'חנות' in c or 'ביגוד' in c or 'תכשיטים' in c or 'סופרמרקט' in c:
+    if any(k in c for k in ['מסחר', 'חנות', 'ביגוד', 'תכשיטים', 'סופרמרקט']):
         return 'מסחר וקמעונאות'
-    if 'אמן' in c or 'גלריה' in c or 'סטודיו' in c or 'תרבות' in c or 'כושר' in c or 'ספורט' in c:
+    if any(k in c for k in ['אמן', 'גלריה', 'סטודיו', 'תרבות', 'כושר', 'ספורט']):
         return 'תרבות, אמנות וספורט'
-    if 'מספרה' in c or 'יופי' in c or 'שרותים' in c or 'שירותים' in c:
+    if any(k in c for k in ['מספרה', 'יופי', 'שרותים', 'שירותים']):
         return 'שירותים אישיים וכלליים'
     return 'אחר'
 
@@ -142,11 +148,18 @@ def extract_access_scores_from_notebook(nb_path):
     return df
 
 
+def minmax_100(series):
+    s = pd.to_numeric(series, errors='coerce')
+    mn, mx = s.min(), s.max()
+    if pd.isna(mn) or pd.isna(mx) or mx == mn:
+        return pd.Series(50.0, index=series.index)
+    return ((s - mn) / (mx - mn) * 100.0).round(1)
+
+
 def main():
-    # 1. Accessibility model results (exact values from Block 1+2 run)
     df_acc = extract_access_scores_from_notebook('ניתוח_מפקד_אוכלוסין_פרויקט_ויזואליזציה_כולל_מדד.ipynb')
 
-    # 2. Census 2022
+    # Census 2022
     df_raw = pd.read_excel('מפקד אוכלוסין.xlsx', header=None)
     en_idx = next(i for i, r in df_raw.iterrows() if 'shchuna' in [str(v).strip() for v in r.values])
     df_c = df_raw.iloc[en_idx + 1:].copy()
@@ -169,6 +182,7 @@ def main():
     df_c['Other_Transport_pcnt'] = (
         df_c['Motorcycle_pcnt'] + df_c['Taxi_pcnt'] + df_c['WorkPlace_pcnt'] + df_c['OtherVehicle_pcnt']
     ).round(1)
+    df_c['NonCar_Sustainable_pcnt'] = (df_c['PT_Public_pcnt'] + df_c['Active_Micro_pcnt']).round(1)
 
     def main_profile(r):
         vals = {
@@ -198,7 +212,6 @@ def main():
         / total_emp.replace(0, 1)
     ).round(0)
     df_c['monthly_median_wage'] = (df_c['weighted_median_wage'] / 12.0).round(0)
-
     df_c['high_status_occup_pcnt'] = (df_c['Occup1_pcnt'].fillna(0) + df_c['Occup2_pcnt'].fillna(0)).round(1)
     df_c['academic_pcnt'] = (df_c['Acadm1Cert_pcnt'].fillna(0) + df_c['Acadm2Cert_pcnt'].fillna(0)).round(1)
 
@@ -210,7 +223,7 @@ def main():
     df_c['living_standard'] = pd.qcut(df_c['socio_economic_score'], q=3, labels=['נמוכה', 'בינונית', 'גבוהה']).astype(str)
     df_c['walk_see_pcnt'] = (df_c['walk5_pcnt'].fillna(0) + df_c['see5_pcnt'].fillna(0)).round(2)
 
-    # 3. Bus stops & Train/LRT stations per neighborhood
+    # Bus stops & train stations per neighborhood
     df_train_map = pd.read_csv('Train Stations Count per Neighborhood csv.csv')
     df_train_map.columns = df_train_map.columns.str.strip()
     df_train_map['Census_Unit'] = df_train_map['Census_Unit'].astype(str).str.strip()
@@ -234,7 +247,7 @@ def main():
     df_train_map['bus_stops_count'] = df_train_map['Census_Unit'].map(gis_bus)
     df_train_map['area_km2'] = (df_train_map['ShapeArea_m2'] / 1e6).round(3)
 
-    # 4. Spatial analysis of 39,401 businesses vs 1,279 bus stops
+    # Spatial analysis of 39,401 businesses vs 1,279 bus stops
     df_stops = pd.read_csv('Bus_Stops_TLV.csv')
     df_biz = pd.read_csv('Business_TLV_csv.csv')
 
@@ -252,9 +265,9 @@ def main():
     df_biz['stops_400m'] = counts_400
     df_biz['nearest_stop_name'] = df_stops['stop_name'].values[idxs]
     df_biz['is_hitech'] = df_biz['שימוש'].isin(HITECH_CATS)
+    df_biz['is_industry'] = df_biz['שימוש'].apply(is_industry_factory)
     df_biz['sector'] = df_biz['שימוש'].apply(map_sector)
 
-    # Assign each business to nearest neighborhood centroid
     nbhd_names = list(NBHD_GEO.keys())
     nbhd_xy = np.array([[NBHD_GEO[n][0] * LAT_M, NBHD_GEO[n][1] * LON_M] for n in nbhd_names])
     tree_nbhd = cKDTree(nbhd_xy)
@@ -262,29 +275,28 @@ def main():
     df_biz['neighborhood'] = [nbhd_names[i] for i in nbhd_idx]
     df_biz['geo_zone'] = [NBHD_GEO[n][2] for n in df_biz['neighborhood']]
 
-    # Active workplaces (excluding infrastructure/closed shops)
     df_work = df_biz[df_biz['sector'] != 'תשתיות / לא עסק פעיל'].copy()
 
-    # Aggregate businesses per neighborhood
     biz_nbhd = df_biz.groupby('neighborhood').agg(
         total_businesses=('זיהוי', 'count'),
         active_workplaces=('sector', lambda s: (s != 'תשתיות / לא עסק פעיל').sum()),
         hitech_count=('is_hitech', 'sum'),
+        industry_count=('is_industry', 'sum'),
         biz_median_dist_m=('nearest_stop_m', 'median'),
         biz_mean_stops_400m=('stops_400m', 'mean'),
         accessible_workplaces=('nearest_stop_m', lambda s: (s <= 150).sum()),
     ).reset_index()
     biz_nbhd['hitech_pcnt'] = (biz_nbhd['hitech_count'] / biz_nbhd['total_businesses'] * 100).round(1)
+    biz_nbhd['industry_pcnt'] = (biz_nbhd['industry_count'] / biz_nbhd['total_businesses'] * 100).round(1)
     biz_nbhd['biz_median_dist_m'] = biz_nbhd['biz_median_dist_m'].round(1)
     biz_nbhd['biz_mean_stops_400m'] = biz_nbhd['biz_mean_stops_400m'].round(1)
 
-    # 5. Master neighborhood merge
     df_m = df_c[[
         'shchuna', 'nameSchuna', 'pop_approx', 'age_median', 'WrkY_pcnt',
         'weighted_median_wage', 'monthly_median_wage', 'high_status_occup_pcnt',
         'academic_pcnt', 'HousingDens_avg', 'socio_economic_score', 'living_standard',
         'Car_Private_pcnt', 'PT_Public_pcnt', 'Bus_pcnt', 'Train_pcnt',
-        'Active_Micro_pcnt', 'Other_Transport_pcnt', 'Main_Transport_Profile',
+        'Active_Micro_pcnt', 'Other_Transport_pcnt', 'NonCar_Sustainable_pcnt', 'Main_Transport_Profile',
         'walk5_pcnt', 'see5_pcnt', 'hear5_pcnt', 'dress5_pcnt', 'remember5_pcnt', 'walk_see_pcnt'
     ]].merge(
         df_acc[['nameSchuna', 'Access_Score', 'Access_Level', 'c_service', 'c_supply', 'c_cover', 'c_prox', 'c_lanes']],
@@ -304,10 +316,26 @@ def main():
     df_m['Access_Level'] = df_m['Access_Level'].fillna('לא מדורגת')
     df_m['pop_approx'] = df_m['pop_approx'].round(0)
 
-    # Save master CSV
+    # Normalized 0-100 indices for Custom Weighted Ranker & Blue/Pink Composite Comparison
+    df_m['norm_access'] = df_m['Access_Score'].round(1)
+    df_m['norm_living'] = minmax_100(df_m['socio_economic_score'])
+    df_m['norm_employment'] = minmax_100(df_m['WrkY_pcnt'])
+    df_m['norm_noncar'] = minmax_100(df_m['NonCar_Sustainable_pcnt'])
+    df_m['norm_hitech'] = minmax_100(df_m['hitech_pcnt'].fillna(0))
+    df_m['norm_academic'] = minmax_100(df_m['academic_pcnt'].fillna(0))
+    df_m['norm_low_disability'] = (100.0 - minmax_100(df_m['walk_see_pcnt'])).round(1)
+    df_m['composite_default'] = (
+        0.30 * df_m['norm_access'] +
+        0.25 * df_m['norm_living'] +
+        0.20 * df_m['norm_employment'] +
+        0.15 * df_m['norm_noncar'] +
+        0.10 * df_m['norm_hitech']
+    ).round(1)
+    df_m['gap_blue_pink'] = (df_m['norm_access'] - df_m['norm_living']).round(1)
+
     df_m.to_csv('neighborhoods_summary.csv', index=False, encoding='utf-8-sig')
 
-    # 6. Business category accessibility distribution (top 15 employment categories)
+    # Business categories
     top_cats = [
         'מסחר בביגוד וטקסטיל', 'מסחר קמעוני כללי', 'משרד עורכי דין',
         'בתי קפה ומסעדות', 'בתי תוכנה', 'משרד לשירותים פיננסים',
@@ -336,7 +364,7 @@ def main():
         })
     cat_rows.sort(key=lambda x: x['median'])
 
-    # 7. Accessible Employment Hubs (Street + Neighborhood + Sector clusters for Task 4b)
+    # Accessible workplace hubs
     acc_lookup = df_m.set_index('nameSchuna')[['Access_Score', 'Access_Level', 'geo_zone']].to_dict('index')
     df_work['street_clean'] = df_work['שם רחוב'].astype(str).str.strip()
     hubs_grp = df_work[df_work['street_clean'].str.len() > 1].groupby(
@@ -350,7 +378,6 @@ def main():
         nearest_stop=('nearest_stop_name', lambda s: s.mode().iloc[0] if len(s.mode()) else ''),
     ).reset_index()
 
-    # Keep substantial hubs (>= 8 businesses on same street & sector)
     hubs_grp = hubs_grp[hubs_grp['biz_count'] >= 8].copy()
     hub_records = []
     for _, r in hubs_grp.iterrows():
@@ -374,13 +401,11 @@ def main():
         })
     hub_records.sort(key=lambda x: (-x['access_score'], x['avg_dist_m']))
 
-    # 8. Bus stops sample/full coordinates for optional map overlay
     stops_light = [
         {'lat': round(float(r['stop_lat']), 5), 'lon': round(float(r['stop_lon']), 5), 'name': str(r['stop_name'])}
         for _, r in df_stops.iterrows()
     ]
 
-    # 9. Clean JSON export (replace NaN with None)
     def clean_records(df_in):
         recs = df_in.to_dict(orient='records')
         out = []
@@ -398,7 +423,6 @@ def main():
             out.append(c)
         return out
 
-    # City-wide medians/averages (for reference lines)
     ranked = df_m[df_m['Access_Score'].notna()]
     city_stats = {
         'n_neighborhoods': int(len(df_m)),
@@ -408,6 +432,7 @@ def main():
         'total_bus_stops': int(len(df_stops)),
         'median_access': round(float(ranked['Access_Score'].median()), 1),
         'mean_access': round(float(ranked['Access_Score'].mean()), 1),
+        'mean_norm_living': round(float(ranked['norm_living'].mean()), 1),
         'median_wage': round(float(ranked['weighted_median_wage'].median()), 0),
         'median_walk_see': round(float(ranked['walk_see_pcnt'].median()), 2),
         'mean_disabilities': {
@@ -443,12 +468,11 @@ def main():
     with open('dashboard_data.json', 'w', encoding='utf-8') as f:
         json.dump(payload, f, ensure_ascii=False, separators=(',', ':'))
 
-    print("SUCCESS! Generated:")
-    print(f"  - neighborhoods_summary.csv ({len(df_m)} rows)")
-    print(f"  - dashboard_data.json ({os.path.getsize('dashboard_data.json')/1024:.1f} KB)")
-    print(f"  - workplace_hubs: {len(hub_records)} total, saved top 350")
-    print("City stats:", json.dumps(city_stats, ensure_ascii=False, indent=2))
-
+    print("Top High-Tech neighborhoods:")
+    print(ranked.nlargest(8, 'hitech_pcnt')[['nameSchuna', 'hitech_count', 'hitech_pcnt', 'industry_pcnt', 'Access_Score', 'norm_living']].to_string(index=False))
+    print("\nTop Industrial/Factory neighborhoods (>=100 businesses):")
+    print(ranked[ranked['total_businesses'] >= 100].nlargest(8, 'industry_pcnt')[['nameSchuna', 'industry_count', 'industry_pcnt', 'hitech_pcnt', 'Access_Score', 'norm_living']].to_string(index=False))
+    print(f"\nSaved dashboard_data.json ({os.path.getsize('dashboard_data.json')/1024:.1f} KB)")
 
 if __name__ == '__main__':
     main()
