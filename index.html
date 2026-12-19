@@ -329,7 +329,7 @@
     .viz1-side-limits .lbl { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; }
     .limit-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .viz1-chart-box { width: 100%; overflow: hidden; }
-    #chartViz1 { width: 100%; transition: opacity 0.18s ease; }
+    #chartViz1 { width: 100%; transition: opacity 0.2s ease; }
 
     /* ========= VIZ 2 ========= */
     .viz2-grid {
@@ -1044,6 +1044,7 @@ let isDark = false; // Default = White (Light Mode)
 
 let v1Limit = '5';
 let v1ScrollAnimId = null;
+let v1TransitionTimer = null;
 const V1_METRICS = [
   { key: 'access', col: 'norm_access',     label: 'נגישות תחבורתית', raw: 40, active: true, light: '#10559a', dark: '#4a9ae8' },
   { key: 'living', col: 'norm_living',     label: 'רמת חיים',         raw: 25, active: true, light: '#db4c77', dark: '#ec6b93' },
@@ -1055,6 +1056,7 @@ let tlvMap = null, miniMap = null;
 let mainTileLayer = null, miniTileLayer = null;
 let polyLayerGroup = null, bizLayerGroup = null, miniPolyGroup = null, miniDotMarker = null;
 let pinCanvasRenderer = null;
+let mapBoundsTimer = null;
 let selectedFilter = { type: 'ALL', id: 'ALL', label: 'הכל (כל בתי העסק הפעילים)' };
 let zoomedNbhdName = null;
 let useMapColorblindScale = false;
@@ -1296,29 +1298,34 @@ function switchViz1LimitSmooth(newLimit) {
   v1Limit = newLimit;
   document.querySelectorAll('[data-v1limit]').forEach(b => b.classList.toggle('active', b.dataset.v1limit === newLimit));
 
+  if (v1TransitionTimer) { clearTimeout(v1TransitionTimer); v1TransitionTimer = null; }
+  if (v1ScrollAnimId) { cancelAnimationFrame(v1ScrollAnimId); v1ScrollAnimId = null; }
+
   const v1Section = document.getElementById('viz1');
   const chartBox = document.getElementById('viz1ChartBox');
   const chartDiv = document.getElementById('chartViz1');
 
-  // Lock current height BEFORE scrolling so the layout NEVER collapses mid-scroll (eliminating the Viz 2 jump!)
+  // Always apply the same smooth fade-out -> update -> fade-in whether centered or scrolled
   const oldHeight = chartDiv.offsetHeight || 430;
   const targetY = Math.max(0, v1Section.getBoundingClientRect().top + window.scrollY - 76);
   const needScroll = Math.abs(window.scrollY - targetY) > 18;
 
-  if (needScroll) {
-    chartBox.style.minHeight = oldHeight + 'px';
-    chartDiv.style.opacity = '0.25';
-    smoothScrollToY(targetY, 300, () => {
-      safeRun('viz1', renderViz1);
-      chartBox.style.minHeight = '';
-      requestAnimationFrame(() => { chartDiv.style.opacity = '1'; });
-    });
-  } else {
-    chartDiv.style.opacity = '0.35';
+  chartBox.style.minHeight = oldHeight + 'px';
+  chartDiv.style.opacity = '0.2';
+
+  const finishTransition = () => {
+    v1TransitionTimer = null;
+    safeRun('viz1', renderViz1);
+    chartBox.style.minHeight = '';
     requestAnimationFrame(() => {
-      safeRun('viz1', renderViz1);
       requestAnimationFrame(() => { chartDiv.style.opacity = '1'; });
     });
+  };
+
+  if (needScroll) {
+    smoothScrollToY(targetY, 280, finishTransition);
+  } else {
+    v1TransitionTimer = setTimeout(finishTransition, 200);
   }
 }
 
@@ -1501,9 +1508,14 @@ function initLeafletMaps() {
     maxZoom: 18,
     maxBounds: TLV_BOUNDS,
     maxBoundsViscosity: 1.0,
-    preferCanvas: true,
+    preferCanvas: false,
   });
-  pinCanvasRenderer = L.canvas({ padding: 0.5 });
+  // Dedicated pane for business pins so its canvas NEVER blocks neighborhood polygon clicks in city view
+  const pinsPane = tlvMap.createPane('bizPinsPane');
+  pinsPane.style.zIndex = 450;
+  pinsPane.style.display = 'none';
+  pinsPane.style.pointerEvents = 'none';
+  pinCanvasRenderer = L.canvas({ pane: 'bizPinsPane', padding: 0.5 });
 
   const bm = BASEMAPS[currentBasemap];
   mainTileLayer = L.tileLayer(bm.url, { attribution: bm.attrib, maxNativeZoom: bm.maxNativeZoom, maxZoom: 19 }).addTo(tlvMap);
@@ -1538,6 +1550,7 @@ function initLeafletMaps() {
 
   document.getElementById('btnBackToCity').addEventListener('click', exitNeighborhoodZoom);
   document.getElementById('miniInsetTitle').addEventListener('click', exitNeighborhoodZoom);
+  miniMap.on('click', exitNeighborhoodZoom);
   document.querySelectorAll('[data-basemap]').forEach(btn => {
     btn.addEventListener('click', () => setBasemap(btn.dataset.basemap));
   });
@@ -1553,6 +1566,11 @@ function refreshMapView() {
   bizLayerGroup.clearLayers();
 
   const isZoomed = zoomedNbhdName !== null;
+  const pinsPane = tlvMap.getPane('bizPinsPane');
+  if (pinsPane) {
+    pinsPane.style.display = isZoomed ? '' : 'none';
+    pinsPane.style.pointerEvents = isZoomed ? 'auto' : 'none';
+  }
 
   RAW.neighborhoods.forEach((nb, nbIdx) => {
     if (!Array.isArray(nb.polygon) || nb.polygon.length < 3) return;
@@ -1594,6 +1612,8 @@ function refreshMapView() {
 function zoomIntoNeighborhood(nbIdx) {
   const nb = RAW.neighborhoods[nbIdx];
   zoomedNbhdName = nb.nameSchuna;
+  if (mapBoundsTimer) { clearTimeout(mapBoundsTimer); mapBoundsTimer = null; }
+  tlvMap.closePopup();
 
   tlvMap.setMaxBounds(null);
   tlvMap.setMinZoom(11);
@@ -1601,7 +1621,9 @@ function zoomIntoNeighborhood(nbIdx) {
   const nbBounds = L.latLngBounds([minLat, minLon], [maxLat, maxLon]);
   tlvMap.fitBounds(nbBounds, { padding: [36, 36], maxZoom: 16 });
 
-  setTimeout(() => {
+  mapBoundsTimer = setTimeout(() => {
+    mapBoundsTimer = null;
+    if (zoomedNbhdName !== nb.nameSchuna) return;
     const fittedZoom = tlvMap.getZoom();
     tlvMap.setMinZoom(Math.max(13, fittedZoom - 1));
     tlvMap.setMaxBounds(nbBounds.pad(0.25));
@@ -1663,6 +1685,7 @@ function renderNeighborhoodPins(nbIdx) {
     const lvlCls = score >= 58.6 ? 'biz-badge-high' : score >= 43.6 ? 'biz-badge-mid' : 'biz-badge-low';
 
     const mk = L.circleMarker([lat, lon], {
+      pane: 'bizPinsPane',
       renderer: pinCanvasRenderer,
       radius: 5.8,
       color: pinStroke,
@@ -1685,13 +1708,20 @@ function renderNeighborhoodPins(nbIdx) {
 }
 
 function exitNeighborhoodZoom() {
+  if (zoomedNbhdName === null) return;
   zoomedNbhdName = null;
+  if (mapBoundsTimer) { clearTimeout(mapBoundsTimer); mapBoundsTimer = null; }
+  tlvMap.closePopup();
   document.getElementById('mapTopBar').classList.remove('visible');
   document.getElementById('miniInsetWrap').classList.remove('visible');
   tlvMap.setMaxBounds(null);
   tlvMap.setMinZoom(11);
   tlvMap.fitBounds(TLV_BOUNDS, { padding: [8, 8] });
-  setTimeout(() => { tlvMap.setMaxBounds(TLV_BOUNDS); }, 320);
+  mapBoundsTimer = setTimeout(() => {
+    mapBoundsTimer = null;
+    if (zoomedNbhdName !== null) return;
+    tlvMap.setMaxBounds(TLV_BOUNDS);
+  }, 320);
   refreshMapView();
 }
 
