@@ -243,12 +243,12 @@
     }
     .seg-btn {
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 700;
       border: none;
       background: transparent;
       color: var(--text-muted);
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 8px;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -329,9 +329,9 @@
     .viz1-side-limits .lbl { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; }
     .limit-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .viz1-chart-box { width: 100%; overflow: hidden; }
-    #chartViz1 { width: 100%; }
+    #chartViz1 { width: 100%; transition: opacity 0.18s ease; }
 
-    /* ========= VIZ 2 (OSM REAL STREET MAP + DARK CSS FILTER) ========= */
+    /* ========= VIZ 2 ========= */
     .viz2-grid {
       display: grid;
       grid-template-columns: 310px 1fr;
@@ -416,6 +416,7 @@
     .map-legend-box h4 { margin: 0 0 6px; font-size: 0.82rem; font-weight: 800; }
     .leg-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
     .leg-box { width: 18px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
+    .leg-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.25); flex-shrink: 0; margin: 0 3px; }
 
     .map-stage {
       position: relative;
@@ -502,13 +503,16 @@
       color: #f1f5f9;
       border: 1px solid #484f58;
     }
-    .biz-popup { font-family: 'Heebo', sans-serif; direction: rtl; text-align: right; min-width: 215px; font-size: 0.82rem; }
+    .biz-popup { font-family: 'Heebo', sans-serif; direction: rtl; text-align: right; min-width: 220px; font-size: 0.82rem; }
     .biz-popup h4 { margin: 0 0 4px; font-size: 0.9rem; color: var(--cb-blue); }
     .biz-popup .bp-row { margin: 3px 0; }
-    .biz-badge-high {
+    .biz-badge {
       display: inline-block; padding: 1px 8px; border-radius: 999px;
-      background: #1b7837; color: #fff; font-weight: 700; font-size: 0.74rem;
+      color: #fff; font-weight: 700; font-size: 0.74rem;
     }
+    .biz-badge-high { background: #1b7837; }
+    .biz-badge-mid  { background: #ca8a04; }
+    .biz-badge-low  { background: #b82532; }
 
     /* ========= VIZ 3 ========= */
     .viz3-wrap { position: relative; }
@@ -518,7 +522,7 @@
       top: 18px;
       left: 24px;
       z-index: 30;
-      width: 280px;
+      width: 285px;
       background: var(--popup-bg);
       border: 2px solid var(--cb-purple);
       border-radius: 12px;
@@ -581,7 +585,7 @@
       border: 1px solid var(--surface);
     }
 
-    /* ========= VIZ 4 (CENTERED VERTICAL STACK WHEN BOTH SHOWN) ========= */
+    /* ========= VIZ 4 ========= */
     .viz4-compare-grid {
       display: flex;
       flex-direction: column;
@@ -723,7 +727,7 @@
         </p>
         <div class="hero-badges">
           <span class="h-badge">57 יחידות מפקד (56 מדורגות)</span>
-          <span class="h-badge">35,668 בתי עסק פעילים (12,015 בנגישות גבוהה)</span>
+          <span class="h-badge">35,668 בתי עסק פעילים (מדורגים מאדום לירוק)</span>
           <span class="h-badge">1,279 תחנות אוטובוס + נת"צ ורכבת</span>
         </div>
       </div>
@@ -820,7 +824,7 @@
           </div>
         </aside>
 
-        <div class="viz1-chart-box">
+        <div class="viz1-chart-box" id="viz1ChartBox">
           <div id="chartViz1"></div>
         </div>
       </div>
@@ -840,9 +844,13 @@
         <div>
           <span class="viz-kicker">ויזו 2 • מטלה 2 (חלופה 1 שנבחרה)</span>
           <h2>מפת נגישות בתי העסק לפי שכונה וקטגוריה</h2>
-          <p class="viz-sub">מפת רחובות נקייה של תל אביב-יפו (ללא אייקוני עסקים מרקע המפה) עם 57 שכונות צבועות לפי אחוז העסקים בעלי נגישות גבוהה. לחצו על שכונה להתמקדות, הצגת בתי העסק הנגישים ומפת-מיקום מוקטנת בפינה הימנית-תחתונה.</p>
+          <p class="viz-sub">השכונות צבועות לפי אחוז העסקים בנגישות גבוהה. לחיצה על שכונה מציגה את <strong>כל 35,668 בתי העסק הפעילים</strong> שבה, צבועים לפי סקאלת הנגישות מאדום (נמוכה) לירוק (גבוהה), וניתן להחליף בין מפת רקע נקייה למפה מפורטת עם מספרי בתים.</p>
         </div>
         <div class="btn-row">
+          <div class="seg-group" role="tablist" aria-label="בחירת מפת רקע">
+            <button class="seg-btn active" data-basemap="esri" type="button">🗺️ מפה נקייה (Esri)</button>
+            <button class="seg-btn" data-basemap="osm" type="button">🏠 מפה מפורטת עם סימונים (OSM)</button>
+          </div>
           <label class="btn" style="cursor:pointer;">
             <input type="checkbox" id="chkMapColorblind" /> פלטת עיוורי צבעים (סגול–ירוק)
           </label>
@@ -857,7 +865,7 @@
           <div class="cat-tree" id="catTree"></div>
 
           <div class="map-legend-box">
-            <h4>אחוז בתי עסק נגישים בשכונה</h4>
+            <h4 id="mapLegendTitle">אחוז בתי עסק בנגישות גבוהה בשכונה</h4>
             <div id="mapLegendRows"></div>
           </div>
         </aside>
@@ -879,8 +887,8 @@
 
       <div class="report-explain">
         <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת? (מטלה 2 — חלופה 1 מהדו"ח)</h4>
-        <p><strong>מה היא מציגה:</strong> מפה אינטראקטיבית של 57 שכונות תל אביב-יפו הצבועות לפי אחוז בתי העסק הנגישים לתחב"צ (לפי מספר תחנות האוטובוס ומרחקן הממוצע ברדיוס 400 מ'), בשילוב סינון היררכי לפי סוג העסק. לחיצה על שכונה מבצעת זום-אין, מציגה את העסקים הנגישים כנקודות עם פרטי כל עסק, ומעבירה את מפת העיר המוקטנת לפינה הימנית-תחתונה עם נקודה אדומה המסמנת את מיקום השכונה (במקום מיקום המשתמש הנוכחי, עליו ויתרנו משיקולי פרטיות והרשאות כפי שפורט בשלב 4).</p>
-        <p><strong>במה היא עוזרת:</strong> מאפשרת לתושבים — ובפרט לתושבים עם מוגבלויות — לזהות בקלות שכונות שבהן שיעור גבוה של עסקים נגישים לצורכי פנאי, שירותים ותעסוקה, ולמצוא בפועל בתי עסק ספציפיים מתאימים לפי קטגוריה, כתובת וציון נגישות.</p>
+        <p><strong>מה היא מציגה:</strong> מפה אינטראקטיבית של 57 שכונות תל אביב-יפו הצבועות לפי אחוז בתי העסק הנגישים לתחב"צ (לפי מספר תחנות האוטובוס ומרחקן הממוצע ברדיוס 400 מ'), בשילוב סינון היררכי לפי סוג העסק. לחיצה על שכונה מבצעת זום-אין, מציגה את <strong>כל בתי העסק הפעילים</strong> בשכונה כנקודות הצבועות מאדום לירוק לפי ציון הנגישות האישי שלהם, ומעבירה את מפת העיר המוקטנת לפינה הימנית-תחתונה עם נקודה אדומה המסמנת את מיקום השכונה.</p>
+        <p><strong>במה היא עוזרת:</strong> מאפשרת לתושבים — ובפרט לתושבים עם מוגבלויות — לזהות בקלות שכונות שבהן שיעור גבוה של עסקים נגישים לצורכי פנאי, שירותים ותעסוקה, ולהשוות בין כל בתי העסק בשכונה לפי קטגוריה, כתובת וציון נגישות.</p>
       </div>
     </section>
 
@@ -984,7 +992,7 @@
           </div>
           <div class="snakes-zone-pills" id="snakesZonePills"></div>
           <div id="chartViz4Snakes"></div>
-          <div class="snake-info-bar" id="snakeInfoBar">לחצו על אחד הקווים בגרף הנחשים כדי לבודד ולהשוות את כל הממוצעים של אותו אזור.</div>
+          <div class="snake-info-bar" id="snakeInfoBar">כל האזורים מוצגים יחד — לחצו על אחד הקווים או הכפתורים למעלה כדי להדגיש אזור מסוים.</div>
         </div>
       </div>
 
@@ -1035,6 +1043,7 @@ let RAW = null;
 let isDark = false; // Default = White (Light Mode)
 
 let v1Limit = '5';
+let v1ScrollAnimId = null;
 const V1_METRICS = [
   { key: 'access', col: 'norm_access',     label: 'נגישות תחבורתית', raw: 40, active: true, light: '#10559a', dark: '#4a9ae8' },
   { key: 'living', col: 'norm_living',     label: 'רמת חיים',         raw: 25, active: true, light: '#db4c77', dark: '#ec6b93' },
@@ -1043,19 +1052,31 @@ const V1_METRICS = [
 ];
 
 let tlvMap = null, miniMap = null;
+let mainTileLayer = null, miniTileLayer = null;
 let polyLayerGroup = null, bizLayerGroup = null, miniPolyGroup = null, miniDotMarker = null;
+let pinCanvasRenderer = null;
 let selectedFilter = { type: 'ALL', id: 'ALL', label: 'הכל (כל בתי העסק הפעילים)' };
 let zoomedNbhdName = null;
 let useMapColorblindScale = false;
+let currentBasemap = 'esri'; // 'esri' (clean) or 'osm' (detailed with house numbers & POIs)
 const TLV_BOUNDS = [[32.025, 34.736], [32.150, 34.855]];
 
-// Clean Esri World Street Map tiles — streets, Hebrew names & buildings WITHOUT OSM restaurant/cafe POI icons, NO API KEY required!
-const MAP_TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
-const MAP_ATTRIB = 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors';
+const BASEMAPS = {
+  esri: {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    attrib: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors',
+    maxNativeZoom: 18
+  },
+  osm: {
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attrib: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
+    maxNativeZoom: 19
+  }
+};
 
 let selectedV3Nbhd = null;
 let viz4Mode = 'bars';
-let selectedSnakeZone = 'מרכז העיר';
+let selectedSnakeZone = null; // Default = ALL zones shown equally (no pre-selection!)
 
 const ZONE_SNAKE_COLORS = {
   'מרכז העיר':        '#0072b2',
@@ -1065,7 +1086,6 @@ const ZONE_SNAKE_COLORS = {
   'יפו':              '#d55e00',
 };
 
-// Clean Plotly config — NO zoom/pan/box-select toolbar clutter!
 const CLEAN_PLOT_CFG = { responsive: true, displayModeBar: false, scrollZoom: false };
 
 function escAttr(s) {
@@ -1082,10 +1102,37 @@ function getThemeColors() {
   return isDark ? {
     paper: '#161b22', plot: '#161b22', text: '#f1f5f9', muted: '#cbd5e1', grid: '#30363d',
     line: '#f8fafc', blue: '#4a9ae8', pink: '#ec6b93', orange: '#f4b223', purple: '#9b72d4',
+    hoverBg: '#1e2633',
   } : {
     paper: '#ffffff', plot: '#ffffff', text: '#0f172a', muted: '#475569', grid: '#e2e8f0',
     line: '#0f172a', blue: '#10559a', pink: '#db4c77', orange: '#e69f00', purple: '#6b3fa0',
+    hoverBg: '#ffffff',
   };
+}
+
+// Smooth deterministic scroll helper (avoids layout collapse jumps!)
+function smoothScrollToY(targetY, duration, onComplete) {
+  if (v1ScrollAnimId) cancelAnimationFrame(v1ScrollAnimId);
+  const startY = window.scrollY;
+  const dist = targetY - startY;
+  if (Math.abs(dist) < 4 || duration <= 0) {
+    window.scrollTo({ top: targetY, behavior: 'instant' });
+    if (onComplete) onComplete();
+    return;
+  }
+  const startTime = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - startTime) / duration);
+    const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    window.scrollTo({ top: Math.round(startY + dist * ease), behavior: 'instant' });
+    if (t < 1) {
+      v1ScrollAnimId = requestAnimationFrame(step);
+    } else {
+      v1ScrollAnimId = null;
+      if (onComplete) onComplete();
+    }
+  }
+  v1ScrollAnimId = requestAnimationFrame(step);
 }
 
 function getComputedStats() {
@@ -1131,7 +1178,7 @@ function getZoneSummarySafe() {
 }
 
 // ============================================================================
-// VIZ 1: WEIGHTED NEIGHBORHOOD RANKER (EXPLICIT DYNAMIC HEIGHT, NO DEAD SPACE)
+// VIZ 1: WEIGHTED NEIGHBORHOOD RANKER (SILKY SYNCHRONIZED TRANSITION)
 // ============================================================================
 function getNormalizedWeights() {
   const sum = V1_METRICS.reduce((s, m) => s + (m.active ? m.raw : 0), 0);
@@ -1168,7 +1215,6 @@ function renderViz1() {
   const lim = v1Limit === 'ALL' ? scored.length : +v1Limit;
   const shown = scored.slice(0, lim);
 
-  // Explicit height passed BOTH to container AND to Plotly layout so switching 5 <-> 10 <-> 56 ALWAYS resizes cleanly!
   const h = v1Limit === '5' ? 430 : v1Limit === '10' ? 545 : (shown.length * 23 + 135);
   const chartDiv = document.getElementById('chartViz1');
   chartDiv.style.height = h + 'px';
@@ -1182,7 +1228,13 @@ function renderViz1() {
     y: yLabels,
     x: shown.map(d => d.parts[m.key]),
     marker: { color: isDark ? m.dark : m.light, line: { width: 0 } },
-    hovertemplate: `<b>%{y}</b><br>${m.label}: %{x:.1f} נק' מתוך %{customdata:.1f}<extra></extra>`,
+    hoverlabel: {
+      bgcolor: tc.hoverBg,
+      bordercolor: isDark ? m.dark : m.light,
+      font: { family: 'Heebo, sans-serif', size: 12.5, color: tc.text },
+      align: 'right'
+    },
+    hovertemplate: `<b>%{y}</b><br>${m.label}: <b>%{x:.1f}</b> נק' מתוך %{customdata:.1f}<extra></extra>`,
     customdata: shown.map(d => d.total),
   }));
 
@@ -1224,7 +1276,6 @@ function renderViz1() {
       fixedrange: true,
       tickfont: { size: v1Limit === 'ALL' ? 10.5 : 12.5, color: tc.text }
     },
-    // Legend neatly above the plot area — NEVER collides with x-axis title at any height!
     legend: {
       orientation: 'h',
       y: 1.01,
@@ -1240,8 +1291,39 @@ function renderViz1() {
   });
 }
 
+function switchViz1LimitSmooth(newLimit) {
+  if (v1Limit === newLimit) return;
+  v1Limit = newLimit;
+  document.querySelectorAll('[data-v1limit]').forEach(b => b.classList.toggle('active', b.dataset.v1limit === newLimit));
+
+  const v1Section = document.getElementById('viz1');
+  const chartBox = document.getElementById('viz1ChartBox');
+  const chartDiv = document.getElementById('chartViz1');
+
+  // Lock current height BEFORE scrolling so the layout NEVER collapses mid-scroll (eliminating the Viz 2 jump!)
+  const oldHeight = chartDiv.offsetHeight || 430;
+  const targetY = Math.max(0, v1Section.getBoundingClientRect().top + window.scrollY - 76);
+  const needScroll = Math.abs(window.scrollY - targetY) > 18;
+
+  if (needScroll) {
+    chartBox.style.minHeight = oldHeight + 'px';
+    chartDiv.style.opacity = '0.25';
+    smoothScrollToY(targetY, 300, () => {
+      safeRun('viz1', renderViz1);
+      chartBox.style.minHeight = '';
+      requestAnimationFrame(() => { chartDiv.style.opacity = '1'; });
+    });
+  } else {
+    chartDiv.style.opacity = '0.35';
+    requestAnimationFrame(() => {
+      safeRun('viz1', renderViz1);
+      requestAnimationFrame(() => { chartDiv.style.opacity = '1'; });
+    });
+  }
+}
+
 // ============================================================================
-// VIZ 2: REAL OPENSTREETMAP TEL AVIV + HIERARCHICAL FILTER + MINI INSET
+// VIZ 2: ALL 35,668 BUSINESSES (RED->GREEN) + BASEMAP SWITCHER + MINI INSET
 // ============================================================================
 function getNbhdFilterCounts(nbhd) {
   if (selectedFilter.type === 'ALL') {
@@ -1267,25 +1349,65 @@ function getPctColor(pct, total) {
   return '#b82532';
 }
 
+function getBizScoreColor(score) {
+  if (useMapColorblindScale) {
+    if (score >= 75)   return '#1b7939';
+    if (score >= 58.6) return '#5cae63';
+    if (score >= 43.6) return '#add4a0';
+    if (score >= 25)   return '#986eac';
+    return '#742881';
+  }
+  if (score >= 75)   return '#1b7837';
+  if (score >= 58.6) return '#4daf4a';
+  if (score >= 43.6) return '#eab308';
+  if (score >= 25)   return '#e67e45';
+  return '#b82532';
+}
+
 function renderMapLegend() {
-  const bins = useMapColorblindScale ? [
-    ['#1b7939', '45% ומעלה (נגישות גבוהה מאוד)'],
-    ['#5cae63', '28% – 44.9% (גבוהה)'],
-    ['#add4a0', '14% – 27.9% (בינונית)'],
-    ['#986eac', '5% – 13.9% (נמוכה)'],
-    ['#742881', 'פחות מ-5% (נמוכה מאוד)'],
-    [isDark ? '#334155' : '#cbd5e1', 'אין עסקים בקטגוריה זו'],
-  ] : [
-    ['#1b7837', '45% ומעלה (ירוק כהה — הכי נגיש)'],
-    ['#5aae61', '28% – 44.9% (ירוק)'],
-    ['#f4d06f', '14% – 27.9% (צהוב — בינוני)'],
-    ['#e67e45', '5% – 13.9% (כתום)'],
-    ['#b82532', 'פחות מ-5% (אדום — פחות נגיש)'],
-    [isDark ? '#334155' : '#cbd5e1', 'אין עסקים בקטגוריה זו'],
-  ];
-  document.getElementById('mapLegendRows').innerHTML = bins.map(([c, lbl]) =>
-    `<div class="leg-row"><span class="leg-box" style="background:${c};"></span><span>${lbl}</span></div>`
-  ).join('');
+  const titleEl = document.getElementById('mapLegendTitle');
+  const rowsEl = document.getElementById('mapLegendRows');
+  const isZoomed = zoomedNbhdName !== null;
+
+  if (isZoomed) {
+    titleEl.textContent = 'ציון נגישות בית העסק (0–100)';
+    const bins = useMapColorblindScale ? [
+      ['#1b7939', '75 – 100 (גבוהה מאוד)'],
+      ['#5cae63', '58.6 – 74.9 (גבוהה)'],
+      ['#add4a0', '43.6 – 58.5 (בינונית)'],
+      ['#986eac', '25 – 43.5 (נמוכה)'],
+      ['#742881', 'מתחת ל-25 (נמוכה מאוד)'],
+    ] : [
+      ['#1b7837', '75 – 100 (ירוק כהה — גבוהה מאוד)'],
+      ['#4daf4a', '58.6 – 74.9 (ירוק — גבוהה)'],
+      ['#eab308', '43.6 – 58.5 (צהוב — בינונית)'],
+      ['#e67e45', '25 – 43.5 (כתום — נמוכה)'],
+      ['#b82532', 'מתחת ל-25 (אדום — נמוכה מאוד)'],
+    ];
+    rowsEl.innerHTML = bins.map(([c, lbl]) =>
+      `<div class="leg-row"><span class="leg-dot" style="background:${c};"></span><span>${lbl}</span></div>`
+    ).join('');
+  } else {
+    titleEl.textContent = 'אחוז בתי עסק בנגישות גבוהה בשכונה';
+    const bins = useMapColorblindScale ? [
+      ['#1b7939', '45% ומעלה (נגישות גבוהה מאוד)'],
+      ['#5cae63', '28% – 44.9% (גבוהה)'],
+      ['#add4a0', '14% – 27.9% (בינונית)'],
+      ['#986eac', '5% – 13.9% (נמוכה)'],
+      ['#742881', 'פחות מ-5% (נמוכה מאוד)'],
+      [isDark ? '#334155' : '#cbd5e1', 'אין עסקים בקטגוריה זו'],
+    ] : [
+      ['#1b7837', '45% ומעלה (ירוק כהה — הכי נגיש)'],
+      ['#5aae61', '28% – 44.9% (ירוק)'],
+      ['#f4d06f', '14% – 27.9% (צהוב — בינוני)'],
+      ['#e67e45', '5% – 13.9% (כתום)'],
+      ['#b82532', 'פחות מ-5% (אדום — פחות נגיש)'],
+      [isDark ? '#334155' : '#cbd5e1', 'אין עסקים בקטגוריה זו'],
+    ];
+    rowsEl.innerHTML = bins.map(([c, lbl]) =>
+      `<div class="leg-row"><span class="leg-box" style="background:${c};"></span><span>${lbl}</span></div>`
+    ).join('');
+  }
 }
 
 function buildCategoryTree() {
@@ -1294,7 +1416,7 @@ function buildCategoryTree() {
     treeEl.innerHTML = `<div style="padding:10px;color:#b91c1c;font-size:0.83rem;">חסרה טקסונומיית העסקים בקובץ <code>dashboard_data.json</code>.</div>`;
     return;
   }
-  const totalHigh = Number((RAW.city_stats && RAW.city_stats.total_businesses_high) || 0);
+  const totalActive = Number((RAW.city_stats && RAW.city_stats.total_businesses_active) || 0);
   let html = `
     <div class="cat-group">
       <div class="cat-header">
@@ -1302,7 +1424,7 @@ function buildCategoryTree() {
           <input type="radio" name="bizFilter" value="ALL::ALL" checked />
           <span>הכל (כל בתי העסק)</span>
         </label>
-        <span class="cat-count">${totalHigh.toLocaleString('he-IL')} נגישים</span>
+        <span class="cat-count">${totalActive.toLocaleString('he-IL')} עסקים</span>
       </div>
     </div>
   `;
@@ -1314,7 +1436,7 @@ function buildCategoryTree() {
           <input type="radio" name="bizFilter" value="SUB::${escAttr(sc.id)}" data-label="${escAttr(sc.label)}" />
           <span>${escAttr(sc.label)}</span>
         </span>
-        <span class="cat-count">${sc.high || 0}</span>
+        <span class="cat-count">${(sc.total || 0).toLocaleString('he-IL')}</span>
       </label>
     `).join('');
 
@@ -1325,7 +1447,7 @@ function buildCategoryTree() {
             <input type="radio" name="bizFilter" value="CAT::${escAttr(cat.id)}" data-label="${escAttr(cat.label)}" />
             <span>${escAttr(cat.label)}</span>
           </label>
-          <span class="cat-count">${cat.high || 0}</span>
+          <span class="cat-count">${(cat.total || 0).toLocaleString('he-IL')}</span>
           <button class="cat-expand-btn" type="button" data-toggle-cat="${escAttr(cat.id)}" title="פתח תתי-קטגוריות">▾</button>
         </div>
         <div class="subcat-list" id="subs_${escAttr(cat.id)}">${subsHtml}</div>
@@ -1356,6 +1478,20 @@ function buildCategoryTree() {
   });
 }
 
+function setBasemap(key) {
+  if (!BASEMAPS[key]) return;
+  currentBasemap = key;
+  document.querySelectorAll('[data-basemap]').forEach(b => b.classList.toggle('active', b.dataset.basemap === key));
+  if (!tlvMap || !miniMap) return;
+  const bm = BASEMAPS[key];
+  if (mainTileLayer) tlvMap.removeLayer(mainTileLayer);
+  if (miniTileLayer) miniMap.removeLayer(miniTileLayer);
+  mainTileLayer = L.tileLayer(bm.url, { attribution: bm.attrib, maxNativeZoom: bm.maxNativeZoom, maxZoom: 19 }).addTo(tlvMap);
+  miniTileLayer = L.tileLayer(bm.url, { maxNativeZoom: bm.maxNativeZoom, maxZoom: 18 }).addTo(miniMap);
+  mainTileLayer.bringToBack();
+  miniTileLayer.bringToBack();
+}
+
 function initLeafletMaps() {
   if (typeof L === 'undefined') return;
   tlvMap = L.map('tlvMap', {
@@ -1365,8 +1501,12 @@ function initLeafletMaps() {
     maxZoom: 18,
     maxBounds: TLV_BOUNDS,
     maxBoundsViscosity: 1.0,
+    preferCanvas: true,
   });
-  L.tileLayer(MAP_TILE_URL, { attribution: MAP_ATTRIB, maxNativeZoom: 18, maxZoom: 19 }).addTo(tlvMap);
+  pinCanvasRenderer = L.canvas({ padding: 0.5 });
+
+  const bm = BASEMAPS[currentBasemap];
+  mainTileLayer = L.tileLayer(bm.url, { attribution: bm.attrib, maxNativeZoom: bm.maxNativeZoom, maxZoom: 19 }).addTo(tlvMap);
   polyLayerGroup = L.layerGroup().addTo(tlvMap);
   bizLayerGroup = L.layerGroup().addTo(tlvMap);
   tlvMap.fitBounds(TLV_BOUNDS, { padding: [8, 8] });
@@ -1385,7 +1525,7 @@ function initLeafletMaps() {
     maxBounds: TLV_BOUNDS,
     maxBoundsViscosity: 1.0,
   });
-  L.tileLayer(MAP_TILE_URL, { maxNativeZoom: 18, maxZoom: 18 }).addTo(miniMap);
+  miniTileLayer = L.tileLayer(bm.url, { maxNativeZoom: bm.maxNativeZoom, maxZoom: 18 }).addTo(miniMap);
   miniPolyGroup = L.layerGroup().addTo(miniMap);
 
   RAW.neighborhoods.forEach(nb => {
@@ -1398,6 +1538,10 @@ function initLeafletMaps() {
 
   document.getElementById('btnBackToCity').addEventListener('click', exitNeighborhoodZoom);
   document.getElementById('miniInsetTitle').addEventListener('click', exitNeighborhoodZoom);
+  document.querySelectorAll('[data-basemap]').forEach(btn => {
+    btn.addEventListener('click', () => setBasemap(btn.dataset.basemap));
+  });
+
   refreshMapView();
   setTimeout(() => tlvMap.invalidateSize(), 150);
 }
@@ -1420,16 +1564,17 @@ function refreshMapView() {
       color: isTarget ? (isDark ? '#f8fafc' : '#0f172a') : (isDark ? '#0d1117' : '#1e293b'),
       weight: isTarget ? 3.2 : (isZoomed ? 0.7 : 1.15),
       fillColor: getPctColor(pct, total),
-      fillOpacity: isZoomed ? (isTarget ? 0.10 : 0.04) : 0.62,
+      fillOpacity: isZoomed ? (isTarget ? 0.08 : 0.03) : 0.62,
+      interactive: !isZoomed,
     });
 
     if (!isZoomed) {
       poly.bindTooltip(`
         <div style="font-family:'Heebo',sans-serif;direction:rtl;text-align:right;">
           <strong>${nb.nameSchuna}</strong> (${nb.geo_zone})<br/>
-          אחוז עסקים נגישים: <strong>${total > 0 ? pct + '%' : 'אין עסקים'}</strong><br/>
-          ${high.toLocaleString('he-IL')} נגישים מתוך ${total.toLocaleString('he-IL')} בקטגוריה<br/>
-          <span style="font-size:0.75rem;opacity:0.8;">לחצו לזום-אין והצגת בתי העסק</span>
+          אחוז עסקים בנגישות גבוהה: <strong>${total > 0 ? pct + '%' : 'אין עסקים'}</strong><br/>
+          ${high.toLocaleString('he-IL')} נגישים גבוה מתוך ${total.toLocaleString('he-IL')} עסקים<br/>
+          <span style="font-size:0.75rem;opacity:0.8;">לחצו לזום-אין והצגת כל בתי העסק</span>
         </div>
       `, { sticky: true });
 
@@ -1490,36 +1635,47 @@ function renderNeighborhoodPins(nbIdx) {
   const catFilterIdx = selectedFilter.type === 'CAT' ? catIds.indexOf(selectedFilter.id) : -1;
   const subFilterIdx = selectedFilter.type === 'SUB' ? subcatIds.indexOf(selectedFilter.id) : -1;
 
-  const matches = (RAW.accessible_businesses || []).filter(b => {
+  const bizList = Array.isArray(RAW.all_businesses) ? RAW.all_businesses : (RAW.accessible_businesses || []);
+  const matches = bizList.filter(b => {
     if (b[2] !== nbIdx) return false;
     if (selectedFilter.type === 'CAT' && b[3] !== catFilterIdx) return false;
     if (selectedFilter.type === 'SUB' && b[4] !== subFilterIdx) return false;
     return true;
   });
 
+  const highCount = matches.filter(b => b[5] >= 58.6).length;
   document.getElementById('mapZoomTitle').textContent =
-    `${nb.nameSchuna} • ${matches.length.toLocaleString('he-IL')} עסקים נגישים (${selectedFilter.label})`;
+    `${nb.nameSchuna} • ${matches.length.toLocaleString('he-IL')} עסקים (${highCount.toLocaleString('he-IL')} בנגישות גבוהה) • ${selectedFilter.label}`;
 
-  const pinColor = isDark ? '#38bdf8' : '#0072b2';
   const pinStroke = isDark ? '#0d1117' : '#ffffff';
+  const hasNameVocab = Array.isArray(RAW.name_vocab);
+  const hasAddrVocab = Array.isArray(RAW.addr_vocab);
 
   matches.forEach(b => {
-    const [lat, lon, , , , score, stops400, avgDist400, name, addr, useRef, stopRef] = b;
+    const [lat, lon, , , , score, stops400, avgDist400, nameRef, addrRef, useRef, stopRef] = b;
+    const nameTxt = (hasNameVocab && typeof nameRef === 'number') ? (RAW.name_vocab[nameRef] || '') : String(nameRef || '');
+    const addrTxt = (hasAddrVocab && typeof addrRef === 'number') ? (RAW.addr_vocab[addrRef] || '') : String(addrRef || '');
     const useTxt = (Array.isArray(RAW.use_vocab) && typeof useRef === 'number') ? (RAW.use_vocab[useRef] || '') : String(useRef || '');
     const stopTxt = (Array.isArray(RAW.stop_vocab) && typeof stopRef === 'number') ? (RAW.stop_vocab[stopRef] || '') : String(stopRef || '');
+
+    const fillClr = getBizScoreColor(score);
+    const lvlTxt = score >= 58.6 ? 'גבוהה' : score >= 43.6 ? 'בינונית' : 'נמוכה';
+    const lvlCls = score >= 58.6 ? 'biz-badge-high' : score >= 43.6 ? 'biz-badge-mid' : 'biz-badge-low';
+
     const mk = L.circleMarker([lat, lon], {
-      radius: 6,
+      renderer: pinCanvasRenderer,
+      radius: 5.8,
       color: pinStroke,
-      weight: 1.4,
-      fillColor: pinColor,
-      fillOpacity: 0.9,
+      weight: 1.3,
+      fillColor: fillClr,
+      fillOpacity: 0.92,
     });
     mk.bindPopup(`
       <div class="biz-popup">
-        <h4>${name}</h4>
+        <h4>${nameTxt}</h4>
         <div class="bp-row"><strong>סוג עסק:</strong> ${useTxt}</div>
-        <div class="bp-row"><strong>כתובת:</strong> ${addr}</div>
-        <div class="bp-row"><strong>נגישות:</strong> ${score} / 100 <span class="biz-badge-high">גבוהה</span></div>
+        <div class="bp-row"><strong>כתובת:</strong> ${addrTxt}</div>
+        <div class="bp-row"><strong>ציון נגישות:</strong> ${score} / 100 <span class="biz-badge ${lvlCls}">${lvlTxt}</span></div>
         <div class="bp-row"><strong>תחנות אוטובוס ב-400 מ':</strong> ${stops400} (מרחק ממוצע: ${avgDist400} מ')</div>
         <div class="bp-row"><strong>תחנה קרובה:</strong> ${stopTxt}</div>
       </div>
@@ -1540,7 +1696,7 @@ function exitNeighborhoodZoom() {
 }
 
 // ============================================================================
-// VIZ 3: 4-QUADRANT BUBBLE CHART (CLEAN, NO ACCIDENTAL ZOOM ON CLICK)
+// VIZ 3: 4-QUADRANT BUBBLE CHART
 // ============================================================================
 function getQuadrantMeta(acc, liv, meanAcc, meanLiv) {
   if (acc >= meanAcc && liv >= meanLiv) return { title: 'מצב אידיאלי', color: '#6b3fa0', bg: 'rgba(107,63,160,0.18)' };
@@ -1608,6 +1764,12 @@ function renderViz3() {
         `<i>לחצו לפתיחת חלון מידע</i>`
       ),
       hovertemplate: '%{text}<extra></extra>',
+      hoverlabel: {
+        bgcolor: tc.hoverBg,
+        bordercolor: tc.purple,
+        font: { family: 'Heebo, sans-serif', size: 12.5, color: tc.text },
+        align: 'right'
+      },
       marker: {
         size: sizes,
         color: colors,
@@ -1688,7 +1850,7 @@ function openViz3MiniCard(nbhdName) {
 }
 
 // ============================================================================
-// VIZ 4: CITY ZONES — BARS + DASHED LINE (NO MODEBAR / NO ZOOM) & SNAKES (LABELS OUTSIDE!)
+// VIZ 4: CITY ZONES — CRISP OPAQUE TOOLTIPS + SNAKES DEFAULT = ALL EQUAL
 // ============================================================================
 window.setViz4Mode = function(mode) {
   viz4Mode = mode;
@@ -1701,7 +1863,11 @@ window.setViz4Mode = function(mode) {
     renderViz4Bars();
     setTimeout(() => { if (typeof Plotly !== 'undefined') Plotly.Plots.resize('chartViz4Bars'); }, 40);
   }
-  if (mode === 'snakes' || mode === 'both') renderViz4Snakes();
+  if (mode === 'snakes' || mode === 'both') {
+    // Always open Snakes view (standalone or comparison) showing ALL zones equally by default
+    selectedSnakeZone = null;
+    renderViz4Snakes();
+  }
 };
 
 function renderViz4Bars() {
@@ -1709,25 +1875,36 @@ function renderViz4Bars() {
   const tc = getThemeColors();
   const zs = getZoneSummarySafe();
   const xZones = zs.map(z => z.zone);
-
-  // Per-point text position for dashed PT line so labels NEVER collide with bar numbers
   const lineTextPos = zs.map(z => (z.pt_usage_avg < 24 ? 'bottom center' : 'top center'));
+
+  const makeHover = (borderClr) => ({
+    bgcolor: tc.hoverBg,
+    bordercolor: borderClr,
+    font: { family: 'Heebo, sans-serif', size: 13, color: tc.text },
+    align: 'right'
+  });
 
   Plotly.react('chartViz4Bars', [
     {
       type: 'bar', name: 'ממוצע רמת חיים (0–100)', x: xZones, y: zs.map(z => z.living_avg),
       marker: { color: tc.blue }, text: zs.map(z => z.living_avg.toFixed(1)), textposition: 'outside',
-      textfont: { size: 11, color: tc.text }
+      textfont: { size: 11, color: tc.text },
+      hoverlabel: makeHover(tc.blue),
+      hovertemplate: '<b>%{x}</b><br>ממוצע רמת חיים: <b>%{y:.1f}</b> / 100<extra></extra>'
     },
     {
       type: 'bar', name: 'ממוצע נגישות שכונות (0–100)', x: xZones, y: zs.map(z => z.access_avg),
       marker: { color: tc.pink }, text: zs.map(z => z.access_avg.toFixed(1)), textposition: 'outside',
-      textfont: { size: 11, color: tc.text }
+      textfont: { size: 11, color: tc.text },
+      hoverlabel: makeHover(tc.pink),
+      hovertemplate: '<b>%{x}</b><br>ממוצע נגישות שכונות: <b>%{y:.1f}</b> / 100<extra></extra>'
     },
     {
       type: 'bar', name: 'ממוצע נגישות בתי עסק (0–100)', x: xZones, y: zs.map(z => z.biz_access_avg),
       marker: { color: tc.orange }, text: zs.map(z => z.biz_access_avg.toFixed(1)), textposition: 'outside',
-      textfont: { size: 11, color: tc.text }
+      textfont: { size: 11, color: tc.text },
+      hoverlabel: makeHover(tc.orange),
+      hovertemplate: '<b>%{x}</b><br>ממוצע נגישות בתי עסק: <b>%{y:.1f}</b> / 100<extra></extra>'
     },
     {
       type: 'scatter', mode: 'lines+markers+text', name: 'ממוצע שימוש בתחב"צ (%)',
@@ -1736,12 +1913,15 @@ function renderViz4Bars() {
       marker: { size: 9, color: tc.line },
       text: zs.map(z => `<b>${z.pt_usage_avg.toFixed(1)}%</b>`),
       textposition: lineTextPos,
-      textfont: { size: 11.5, color: tc.text }
+      textfont: { size: 11.5, color: tc.text },
+      hoverlabel: makeHover(tc.line),
+      hovertemplate: '<b>%{x}</b><br>ממוצע שימוש בתחב"צ: <b>%{y:.1f}%</b><extra></extra>'
     }
   ], {
     height: 470,
     autosize: true,
     dragmode: false,
+    hovermode: 'closest',
     font: { family: 'Heebo, sans-serif', size: 12, color: tc.text },
     barmode: 'group',
     margin: { t: 28, b: 84, l: 56, r: 60 },
@@ -1758,15 +1938,17 @@ function renderViz4Snakes() {
   const tc = getThemeColors();
   const zs = getZoneSummarySafe();
 
-  document.getElementById('snakesZonePills').innerHTML = zs.map(z => {
-    const isSel = z.zone === selectedSnakeZone;
-    return `
-      <button class="z-pill ${isSel ? 'selected' : ''}" type="button" onclick="selectSnake('${z.zone}')">
-        <span style="width:10px;height:10px;border-radius:50%;background:${ZONE_SNAKE_COLORS[z.zone]};display:inline-block;"></span>
-        <span>${z.zone}</span>
-      </button>
-    `;
-  }).join('') + `<button class="btn" style="padding:3px 10px;font-size:0.78rem;" onclick="selectSnake(null)">הצג הכל שווה</button>`;
+  document.getElementById('snakesZonePills').innerHTML =
+    `<button class="z-pill ${selectedSnakeZone === null ? 'selected' : ''}" type="button" onclick="selectSnake(null)">הצג הכל שווה</button>` +
+    zs.map(z => {
+      const isSel = z.zone === selectedSnakeZone;
+      return `
+        <button class="z-pill ${isSel ? 'selected' : ''}" type="button" onclick="selectSnake('${z.zone}')">
+          <span style="width:10px;height:10px;border-radius:50%;background:${ZONE_SNAKE_COLORS[z.zone]};display:inline-block;"></span>
+          <span>${z.zone}</span>
+        </button>
+      `;
+    }).join('');
 
   const cols = [
     { key: 'overall_avg',    title: 'ממוצע כולל',     sub: '(0–100)', fmt: v => v.toFixed(1), isFinal: true },
@@ -1783,16 +1965,12 @@ function renderViz4Snakes() {
     return map;
   });
 
-  // Explicit LTR SVG so text-anchor="start" ALWAYS goes right and text-anchor="end" ALWAYS goes left!
-  // Zero overlap with circles OR the dashed highlight box!
   const W = 980, H = 390;
   const padL = 190, padR = 190, topY = 72, stepY = 62;
   const colXs = cols.map((_, i) => padL + i * ((W - padL - padR) / (cols.length - 1)));
   const yOf = r => topY + r * stepY;
 
   let svg = `<svg direction="ltr" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:1020px;height:auto;display:block;margin:0 auto;font-family:'Heebo',sans-serif;">`;
-
-  // Highlight column box around "ממוצע כולל" (colXs[0] = 190 -> box spans 144..236)
   svg += `<rect x="${colXs[0] - 46}" y="12" width="92" height="${H - 24}" rx="12" fill="${isDark ? 'rgba(74,154,232,0.12)' : 'rgba(16,85,154,0.07)'}" stroke="${tc.blue}" stroke-dasharray="4 3" stroke-opacity="0.45"/>`;
 
   cols.forEach((c, ci) => {
@@ -1810,7 +1988,7 @@ function renderViz4Snakes() {
     const baseClr = ZONE_SNAKE_COLORS[z.zone];
     const strokeClr = isSel ? (isDark ? '#f8fafc' : '#0f172a') : baseClr;
     const strokeW = isSel ? 11.5 : 8.5;
-    const op = isDim ? 0.24 : 0.88;
+    const op = isDim ? 0.22 : 0.88;
 
     let dPath = '';
     for (let ci = 0; ci < cols.length; ci++) {
@@ -1848,7 +2026,6 @@ function renderViz4Snakes() {
       `;
     });
 
-    // Right-side label (OUTSIDE the rightmost circle: starts at colXs[4] + 24 and grows RIGHTWARD toward W=980)
     const yStart = yOf(ranksByCol[cols.length - 1][z.zone]);
     const rx = colXs[cols.length - 1] + 26;
     svg += `
@@ -1858,7 +2035,6 @@ function renderViz4Snakes() {
       </g>
     `;
 
-    // Left-side label (OUTSIDE both leftmost circle AND dashed highlight box: ends at colXs[0] - 58 and grows LEFTWARD toward 0)
     const yEnd = yOf(ranksByCol[0][z.zone]);
     const lx = colXs[0] - 58;
     svg += `
@@ -1878,12 +2054,12 @@ function renderViz4Snakes() {
       `<strong style="color:${tc.text};">${selObj.zone}</strong> (${selObj.n_neighborhoods} שכונות, ${Number(selObj.total_pop || 0).toLocaleString('he-IL')} תושבים): ` +
       `רמת חיים <strong>${selObj.living_avg}</strong> · נגישות שכונות <strong>${selObj.access_avg}</strong> · נגישות עסקים <strong>${selObj.biz_access_avg}</strong> · שימוש בתח"צ <strong>${selObj.pt_usage_avg}%</strong> · <strong>ממוצע כולל: ${selObj.overall_avg}</strong>.`;
   } else {
-    document.getElementById('snakeInfoBar').textContent = 'לחצו על אחד הקווים בגרף הנחשים כדי לבודד ולעקוב אחרי אזור מסוים.';
+    document.getElementById('snakeInfoBar').textContent = 'כל האזורים מוצגים יחד — לחצו על אחד הקווים או הכפתורים למעלה כדי להדגיש אזור מסוים.';
   }
 }
 
 window.selectSnake = function(zoneName) {
-  selectedSnakeZone = (selectedSnakeZone === zoneName) ? null : zoneName;
+  selectedSnakeZone = (zoneName === null || selectedSnakeZone === zoneName) ? null : zoneName;
   renderViz4Snakes();
 };
 
@@ -1941,11 +2117,10 @@ function initApp(data) {
   document.getElementById('fileFallback').style.display = 'none';
   document.getElementById('mainApp').style.display = 'block';
 
-  const hasNewSchema = Array.isArray(RAW.business_taxonomy) && Array.isArray(RAW.accessible_businesses) &&
-                       RAW.neighborhoods && RAW.neighborhoods[0] && Array.isArray(RAW.neighborhoods[0].polygon);
-  if (!hasNewSchema) {
+  const hasAllBiz = Array.isArray(RAW.all_businesses);
+  if (!hasAllBiz) {
     showDiagBanner(
-      '⚠️ שים לב: הקובץ <code>dashboard_data.json</code> שנטען כרגע הוא עדיין הגרסה הישנה. החלף את <strong>dashboard_data.json</strong> בשורש הרפוזיטורי ובצע רענון קשיח (Ctrl+Shift+R).'
+      '⚠️ שים לב: הקובץ <code>dashboard_data.json</code> שנטען עדיין לא כולל את כל 35,668 העסקים (נטענה גרסה קודמת). החלף את <strong>dashboard_data.json</strong> לגרסה החדשה מה-ZIP ובצע רענון קשיח (Ctrl+Shift+R).'
     );
   }
 
@@ -1970,17 +2145,7 @@ function initApp(data) {
     });
   });
   document.querySelectorAll('[data-v1limit]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      v1Limit = btn.dataset.v1limit;
-      document.querySelectorAll('[data-v1limit]').forEach(b => b.classList.toggle('active', b === btn));
-      safeRun('viz1', renderViz1);
-      const v1Section = document.getElementById('viz1');
-      if (v1Section) {
-        requestAnimationFrame(() => {
-          v1Section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      }
-    });
+    btn.addEventListener('click', () => switchViz1LimitSmooth(btn.dataset.v1limit));
   });
 
   document.getElementById('chkMapColorblind').addEventListener('change', e => {
@@ -2006,7 +2171,7 @@ function initApp(data) {
   safeRun('viz4Bars', renderViz4Bars);
 }
 
-fetch('dashboard_data.json?v=4.1', { cache: 'no-store' })
+fetch('dashboard_data.json?v=5.0', { cache: 'no-store' })
   .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
   .then(data => initApp(data))
   .catch(err => {

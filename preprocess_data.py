@@ -1,24 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-preprocess_data.py (v3)
+preprocess_data.py (v5)
 עיבוד מוקדם (Pre-processing) מלא לאתר הוויזואליזציה של תל אביב-יפו
 ==================================================================
-מייצר את:
-  - dashboard_data.json  (נתוני 57 השכונות + פוליגונים + טקסונומיית עסקים דו-שלבית +
-                          כלל בתי העסק הנגישים + סיכום 5 אזורי העיר לויזו 4)
-  - neighborhoods_summary.csv
-
-חישוב מדד נגישות בתי העסק (לפי שלב 4 סעיף א' בדו"ח):
-  1. Bus_Stops_400m_Count — מספר תחנות אוטובוס ברדיוס 400 מ' מבית העסק
-  2. Avg_Bus_Stop_Distance_400m — מרחק ממוצע מהתחנות ברדיוס 400 מ'
-  3. נרמול דירוג אחוזוני (Percentile Rank 0-100) ביחס לכלל 39,401 בתי העסק בעיר:
-     Score_i = 0.5 * P_count_i + 0.5 * P_distance_rev_i
-  4. סיווג ל-3 קבוצות שוות (שלישונים, pd.qcut): נמוך / בינוני / גבוה (השליש העליון = עסקים נגישים)
+כולל את כל 35,668 בתי העסק הפעילים (בכל רמות הנגישות: נמוכה, בינונית וגבוהה)
+עם ציוני נגישות מלאים לצביעה לפי סקאלת אדום-לירוק (או סגול-לירוק לעיוורי צבעים),
+ותמיכה אוטומטית בגבולות השכונות הרשמיים מ-GIS עיריית תל אביב (שכבה 511).
 """
 
 import json
 import os
-import re
 from io import StringIO
 
 import numpy as np
@@ -26,6 +17,13 @@ import pandas as pd
 from scipy.spatial import cKDTree, Voronoi
 import shapely
 from shapely.geometry import Polygon, MultiPoint
+
+GIS_LAYER_511_URL = (
+    "https://gisn.tel-aviv.gov.il/arcgis/rest/services/IView2/MapServer/511/query"
+    "?where=1%3D1&outFields=*&outSR=4326&f=geojson"
+)
+LOCAL_GIS_FILE = "tlv_neighborhoods.geojson"
+MAPPING_FILE = "Train Stations Count per Neighborhood csv.csv"
 
 NBHD_GEO = {
     'גלילות, צוקי אביב ואזור שדה דב': (32.1260, 34.7910, 'צפון עבר הירקון'),
@@ -158,7 +156,7 @@ BUSINESS_TAXONOMY = [
             {'id': 'industry_manuf', 'label': 'תעשייה, מלאכה, מתכת והלבשה'},
             {'id': 'industry_warehouses', 'label': 'מחסנים ולוגיסטיקה'},
             {'id': 'industry_wood_print', 'label': 'נגרות, מרפדיות ובתי דפוס'},
-            {'id': 'industry_garages', 'label': 'מוסכים ותחנות דלק'},
+            {'id': 'industry_garages', 'label': 'מוסכים, תחנות דלק וצמיגים'},
         ]
     },
     {
@@ -238,7 +236,7 @@ def classify_business(raw_use):
         return 'education', 'edu_schools'
     if 'גני ילדים' in s or 'מעון' in s:
         return 'education', 'edu_kinder'
-    if any(k in s for k in ['מוסך', 'תחנות דלק']):
+    if any(k in s for k in ['מוסך', 'תחנות דלק', 'דלק', 'תיקון צמיגים']):
         return 'industry', 'industry_garages'
     if 'מחסנ' in s:
         return 'industry', 'industry_warehouses'
@@ -277,7 +275,69 @@ def minmax_100(series):
     return ((s - mn) / (mx - mn) * 100.0).round(1)
 
 
-def build_tlv_polygons(nbhd_names, df_biz, df_stops):
+def try_load_official_gis_polygons(nbhd_names, df_biz):
+    try:
+        import geopandas as gpd
+    except ImportError:
+        return None, None, None
+
+    gis_path = None
+    if os.path.exists(LOCAL_GIS_FILE):
+        gis_path = LOCAL_GIS_FILE
+    else:
+        try:
+            import urllib.request
+            urllib.request.urlretrieve(GIS_LAYER_511_URL, LOCAL_GIS_FILE)
+            gis_path = LOCAL_GIS_FILE
+        except Exception:
+            return None, None, None
+
+    if not os.path.exists(MAPPING_FILE):
+        return None, None, None
+
+    gdf_gis = gpd.read_file(gis_path)
+    gdf_gis = gdf_gis.set_crs(epsg=4326) if gdf_gis.crs is None else gdf_gis.to_crs(epsg=4326)
+    name_col = next((c for c in ['shem_shchuna', 'SHEM_SHCHUNA', 'name', 'NAME'] if c in gdf_gis.columns), None)
+    if name_col is None:
+        return None, None, None
+
+    df_map = pd.read_csv(MAPPING_FILE)
+    df_map.columns = df_map.columns.str.strip()
+    gis_to_census = {}
+    for _, row in df_map.iterrows():
+        cu = str(row['Census_Unit']).strip()
+        for part in str(row['GIS_Neighborhoods']).split('|'):
+            gis_to_census[part.strip()] = cu
+
+    gdf_gis['gis_clean'] = gdf_gis[name_col].astype(str).str.strip()
+    gdf_gis['Census_Unit'] = gdf_gis['gis_clean'].map(gis_to_census)
+    gdf_dissolved = gdf_gis.dropna(subset=['Census_Unit']).dissolve(by='Census_Unit').reset_index()
+
+    gdf_biz = gpd.GeoDataFrame(
+        df_biz[['זיהוי']].copy(),
+        geometry=gpd.points_from_xy(df_biz['מרכז Lon'], df_biz['מרכז Lat']),
+        crs='EPSG:4326'
+    )
+    joined = gpd.sjoin(gdf_biz, gdf_dissolved[['Census_Unit', 'geometry']], how='left', predicate='within')
+    joined = joined[~joined.index.duplicated(keep='first')]
+    biz_nbhd_series = joined['Census_Unit']
+
+    poly_map, bounds_map = {}, {}
+    for _, row in gdf_dissolved.iterrows():
+        cu = row['Census_Unit']
+        geom = row.geometry
+        if geom.geom_type == 'MultiPolygon':
+            geom = max(geom.geoms, key=lambda g: g.area)
+        geom = geom.simplify(0.00018, preserve_topology=True)
+        ring = [[round(y, 5), round(x, 5)] for x, y in geom.exterior.coords]
+        minx, miny, maxx, maxy = geom.bounds
+        poly_map[cu] = ring
+        bounds_map[cu] = [round(miny, 5), round(minx, 5), round(maxy, 5), round(maxx, 5)]
+
+    return poly_map, bounds_map, biz_nbhd_series
+
+
+def build_voronoi_fallback_polygons(nbhd_names, df_biz, df_stops):
     cos_lat = np.cos(np.radians(32.08))
     all_lon = np.concatenate([
         df_biz['מרכז Lon'].dropna().values,
@@ -321,7 +381,6 @@ def build_tlv_polygons(nbhd_names, df_biz, df_stops):
 def main():
     df_acc = extract_access_scores_from_notebook('ניתוח_מפקד_אוכלוסין_פרויקט_ויזואליזציה_כולל_מדד.ipynb')
 
-    # 1. Census 2022
     df_raw = pd.read_excel('מפקד אוכלוסין.xlsx', header=None)
     en_idx = next(i for i, r in df_raw.iterrows() if 'shchuna' in [str(v).strip() for v in r.values])
     df_c = df_raw.iloc[en_idx + 1:].copy()
@@ -374,7 +433,6 @@ def main():
     df_c['living_standard'] = pd.qcut(df_c['socio_economic_score'], q=3, labels=['נמוכה', 'בינונית', 'גבוהה']).astype(str)
     df_c['walk_see_pcnt'] = (df_c['walk5_pcnt'].fillna(0) + df_c['see5_pcnt'].fillna(0)).round(2)
 
-    # 2. Spatial analysis of 39,401 businesses vs 1,279 bus stops (Stage 4 formula)
     df_stops = pd.read_csv('Bus_Stops_TLV.csv')
     df_biz = pd.read_csv('Business_TLV_csv.csv')
 
@@ -401,7 +459,6 @@ def main():
     p_count = pd.Series(counts_400).rank(pct=True).values * 100.0
     p_dist_rev = (1.0 - pd.Series(avg_dist_400).rank(pct=True).values) * 100.0
     df_biz['biz_access_score'] = np.round(0.5 * p_count + 0.5 * p_dist_rev, 1)
-    # 3 equal tertiles across all businesses in Tel Aviv (נמוך / בינוני / גבוה)
     df_biz['biz_access_level'] = pd.qcut(
         df_biz['biz_access_score'], q=3, labels=['נמוך', 'בינוני', 'גבוה']
     ).astype(str)
@@ -415,9 +472,24 @@ def main():
     df_biz['subcat_id'] = [c[1] for c in classified]
 
     nbhd_names = list(NBHD_GEO.keys())
+    poly_map, bounds_map, gis_biz_nbhd = try_load_official_gis_polygons(nbhd_names, df_biz)
+    vor_poly, vor_bounds = build_voronoi_fallback_polygons(nbhd_names, df_biz, df_stops)
+
     nbhd_xy = np.array([[NBHD_GEO[n][0] * LAT_M, NBHD_GEO[n][1] * LON_M] for n in nbhd_names])
-    _, nbhd_idx = cKDTree(nbhd_xy).query(biz_xy, k=1)
-    df_biz['neighborhood'] = [nbhd_names[i] for i in nbhd_idx]
+    _, nearest_nbhd_idx = cKDTree(nbhd_xy).query(biz_xy, k=1)
+    fallback_nbhd = pd.Series([nbhd_names[i] for i in nearest_nbhd_idx], index=df_biz.index)
+
+    if gis_biz_nbhd is not None:
+        df_biz['neighborhood'] = gis_biz_nbhd.fillna(fallback_nbhd)
+        for n in nbhd_names:
+            if n not in poly_map:
+                poly_map[n] = vor_poly[n]
+                bounds_map[n] = vor_bounds[n]
+        poly_source = 'official_gis_511'
+    else:
+        df_biz['neighborhood'] = fallback_nbhd
+        poly_map, bounds_map = vor_poly, vor_bounds
+        poly_source = 'voronoi_fallback'
 
     df_act = df_biz[df_biz['cat_id'].notna()].copy()
 
@@ -449,9 +521,11 @@ def main():
 
     cat_stats_by_nbhd = {n: {} for n in nbhd_names}
     for (nb, cid), grp in df_act.groupby(['neighborhood', 'cat_id']):
-        cat_stats_by_nbhd[nb][cid] = [int(len(grp)), int((grp['biz_access_level'] == 'גבוה').sum())]
+        if nb in cat_stats_by_nbhd:
+            cat_stats_by_nbhd[nb][cid] = [int(len(grp)), int((grp['biz_access_level'] == 'גבוה').sum())]
     for (nb, sid), grp in df_act.groupby(['neighborhood', 'subcat_id']):
-        cat_stats_by_nbhd[nb][sid] = [int(len(grp)), int((grp['biz_access_level'] == 'גבוה').sum())]
+        if nb in cat_stats_by_nbhd:
+            cat_stats_by_nbhd[nb][sid] = [int(len(grp)), int((grp['biz_access_level'] == 'גבוה').sum())]
 
     df_m = df_c[[
         'shchuna', 'nameSchuna', 'pop_approx', 'age_median', 'WrkY_pcnt',
@@ -482,10 +556,8 @@ def main():
     df_m['norm_employment'] = minmax_100(df_m['WrkY_pcnt'])
     df_m['norm_noncar'] = minmax_100(df_m['NonCar_Sustainable_pcnt'])
 
-    poly_map, bounds_map = build_tlv_polygons(list(df_m['nameSchuna']), df_biz, df_stops)
     df_m.to_csv('neighborhoods_summary.csv', index=False, encoding='utf-8-sig')
 
-    # Zone summary for Viz 4 (Bar+Line AND Bump/Snakes Chart)
     zone_order = ['מרכז העיר', 'דרום העיר', 'יפו', 'מזרח העיר', 'צפון עבר הירקון']
     ranked = df_m[df_m['Access_Score'].notna()].copy()
     zone_summary = []
@@ -511,23 +583,22 @@ def main():
             'overall_avg': overall,
         })
 
-    # Compact string-interned list of ALL high-accessibility active businesses (~11,500!)
     nbhd_to_idx = {n: i for i, n in enumerate(df_m['nameSchuna'])}
-    df_high = df_act[df_act['biz_access_level'] == 'גבוה'].copy()
+    df_high = df_act[df_act['biz_access_level'] == 'גבוה']
 
-    use_vocab, stop_vocab = [], []
-    use_map, stop_map = {}, {}
+    name_vocab, addr_vocab, use_vocab, stop_vocab = [], [], [], []
+    name_map, addr_map, use_map, stop_map = {}, {}, {}, {}
     def get_id(val, vocab, vmap):
         if val not in vmap:
             vmap[val] = len(vocab)
             vocab.append(val)
         return vmap[val]
 
-    acc_biz_compact = []
-    for _, r in df_high.iterrows():
+    all_biz_compact = []
+    for _, r in df_act.iterrows():
         holder = str(r['שם מחזיק ראשי']).strip() if pd.notna(r['שם מחזיק ראשי']) else ''
-        if len(holder) > 44:
-            holder = holder[:42].rstrip() + '…'
+        if len(holder) > 42:
+            holder = holder[:40].rstrip() + '…'
         use_clean = str(r['שימוש']).strip().replace('"', '')
         if not holder or holder == 'nan':
             holder = use_clean
@@ -536,7 +607,7 @@ def main():
         if house.endswith('.0'):
             house = house[:-2]
         addr = f"{street} {house}".strip() if street else 'תל אביב-יפו'
-        acc_biz_compact.append([
+        all_biz_compact.append([
             round(float(r['מרכז Lat']), 5),
             round(float(r['מרכז Lon']), 5),
             nbhd_to_idx[r['neighborhood']],
@@ -545,8 +616,8 @@ def main():
             float(r['biz_access_score']),
             int(r['stops_400m']),
             int(r['avg_dist_400m']),
-            holder,
-            addr,
+            get_id(holder, name_vocab, name_map),
+            get_id(addr, addr_vocab, addr_map),
             get_id(use_clean, use_vocab, use_map),
             get_id(str(r['nearest_stop_name']), stop_vocab, stop_map)
         ])
@@ -584,6 +655,8 @@ def main():
         'mean_access': round(float(ranked['norm_access'].mean()), 1),
         'mean_living': round(float(ranked['norm_living'].mean()), 1),
         'high_access_cutoff': round(float(df_high['biz_access_score'].min()), 1),
+        'mid_access_cutoff': round(float(df_act[df_act['biz_access_level'] == 'בינוני']['biz_access_score'].min()), 1),
+        'polygon_source': poly_source,
     }
 
     payload = {
@@ -593,15 +666,17 @@ def main():
         'business_taxonomy': BUSINESS_TAXONOMY,
         'cat_ids': cat_ids,
         'subcat_ids': subcat_ids,
+        'name_vocab': name_vocab,
+        'addr_vocab': addr_vocab,
         'use_vocab': use_vocab,
         'stop_vocab': stop_vocab,
-        'accessible_businesses': acc_biz_compact,
+        'all_businesses': all_biz_compact,
     }
 
     with open('dashboard_data.json', 'w', encoding='utf-8') as f:
         json.dump(payload, f, ensure_ascii=False, separators=(',', ':'))
 
-    print(f"Saved dashboard_data.json ({os.path.getsize('dashboard_data.json')/1024:.1f} KB) with {len(acc_biz_compact):,} accessible businesses (cutoff >= {city_stats['high_access_cutoff']})")
+    print(f"Saved dashboard_data.json ({os.path.getsize('dashboard_data.json')/1024:.1f} KB) | all_biz={len(all_biz_compact):,}")
 
 if __name__ == '__main__':
     main()
