@@ -75,7 +75,6 @@
       transition: background 0.25s ease, color 0.25s ease;
     }
 
-    /* Header */
     .hero {
       background: var(--hero-bg);
       color: #ffffff;
@@ -103,7 +102,6 @@
       color: #fff;
     }
 
-    /* Sticky Top Navigation + Theme Toggle */
     .top-bar {
       position: sticky;
       top: 0;
@@ -153,8 +151,25 @@
     }
     .theme-btn:hover { background: var(--cb-blue); color: #fff; }
 
-    /* Main Layout */
     .container { max-width: 1440px; margin: 22px auto 64px; padding: 0 22px; }
+
+    .diag-banner {
+      display: none;
+      max-width: 1440px;
+      margin: 16px auto 0;
+      padding: 14px 20px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      color: #991b1b;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    body.dark .diag-banner {
+      background: #3b1219;
+      border-color: #f87171;
+      color: #fecaca;
+    }
 
     .viz-card {
       background: var(--surface);
@@ -198,6 +213,7 @@
       border: 1px solid var(--border-strong);
       background: var(--surface-alt);
       color: var(--text);
+      text-decoration: none;
       cursor: pointer;
       transition: all 0.15s ease;
       display: inline-flex;
@@ -242,7 +258,6 @@
       color: var(--pill-active-text);
     }
 
-    /* Explanation Box (from Report) */
     .report-explain {
       margin-top: 18px;
       background: var(--explain-bg);
@@ -261,7 +276,7 @@
     }
     .report-explain p { margin: 4px 0; }
 
-    /* ========= VIZ 1: WEIGHTED RANKER ========= */
+    /* ========= VIZ 1 ========= */
     .viz1-grid {
       display: grid;
       grid-template-columns: 320px 1fr;
@@ -312,7 +327,7 @@
     .viz1-side-limits .lbl { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; }
     .limit-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
-    /* ========= VIZ 2: LEAFLET MAP + HIERARCHICAL FILTER + MINI INSET ========= */
+    /* ========= VIZ 2 ========= */
     .viz2-grid {
       display: grid;
       grid-template-columns: 310px 1fr;
@@ -408,7 +423,6 @@
     }
     #tlvMap { width: 100%; height: 100%; z-index: 1; }
 
-    /* Top Back Button Bar on Zoomed Neighborhood */
     .map-top-bar {
       position: absolute;
       top: 12px;
@@ -440,7 +454,6 @@
     }
     .back-city-btn:hover { opacity: 0.9; }
 
-    /* Bottom-Right Mini Inset Map */
     .mini-inset-wrap {
       position: absolute;
       bottom: 14px;
@@ -468,7 +481,6 @@
     }
     #miniCityMap { width: 100%; flex: 1; }
 
-    /* Dark Mode Leaflet Popup Fixes */
     body.dark .leaflet-popup-content-wrapper,
     body.dark .leaflet-popup-tip {
       background: #1e2633;
@@ -488,7 +500,7 @@
       background: #1b7837; color: #fff; font-weight: 700; font-size: 0.74rem;
     }
 
-    /* ========= VIZ 3: 4-QUADRANT BUBBLE CHART + MINI CLICK CARD + CONTINUOUS SIZE BAR ========= */
+    /* ========= VIZ 3 ========= */
     .viz3-wrap { position: relative; }
     #chartViz3 { width: 100%; height: 570px; }
     .viz3-mini-card {
@@ -536,7 +548,6 @@
     .q-chip { display: inline-flex; align-items: center; gap: 6px; }
     .q-swatch { width: 15px; height: 15px; border-radius: 4px; border: 1px solid var(--border-strong); }
 
-    /* Continuous Bubble Size Scale Row */
     .cont-size-legend {
       display: flex;
       align-items: center;
@@ -560,7 +571,7 @@
       border: 1px solid var(--surface);
     }
 
-    /* ========= VIZ 4: BARS + LINE AND SNAKES (BUMP CHART) ========= */
+    /* ========= VIZ 4 ========= */
     .viz4-compare-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -604,7 +615,7 @@
       color: var(--text-muted);
     }
 
-    /* ========= VIDEO MODAL (MINI POPUP WINDOW) ========= */
+    /* ========= VIDEO MODAL ========= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -714,9 +725,11 @@
     </div>
   </nav>
 
+  <div class="diag-banner" id="diagBanner"></div>
+
   <div id="fileFallback">
     <h3>טעינה מקומית של dashboard_data.json</h3>
-    <p>פתחתם את הקובץ מקומית (<code>file://</code>). בחרו את קובץ <strong>dashboard_data.json</strong> המעודכן:</p>
+    <p>לא ניתן היה לטעון אוטומטית את <code>dashboard_data.json</code>. בחרו את קובץ <strong>dashboard_data.json</strong> המעודכן מהמחשב:</p>
     <input type="file" id="jsonFileInput" accept=".json" class="btn btn-primary" />
   </div>
 
@@ -866,7 +879,6 @@
       <div class="viz3-wrap">
         <div id="chartViz3"></div>
 
-        <!-- Mini Info Card on Bubble Click -->
         <div class="viz3-mini-card" id="viz3MiniCard">
           <div class="viz3-mini-head">
             <div>
@@ -899,7 +911,6 @@
           <span class="q-chip"><span class="q-swatch" style="background:rgba(100,116,139,0.28);"></span> אפור = שניהם נמוכים</span>
         </div>
 
-        <!-- Continuous Bubble Size Scale (Min Pop -> Max Pop) -->
         <div class="cont-size-legend">
           <span style="font-weight:700;">גודל העיגול (מספר תושבים — סקאלה רציפה):</span>
           <span id="v3MinPopLbl" style="font-weight:700;font-size:0.78rem;">2,270</span>
@@ -941,13 +952,11 @@
       </div>
 
       <div class="viz4-compare-grid" id="viz4Grid">
-        <!-- Pane A: Grouped Bars + Dashed Line (Report Alt 1) -->
         <div class="viz4-pane" id="paneViz4Bars">
           <h3>תצוגת עמודות משולבת קו מקווקו (חלופה 1 מהדו"ח)</h3>
           <div id="chartViz4Bars"></div>
         </div>
 
-        <!-- Pane B: Snakes / Bump Chart (Inspired by image_ada9e7.jpg) -->
         <div class="viz4-pane" id="paneViz4Snakes" style="display:none;">
           <h3>תצוגת "נחשים" (Bump Chart) — שינוי דירוג האזורים בין המדדים עד לממוצע הכולל</h3>
           <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:9px;">
@@ -1000,12 +1009,12 @@
 
 <script>
 // ============================================================================
-// GLOBAL STATE & COLORBLIND-SAFE PALETTES (from colorblind safe palettes.pdf)
+// GLOBAL STATE & COLORBLIND-SAFE PALETTES
 // ============================================================================
 let RAW = null;
 let isDark = false; // Default = White (Light Mode)
 
-let v1Limit = '5'; // Default = Top 5
+let v1Limit = '5';
 const V1_METRICS = [
   { key: 'access', col: 'norm_access',     label: 'נגישות תחבורתית', raw: 40, active: true, light: '#10559a', dark: '#4a9ae8' },
   { key: 'living', col: 'norm_living',     label: 'רמת חיים',         raw: 25, active: true, light: '#db4c77', dark: '#ec6b93' },
@@ -1013,7 +1022,6 @@ const V1_METRICS = [
   { key: 'noncar', col: 'norm_noncar',     label: 'הגעה ללא רכב',     raw: 15, active: true, light: '#e69f00', dark: '#f4b223' },
 ];
 
-// Viz 2 Map state
 let tlvMap = null, miniMap = null, mainTileLayer = null, miniTileLayer = null;
 let polyLayerGroup = null, bizLayerGroup = null, miniPolyGroup = null, miniDotMarker = null;
 let selectedFilter = { type: 'ALL', id: 'ALL', label: 'הכל (כל בתי העסק הפעילים)' };
@@ -1021,22 +1029,29 @@ let zoomedNbhdName = null;
 let useMapColorblindScale = false;
 const TLV_BOUNDS = [[32.025, 34.736], [32.150, 34.855]];
 
-// Viz 3 state
 let selectedV3Nbhd = null;
-
-// Viz 4 state
-let viz4Mode = 'bars'; // 'bars' | 'snakes' | 'both'
+let viz4Mode = 'bars';
 let selectedSnakeZone = 'מרכז העיר';
 
 const ZONE_SNAKE_COLORS = {
-  'מרכז העיר':        '#0072b2', // Okabe-Ito Blue
-  'צפון עבר הירקון':  '#009e73', // Okabe-Ito Bluish Green
-  'מזרח העיר':        '#cc79a7', // Okabe-Ito Reddish Purple
-  'דרום העיר':        '#e69f00', // Okabe-Ito Orange
-  'יפו':              '#d55e00', // Okabe-Ito Vermilion
+  'מרכז העיר':        '#0072b2',
+  'צפון עבר הירקון':  '#009e73',
+  'מזרח העיר':        '#cc79a7',
+  'דרום העיר':        '#e69f00',
+  'יפו':              '#d55e00',
 };
 
 const PLOT_CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'] };
+
+function escAttr(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function showDiagBanner(msg) {
+  const b = document.getElementById('diagBanner');
+  b.innerHTML = msg;
+  b.style.display = 'block';
+}
 
 function getThemeColors() {
   return isDark ? {
@@ -1051,16 +1066,59 @@ function getThemeColors() {
 }
 
 // ============================================================================
-// VIZ 1: WEIGHTED NEIGHBORHOOD RANKER (NO NUMBERING, TOP 5 DEFAULT)
+// SAFE DERIVED STATS FALLBACKS (even if partial/older JSON is temporarily cached)
+// ============================================================================
+function getComputedStats() {
+  const cs = RAW.city_stats || {};
+  const ranked = (RAW.neighborhoods || []).filter(d => d.Access_Score != null);
+  const pops = ranked.map(d => d.pop_approx).filter(v => typeof v === 'number' && !isNaN(v));
+  const minPop = cs.min_pop != null ? cs.min_pop : (pops.length ? Math.min(...pops) : 2270);
+  const maxPop = cs.max_pop != null ? cs.max_pop : (pops.length ? Math.max(...pops) : 34000);
+  const minNb = ranked.find(d => d.pop_approx === minPop);
+  const maxNb = ranked.find(d => d.pop_approx === maxPop);
+  const meanAccess = cs.mean_access != null
+    ? cs.mean_access
+    : +(ranked.reduce((s, d) => s + (d.norm_access || 0), 0) / Math.max(ranked.length, 1)).toFixed(1);
+  const meanLiving = cs.mean_living != null
+    ? cs.mean_living
+    : +(ranked.reduce((s, d) => s + (d.norm_living || 0), 0) / Math.max(ranked.length, 1)).toFixed(1);
+  return {
+    minPop, maxPop,
+    minPopName: cs.min_pop_name || (minNb ? minNb.nameSchuna : ''),
+    maxPopName: cs.max_pop_name || (maxNb ? maxNb.nameSchuna : ''),
+    meanAccess, meanLiving
+  };
+}
+
+function getZoneSummarySafe() {
+  if (Array.isArray(RAW.zone_summary) && RAW.zone_summary.length > 0) return RAW.zone_summary;
+  const zoneOrder = ['מרכז העיר', 'דרום העיר', 'יפו', 'מזרח העיר', 'צפון עבר הירקון'];
+  const ranked = (RAW.neighborhoods || []).filter(d => d.Access_Score != null);
+  return zoneOrder.map(z => {
+    const gz = ranked.filter(d => d.geo_zone === z);
+    const n = Math.max(gz.length, 1);
+    const liv = +(gz.reduce((s, d) => s + (d.norm_living || 0), 0) / n).toFixed(1);
+    const acc = +(gz.reduce((s, d) => s + (d.norm_access || 0), 0) / n).toFixed(1);
+    const biz = +(gz.reduce((s, d) => s + (d.biz_access_mean || d.norm_access || 0), 0) / n).toFixed(1);
+    const pt = +(gz.reduce((s, d) => s + (d.PT_Public_pcnt || 0), 0) / n).toFixed(1);
+    const overall = +((liv + acc + biz + Math.min(pt * 2.5, 100)) / 4).toFixed(1);
+    return {
+      zone: z, n_neighborhoods: gz.length,
+      total_pop: Math.round(gz.reduce((s, d) => s + (d.pop_approx || 0), 0)),
+      living_avg: liv, access_avg: acc, biz_access_avg: biz, pt_usage_avg: pt, overall_avg: overall
+    };
+  });
+}
+
+// ============================================================================
+// VIZ 1: WEIGHTED NEIGHBORHOOD RANKER
 // ============================================================================
 function getNormalizedWeights() {
   const sum = V1_METRICS.reduce((s, m) => s + (m.active ? m.raw : 0), 0);
   const w = {};
-  let displayedSum = 0;
   V1_METRICS.forEach(m => {
     w[m.key] = (m.active && sum > 0) ? (m.raw / sum) : 0;
     const pct = Math.round(w[m.key] * 100);
-    displayedSum += pct;
     const el = document.getElementById('pct_' + m.key);
     if (el) el.textContent = pct + '%';
     const sw = document.getElementById('sw_' + m.key);
@@ -1071,6 +1129,7 @@ function getNormalizedWeights() {
 }
 
 function renderViz1() {
+  if (typeof Plotly === 'undefined') return;
   const tc = getThemeColors();
   const { weights, sum } = getNormalizedWeights();
   const ranked = RAW.neighborhoods.filter(d => d.Access_Score != null);
@@ -1093,7 +1152,6 @@ function renderViz1() {
   const h = v1Limit === '5' ? 370 : v1Limit === '10' ? 480 : Math.max(960, shown.length * 22 + 95);
   chartDiv.style.height = h + 'px';
 
-  // NOTE: No numbering in neighborhood names per user request!
   const yLabels = shown.map(d => d.nameSchuna);
 
   const traces = V1_METRICS.filter(m => weights[m.key] > 0).map(m => ({
@@ -1133,7 +1191,7 @@ function renderViz1() {
 }
 
 // ============================================================================
-// VIZ 2: LEAFLET CHOROPLETH + HIERARCHICAL SINGLE-SELECT FILTER + MINI INSET
+// VIZ 2: LEAFLET CHOROPLETH + HIERARCHICAL FILTER + MINI INSET
 // ============================================================================
 function getNbhdFilterCounts(nbhd) {
   if (selectedFilter.type === 'ALL') {
@@ -1146,14 +1204,12 @@ function getNbhdFilterCounts(nbhd) {
 function getPctColor(pct, total) {
   if (!total || total === 0) return isDark ? '#334155' : '#cbd5e1';
   if (useMapColorblindScale) {
-    // Purple to Green (exact diverging colorblind-safe palette from colorblind safe palettes.pdf)
     if (pct >= 45) return '#1b7939';
     if (pct >= 28) return '#5cae63';
     if (pct >= 14) return '#add4a0';
     if (pct >= 5)  return '#986eac';
     return '#742881';
   }
-  // Brightness/hue-separated Green -> Yellow -> Orange -> Red (% accessible businesses)
   if (pct >= 45) return '#1b7837';
   if (pct >= 28) return '#5aae61';
   if (pct >= 14) return '#f4d06f';
@@ -1183,8 +1239,12 @@ function renderMapLegend() {
 }
 
 function buildCategoryTree() {
-  const totalAct = RAW.city_stats.total_businesses_active;
-  const totalHigh = RAW.city_stats.total_businesses_high;
+  const treeEl = document.getElementById('catTree');
+  if (!Array.isArray(RAW.business_taxonomy)) {
+    treeEl.innerHTML = `<div style="padding:10px;color:#b91c1c;font-size:0.83rem;">חסרה טקסונומיית העסקים בקובץ <code>dashboard_data.json</code> — החליפו לקובץ החדש.</div>`;
+    return;
+  }
+  const totalHigh = Number((RAW.city_stats && RAW.city_stats.total_businesses_high) || 0);
   let html = `
     <div class="cat-group">
       <div class="cat-header">
@@ -1198,13 +1258,13 @@ function buildCategoryTree() {
   `;
 
   RAW.business_taxonomy.forEach(cat => {
-    const subsHtml = cat.subcategories.map(sc => `
+    const subsHtml = (cat.subcategories || []).map(sc => `
       <label class="subcat-lbl">
         <span class="subcat-left">
-          <input type="radio" name="bizFilter" value="SUB::${sc.id}" data-label="${sc.label}" />
-          <span>${sc.label}</span>
+          <input type="radio" name="bizFilter" value="SUB::${escAttr(sc.id)}" data-label="${escAttr(sc.label)}" />
+          <span>${escAttr(sc.label)}</span>
         </span>
-        <span class="cat-count">${sc.high}</span>
+        <span class="cat-count">${sc.high || 0}</span>
       </label>
     `).join('');
 
@@ -1212,23 +1272,23 @@ function buildCategoryTree() {
       <div class="cat-group">
         <div class="cat-header">
           <label class="cat-radio-lbl">
-            <input type="radio" name="bizFilter" value="CAT::${cat.id}" data-label="${cat.label}" />
-            <span>${cat.label}</span>
+            <input type="radio" name="bizFilter" value="CAT::${escAttr(cat.id)}" data-label="${escAttr(cat.label)}" />
+            <span>${escAttr(cat.label)}</span>
           </label>
-          <span class="cat-count">${cat.high}</span>
-          <button class="cat-expand-btn" type="button" data-toggle-cat="${cat.id}" title="פתח תתי-קטגוריות">▾</button>
+          <span class="cat-count">${cat.high || 0}</span>
+          <button class="cat-expand-btn" type="button" data-toggle-cat="${escAttr(cat.id)}" title="פתח תתי-קטגוריות">▾</button>
         </div>
-        <div class="subcat-list" id="subs_${cat.id}">${subsHtml}</div>
+        <div class="subcat-list" id="subs_${escAttr(cat.id)}">${subsHtml}</div>
       </div>
     `;
   });
 
-  const treeEl = document.getElementById('catTree');
   treeEl.innerHTML = html;
 
   treeEl.querySelectorAll('.cat-expand-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const box = document.getElementById('subs_' + btn.dataset.toggleCat);
+      if (!box) return;
       const isOpen = box.classList.toggle('open');
       btn.textContent = isOpen ? '▴' : '▾';
     });
@@ -1247,6 +1307,7 @@ function buildCategoryTree() {
 }
 
 function initLeafletMaps() {
+  if (typeof L === 'undefined') return;
   const tc = getThemeColors();
   tlvMap = L.map('tlvMap', {
     center: [32.084, 34.792],
@@ -1261,7 +1322,6 @@ function initLeafletMaps() {
   bizLayerGroup = L.layerGroup().addTo(tlvMap);
   tlvMap.fitBounds(TLV_BOUNDS, { padding: [8, 8] });
 
-  // Mini Inset Map (bottom-right) — completely locked to Tel Aviv!
   miniMap = L.map('miniCityMap', {
     center: [32.084, 34.792],
     zoom: 10,
@@ -1280,14 +1340,17 @@ function initLeafletMaps() {
   miniPolyGroup = L.layerGroup().addTo(miniMap);
 
   RAW.neighborhoods.forEach(nb => {
-    L.polygon(nb.polygon, {
-      color: '#64748b', weight: 0.7, fillColor: '#94a3b8', fillOpacity: 0.25, interactive: false
-    }).addTo(miniPolyGroup);
+    if (Array.isArray(nb.polygon) && nb.polygon.length >= 3) {
+      L.polygon(nb.polygon, {
+        color: '#64748b', weight: 0.7, fillColor: '#94a3b8', fillOpacity: 0.25, interactive: false
+      }).addTo(miniPolyGroup);
+    }
   });
 
   document.getElementById('btnBackToCity').addEventListener('click', exitNeighborhoodZoom);
   document.getElementById('miniInsetTitle').addEventListener('click', exitNeighborhoodZoom);
   refreshMapView();
+  setTimeout(() => tlvMap.invalidateSize(), 120);
 }
 
 function updateMapTilesTheme() {
@@ -1311,6 +1374,7 @@ function refreshMapView() {
   const isZoomed = zoomedNbhdName !== null;
 
   RAW.neighborhoods.forEach((nb, nbIdx) => {
+    if (!Array.isArray(nb.polygon) || nb.polygon.length < 3) return;
     const { total, high } = getNbhdFilterCounts(nb);
     const pct = total > 0 ? +(high / total * 100).toFixed(1) : 0;
     const isTarget = nb.nameSchuna === zoomedNbhdName;
@@ -1349,7 +1413,6 @@ function zoomIntoNeighborhood(nbIdx) {
   const nb = RAW.neighborhoods[nbIdx];
   zoomedNbhdName = nb.nameSchuna;
 
-  // Release bounds temporarily, zoom cleanly into neighborhood, then strictly lock to neighborhood!
   tlvMap.setMaxBounds(null);
   tlvMap.setMinZoom(11);
   const [minLat, minLon, maxLat, maxLon] = nb.bounds;
@@ -1362,10 +1425,8 @@ function zoomIntoNeighborhood(nbIdx) {
     tlvMap.setMaxBounds(nbBounds.pad(0.25));
   }, 320);
 
-  // Show top Back button bar + bottom-right mini inset map with RED DOT
   document.getElementById('mapTopBar').classList.add('visible');
-  const insetWrap = document.getElementById('miniInsetWrap');
-  insetWrap.classList.add('visible');
+  document.getElementById('miniInsetWrap').classList.add('visible');
 
   setTimeout(() => {
     miniMap.invalidateSize();
@@ -1387,10 +1448,12 @@ function renderNeighborhoodPins(nbIdx) {
   const nb = RAW.neighborhoods[nbIdx];
   bizLayerGroup.clearLayers();
 
-  const catFilterIdx = selectedFilter.type === 'CAT' ? RAW.cat_ids.indexOf(selectedFilter.id) : -1;
-  const subFilterIdx = selectedFilter.type === 'SUB' ? RAW.subcat_ids.indexOf(selectedFilter.id) : -1;
+  const catIds = RAW.cat_ids || [];
+  const subcatIds = RAW.subcat_ids || [];
+  const catFilterIdx = selectedFilter.type === 'CAT' ? catIds.indexOf(selectedFilter.id) : -1;
+  const subFilterIdx = selectedFilter.type === 'SUB' ? subcatIds.indexOf(selectedFilter.id) : -1;
 
-  const matches = RAW.accessible_businesses.filter(b => {
+  const matches = (RAW.accessible_businesses || []).filter(b => {
     if (b[2] !== nbIdx) return false;
     if (selectedFilter.type === 'CAT' && b[3] !== catFilterIdx) return false;
     if (selectedFilter.type === 'SUB' && b[4] !== subFilterIdx) return false;
@@ -1404,9 +1467,9 @@ function renderNeighborhoodPins(nbIdx) {
   const pinStroke = isDark ? '#0d1117' : '#ffffff';
 
   matches.forEach(b => {
-    const [lat, lon, , , , score, stops400, avgDist400, name, addr, useIdx, stopIdx] = b;
-    const useTxt = RAW.use_vocab[useIdx] || '';
-    const stopTxt = RAW.stop_vocab[stopIdx] || '';
+    const [lat, lon, , , , score, stops400, avgDist400, name, addr, useRef, stopRef] = b;
+    const useTxt = (Array.isArray(RAW.use_vocab) && typeof useRef === 'number') ? (RAW.use_vocab[useRef] || '') : String(useRef || '');
+    const stopTxt = (Array.isArray(RAW.stop_vocab) && typeof stopRef === 'number') ? (RAW.stop_vocab[stopRef] || '') : String(stopRef || '');
     const mk = L.circleMarker([lat, lon], {
       radius: 6,
       color: pinStroke,
@@ -1450,27 +1513,28 @@ function getQuadrantMeta(acc, liv, meanAcc, meanLiv) {
 }
 
 function renderViz3() {
+  if (typeof Plotly === 'undefined') return;
   const tc = getThemeColors();
   const df = RAW.neighborhoods.filter(d => d.Access_Score != null);
-  const meanX = RAW.city_stats.mean_access;
-  const meanY = RAW.city_stats.mean_living;
-  const minPop = RAW.city_stats.min_pop;
-  const maxPop = RAW.city_stats.max_pop;
+  const st = getComputedStats();
+  const meanX = st.meanAccess;
+  const meanY = st.meanLiving;
+  const minPop = st.minPop;
+  const maxPop = st.maxPop;
 
-  document.getElementById('v3MinPopLbl').textContent = `${minPop.toLocaleString('he-IL')} (${RAW.city_stats.min_pop_name})`;
-  document.getElementById('v3MaxPopLbl').textContent = `${maxPop.toLocaleString('he-IL')} (${RAW.city_stats.max_pop_name})`;
+  document.getElementById('v3MinPopLbl').textContent = `${minPop.toLocaleString('he-IL')}${st.minPopName ? ' (' + st.minPopName + ')' : ''}`;
+  document.getElementById('v3MaxPopLbl').textContent = `${maxPop.toLocaleString('he-IL')}${st.maxPopName ? ' (' + st.maxPopName + ')' : ''}`;
 
-  // Linear regression trendline
   const xs = df.map(d => d.norm_access);
   const ys = df.map(d => d.norm_living);
-  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
-  const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+  const mx = xs.reduce((a, b) => a + b, 0) / Math.max(xs.length, 1);
+  const my = ys.reduce((a, b) => a + b, 0) / Math.max(ys.length, 1);
   const num = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0);
   const den = xs.reduce((s, x) => s + (x - mx) ** 2, 0);
   const slope = num / (den || 1);
   const intercept = my - slope * mx;
 
-  const sizes = df.map(d => 9 + 26 * Math.sqrt((d.pop_approx - minPop) / Math.max(maxPop - minPop, 1)));
+  const sizes = df.map(d => 9 + 26 * Math.sqrt(Math.max(0, (d.pop_approx - minPop)) / Math.max(maxPop - minPop, 1)));
   const colors = df.map(d => {
     if (d.nameSchuna === selectedV3Nbhd) return '#f4b223';
     if (d.norm_access >= meanX && d.norm_living >= meanY) return isDark ? '#a78bfa' : '#6b3fa0';
@@ -1479,7 +1543,6 @@ function renderViz3() {
     return isDark ? '#94a3b8' : '#64748b';
   });
 
-  // Quadrant background tints (clear Blue / Pink / Purple / Gray, adapted for Light & Dark modes)
   const qPink   = isDark ? 'rgba(219, 76, 119, 0.24)' : 'rgba(219, 76, 119, 0.17)';
   const qBlue   = isDark ? 'rgba(56, 142, 226, 0.24)' : 'rgba(16, 85, 154, 0.16)';
   const qPurple = isDark ? 'rgba(139, 92, 246, 0.26)' : 'rgba(107, 63, 160, 0.20)';
@@ -1505,7 +1568,7 @@ function renderViz3() {
       text: df.map(d =>
         `<b>${d.nameSchuna}</b> (${d.geo_zone})<br>` +
         `נגישות תח"צ: <b>${d.norm_access}</b> | רמת חיים: <b>${d.norm_living}</b><br>` +
-        `אוכלוסייה: ${d.pop_approx.toLocaleString('he-IL')} תושבים<br>` +
+        `אוכלוסייה: ${Number(d.pop_approx || 0).toLocaleString('he-IL')} תושבים<br>` +
         `<i>לחצו לפתיחת חלון פרטים</i>`
       ),
       hovertemplate: '%{text}<extra></extra>',
@@ -1521,7 +1584,6 @@ function renderViz3() {
     }
   ];
 
-  // Equal, non-bold weight for BOTH "רמת חיים" and "נגישות" under each descriptive quadrant title!
   const annStyle = (clr) => ({ size: 12, color: clr, family: 'Heebo, sans-serif' });
   const cPinkTxt   = isDark ? '#f9a8d4' : '#9d174d';
   const cBlueTxt   = isDark ? '#93c5fd' : '#10559a';
@@ -1557,7 +1619,7 @@ function renderViz3() {
     paper_bgcolor: tc.paper,
     plot_bgcolor: tc.plot,
   }, PLOT_CFG).then(gd => {
-    gd.removeAllListeners('plotly_click');
+    if (gd && typeof gd.removeAllListeners === 'function') gd.removeAllListeners('plotly_click');
     gd.on('plotly_click', ev => {
       if (ev && ev.points && ev.points[0] && ev.points[0].customdata) {
         openViz3MiniCard(ev.points[0].customdata);
@@ -1569,8 +1631,9 @@ function renderViz3() {
 function openViz3MiniCard(nbhdName) {
   const nb = RAW.neighborhoods.find(d => d.nameSchuna === nbhdName);
   if (!nb) return;
+  const st = getComputedStats();
   selectedV3Nbhd = nbhdName;
-  const qm = getQuadrantMeta(nb.norm_access, nb.norm_living, RAW.city_stats.mean_access, RAW.city_stats.mean_living);
+  const qm = getQuadrantMeta(nb.norm_access, nb.norm_living, st.meanAccess, st.meanLiving);
   document.getElementById('v3CardName').textContent = nb.nameSchuna;
   document.getElementById('v3CardZone').textContent = `אזור: ${nb.geo_zone}`;
   const qEl = document.getElementById('v3CardQuad');
@@ -1580,7 +1643,7 @@ function openViz3MiniCard(nbhdName) {
   document.getElementById('v3CardAcc').textContent = `${nb.norm_access} (${nb.Access_Level})`;
   document.getElementById('v3CardLiv').textContent = `${nb.norm_living} (${nb.living_standard})`;
   document.getElementById('v3CardPop').textContent =
-    `מספר תושבים: ${nb.pop_approx.toLocaleString('he-IL')} • שימוש בתח"צ: ${nb.PT_Public_pcnt}%`;
+    `מספר תושבים: ${Number(nb.pop_approx || 0).toLocaleString('he-IL')} • שימוש בתח"צ: ${nb.PT_Public_pcnt}%`;
   document.getElementById('viz3MiniCard').classList.add('visible');
   renderViz3();
 }
@@ -1602,8 +1665,9 @@ window.setViz4Mode = function(mode) {
 };
 
 function renderViz4Bars() {
+  if (typeof Plotly === 'undefined') return;
   const tc = getThemeColors();
-  const zs = RAW.zone_summary;
+  const zs = getZoneSummarySafe();
   const xZones = zs.map(z => z.zone);
 
   Plotly.react('chartViz4Bars', [
@@ -1645,9 +1709,8 @@ function renderViz4Bars() {
 
 function renderViz4Snakes() {
   const tc = getThemeColors();
-  const zs = RAW.zone_summary;
+  const zs = getZoneSummarySafe();
 
-  // Render clickable zone selector pills
   document.getElementById('snakesZonePills').innerHTML = zs.map(z => {
     const isSel = z.zone === selectedSnakeZone;
     return `
@@ -1658,7 +1721,6 @@ function renderViz4Snakes() {
     `;
   }).join('') + `<button class="btn" style="padding:3px 10px;font-size:0.78rem;" onclick="selectSnake(null)">הצג הכל שווה</button>`;
 
-  // Columns right-to-left (Hebrew reading flow -> ending on far-left with "ממוצע כולל")
   const cols = [
     { key: 'overall_avg',    title: 'ממוצע כולל',     sub: '(0–100)', fmt: v => v.toFixed(1), isFinal: true },
     { key: 'pt_usage_avg',   title: 'שימוש בתחב"צ',   sub: '(%)',     fmt: v => v.toFixed(1) + '%' },
@@ -1667,7 +1729,6 @@ function renderViz4Snakes() {
     { key: 'living_avg',     title: 'ממוצע רמת חיים', sub: '(0–100)', fmt: v => v.toFixed(1) },
   ];
 
-  // Compute ranks (0 = highest/top ... 4 = lowest/bottom) per column
   const ranksByCol = cols.map(c => {
     const sorted = [...zs].sort((a, b) => b[c.key] - a[c.key]);
     const map = {};
@@ -1681,11 +1742,8 @@ function renderViz4Snakes() {
   const yOf = r => topY + r * stepY;
 
   let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:960px;height:auto;display:block;margin:0 auto;font-family:'Heebo',sans-serif;">`;
-
-  // Highlight column background for "ממוצע כולל"
   svg += `<rect x="${colXs[0] - 46}" y="12" width="92" height="${H - 24}" rx="12" fill="${isDark ? 'rgba(74,154,232,0.12)' : 'rgba(16,85,154,0.07)'}" stroke="${tc.blue}" stroke-dasharray="4 3" stroke-opacity="0.45"/>`;
 
-  // Column headers & subtle vertical rails
   cols.forEach((c, ci) => {
     const x = colXs[ci];
     svg += `<line x1="${x}" y1="${topY - 12}" x2="${x}" y2="${yOf(4) + 12}" stroke="${tc.grid}" stroke-width="14" stroke-linecap="round" opacity="0.55"/>`;
@@ -1693,7 +1751,6 @@ function renderViz4Snakes() {
     svg += `<text x="${x}" y="44" text-anchor="middle" fill="${tc.muted}" font-size="10.5">${c.sub}</text>`;
   });
 
-  // Draw non-selected snakes first, then selected snake on top (bold dark in light mode / bright white in dark mode — like image_ada9e7.jpg!)
   const drawOrder = [...zs].sort((a, b) => (a.zone === selectedSnakeZone ? 1 : b.zone === selectedSnakeZone ? -1 : 0));
 
   drawOrder.forEach(z => {
@@ -1704,7 +1761,6 @@ function renderViz4Snakes() {
     const strokeW = isSel ? 11.5 : 8.5;
     const op = isDim ? 0.24 : 0.88;
 
-    // Build smooth cubic Bezier path across all 5 columns
     let dPath = '';
     for (let ci = 0; ci < cols.length; ci++) {
       const x = colXs[ci];
@@ -1718,11 +1774,9 @@ function renderViz4Snakes() {
         dPath += ` C ${midX} ${py}, ${midX} ${y}, ${x} ${y}`;
       }
     }
-
     svg += `<path d="${dPath}" fill="none" stroke="${strokeClr}" stroke-width="${strokeW}" stroke-linecap="round" opacity="${op}" style="cursor:pointer;transition:opacity 0.2s;" onclick="selectSnake('${z.zone}')"><title>${z.zone}</title></path>`;
   });
 
-  // Draw circular station nodes with values + outer zone labels on BOTH sides
   drawOrder.forEach(z => {
     const isSel = selectedSnakeZone && z.zone === selectedSnakeZone;
     const isDim = selectedSnakeZone && z.zone !== selectedSnakeZone;
@@ -1743,11 +1797,9 @@ function renderViz4Snakes() {
       `;
     });
 
-    // Right-side label (Start column = living_avg)
     const yStart = yOf(ranksByCol[cols.length - 1][z.zone]);
     svg += `<text x="${colXs[cols.length - 1] + 22}" y="${yStart + 4}" text-anchor="start" fill="${isSel ? tc.text : tc.muted}" font-size="11.5" font-weight="${isSel ? '800' : '600'}" opacity="${op}" style="cursor:pointer;" onclick="selectSnake('${z.zone}')">${z.zone}</text>`;
 
-    // Left-side label (Final column = overall_avg)
     const yEnd = yOf(ranksByCol[0][z.zone]);
     svg += `<text x="${colXs[0] - 22}" y="${yEnd + 4}" text-anchor="end" fill="${isSel ? tc.text : tc.muted}" font-size="11.5" font-weight="${isSel ? '800' : '600'}" opacity="${op}" style="cursor:pointer;" onclick="selectSnake('${z.zone}')">${z.zone}</text>`;
   });
@@ -1755,11 +1807,10 @@ function renderViz4Snakes() {
   svg += `</svg>`;
   document.getElementById('chartViz4Snakes').innerHTML = svg;
 
-  // Update info strip beneath snakes chart
   const selObj = zs.find(z => z.zone === selectedSnakeZone);
   if (selObj) {
     document.getElementById('snakeInfoBar').innerHTML =
-      `<strong style="color:${tc.text};">${selObj.zone}</strong> (${selObj.n_neighborhoods} שכונות, ${selObj.total_pop.toLocaleString('he-IL')} תושבים): ` +
+      `<strong style="color:${tc.text};">${selObj.zone}</strong> (${selObj.n_neighborhoods} שכונות, ${Number(selObj.total_pop || 0).toLocaleString('he-IL')} תושבים): ` +
       `רמת חיים <strong>${selObj.living_avg}</strong> · נגישות שכונות <strong>${selObj.access_avg}</strong> · נגישות עסקים <strong>${selObj.biz_access_avg}</strong> · שימוש בתח"צ <strong>${selObj.pt_usage_avg}%</strong> · <strong>ממוצע כולל: ${selObj.overall_avg}</strong>.`;
   } else {
     document.getElementById('snakeInfoBar').textContent = 'לחצו על אחד הקווים בגרף הנחשים כדי לבודד ולעקוב אחרי אזור מסוים.';
@@ -1772,19 +1823,23 @@ window.selectSnake = function(zoneName) {
 };
 
 // ============================================================================
-// THEME TOGGLE, VIDEO MODAL & MASTER INIT
+// THEME TOGGLE, VIDEO MODAL & MASTER INIT (EACH VIZ ISOLATED IN TRY/CATCH)
 // ============================================================================
+function safeRun(name, fn) {
+  try { fn(); } catch (err) { console.error('[Viz error: ' + name + ']', err); }
+}
+
 function toggleTheme() {
   isDark = !isDark;
   document.body.classList.toggle('dark', isDark);
   document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
   document.getElementById('themeText').textContent = isDark ? 'מצב בהיר (לבן)' : 'מצב כהה (שחור)';
   if (!RAW) return;
-  renderViz1();
-  updateMapTilesTheme();
-  renderViz3();
-  if (viz4Mode === 'bars' || viz4Mode === 'both') renderViz4Bars();
-  if (viz4Mode === 'snakes' || viz4Mode === 'both') renderViz4Snakes();
+  safeRun('viz1', renderViz1);
+  safeRun('viz2', updateMapTilesTheme);
+  safeRun('viz3', renderViz3);
+  if (viz4Mode === 'bars' || viz4Mode === 'both') safeRun('viz4Bars', renderViz4Bars);
+  if (viz4Mode === 'snakes' || viz4Mode === 'both') safeRun('viz4Snakes', renderViz4Snakes);
 }
 
 function initVideoModal() {
@@ -1821,15 +1876,23 @@ function initApp(data) {
   document.getElementById('fileFallback').style.display = 'none';
   document.getElementById('mainApp').style.display = 'block';
 
-  // Theme button
+  // Detect if an outdated dashboard_data.json is still on GitHub or cached
+  const hasNewSchema = Array.isArray(RAW.business_taxonomy) && Array.isArray(RAW.accessible_businesses) &&
+                       RAW.neighborhoods && RAW.neighborhoods[0] && Array.isArray(RAW.neighborhoods[0].polygon);
+  if (!hasNewSchema) {
+    showDiagBanner(
+      '⚠️ שים לב: הקובץ <code>dashboard_data.json</code> שנטען כרגע הוא עדיין הגרסה הישנה (ללא הפוליגונים וטקסונומיית העסקים). ' +
+      'כדי שוויזו 2 (מפת העסקים) תעבוד במלואה, ודא שהחלפת את הקובץ <strong>dashboard_data.json</strong> בשורש הרפוזיטורי בגרסה החדשה (בשם המדויק <code>dashboard_data.json</code>, ללא <code>_5</code> בסוף) ובצע רענון קשיח (Ctrl+Shift+R).'
+    );
+  }
+
   document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
 
-  // Viz 1 sliders, checkboxes & Top 5 / Top 10 / All buttons
   document.querySelectorAll('.w-chk').forEach(chk => {
     chk.addEventListener('change', e => {
       const m = V1_METRICS.find(x => x.key === e.target.dataset.key);
       m.active = e.target.checked;
-      renderViz1();
+      safeRun('viz1', renderViz1);
     });
   });
   document.querySelectorAll('.w-rng').forEach(rng => {
@@ -1840,49 +1903,46 @@ function initApp(data) {
         m.active = true;
         document.querySelector(`.w-chk[data-key="${m.key}"]`).checked = true;
       }
-      renderViz1();
+      safeRun('viz1', renderViz1);
     });
   });
   document.querySelectorAll('[data-v1limit]').forEach(btn => {
     btn.addEventListener('click', () => {
       v1Limit = btn.dataset.v1limit;
       document.querySelectorAll('[data-v1limit]').forEach(b => b.classList.toggle('active', b === btn));
-      renderViz1();
+      safeRun('viz1', renderViz1);
     });
   });
 
-  // Viz 2 category tree & colorblind toggle
-  buildCategoryTree();
   document.getElementById('chkMapColorblind').addEventListener('change', e => {
     useMapColorblindScale = e.target.checked;
-    refreshMapView();
+    safeRun('viz2', refreshMapView);
   });
 
-  // Viz 3 close mini card
   document.getElementById('btnCloseV3Card').addEventListener('click', () => {
     selectedV3Nbhd = null;
     document.getElementById('viz3MiniCard').classList.remove('visible');
-    renderViz3();
+    safeRun('viz3', renderViz3);
   });
 
-  // Viz 4 mode buttons
   document.querySelectorAll('[data-v4mode]').forEach(btn => {
     btn.addEventListener('click', () => setViz4Mode(btn.dataset.v4mode));
   });
 
-  initVideoModal();
-
-  // Initial render of all 4 visualizations
-  renderViz1();
-  initLeafletMaps();
-  renderViz3();
-  renderViz4Bars();
+  safeRun('videoModal', initVideoModal);
+  safeRun('catTree', buildCategoryTree);
+  safeRun('viz1', renderViz1);
+  safeRun('viz2', initLeafletMaps);
+  safeRun('viz3', renderViz3);
+  safeRun('viz4Bars', renderViz4Bars);
 }
 
-fetch('dashboard_data.json')
+// Cache-busted fetch + separate fetch error handling from render errors
+fetch('dashboard_data.json?v=3.1', { cache: 'no-store' })
   .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-  .then(initApp)
-  .catch(() => {
+  .then(data => initApp(data))
+  .catch(err => {
+    console.error('Failed to fetch dashboard_data.json:', err);
     document.getElementById('fileFallback').style.display = 'block';
     document.getElementById('jsonFileInput').addEventListener('change', e => {
       const f = e.target.files[0]; if (!f) return;
