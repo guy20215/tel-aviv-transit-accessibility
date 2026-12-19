@@ -595,7 +595,7 @@
       font-size: 0.78rem;
       font-weight: 700;
     }
-    .bp-multi-head + .bp-nav-bar + .bp-nav-select + div h4 {
+    .bp-multi-head ~ div h4 {
       padding-left: 0;
     }
     .bp-count-pill {
@@ -634,19 +634,48 @@
       color: var(--text-muted);
       white-space: nowrap;
     }
+    .bp-select-lbl {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--cb-blue);
+      margin-bottom: 2px;
+      letter-spacing: 0.01em;
+    }
     .bp-nav-select {
       width: 100%;
       max-width: 100%;
       font-family: 'Heebo', sans-serif;
-      font-size: 0.76rem;
-      padding: 4px 6px;
-      margin-bottom: 6px;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-alt);
-      color: var(--text);
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      margin-bottom: 7px;
+      border-radius: 8px;
+      border: 2px solid var(--cb-blue);
+      background: #eaf3fc;
+      color: #0f172a;
       direction: rtl;
       text-overflow: ellipsis;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(16, 85, 154, 0.16);
+      transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .bp-nav-select:hover {
+      background: #dbeafe;
+      box-shadow: 0 2px 7px rgba(16, 85, 154, 0.25);
+    }
+    .bp-nav-select:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(16, 85, 154, 0.24);
+    }
+    body.dark .bp-nav-select {
+      background: #172a40;
+      color: #f1f5f9;
+      border-color: var(--cb-blue);
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+    }
+    body.dark .bp-nav-select:hover {
+      background: #1e3754;
     }
     .bp-priv-tag {
       display: inline-block;
@@ -1032,7 +1061,7 @@
             <button class="seg-btn" data-basemap="osm" type="button">🏠 מפה מפורטת עם סימונים (OSM)</button>
           </div>
           <label class="btn" style="cursor:pointer;">
-            <input type="checkbox" id="chkMapColorblind" /> פלטת עיוורי צבעים (סגול–ירוק)
+            <input type="checkbox" id="chkMapColorblind" /> <span id="lblMapColorblind">פלטת עיוורי צבעים (אדום–כחול)</span>
           </label>
         </div>
       </div>
@@ -1521,13 +1550,23 @@ function getNbhdFilterCounts(nbhd) {
   return { total: pair[0], high: pair[1] };
 }
 
+function updateColorblindCheckboxLabel() {
+  const lbl = document.getElementById('lblMapColorblind');
+  if (lbl) {
+    lbl.textContent = isDark
+      ? 'פלטת עיוורי צבעים (סגול–ירוק)'
+      : 'פלטת עיוורי צבעים (אדום–כחול)';
+  }
+}
+
 function getMapScalePalette(forPins) {
   if (useMapColorblindScale) {
-    // Dark mode keeps the luminous pastel-accented PRGn shades that pop on dark maps;
-    // Light mode switches to deep high-contrast colorblind-safe shades so every pin & polygon pops cleanly on bright maps!
+    // Dark mode keeps the Purple-to-Green PRGn palette;
+    // Light mode uses the exact colorblind-safe Blue-to-Red diverging palette (stops 1, 3, 5, 7, 9):
+    // rgb(16,101,171), rgb(142,196,222), rgb(249,249,249), rgb(246,164,130), rgb(179,21,41)
     return isDark
       ? ['#1b7939', '#5cae63', '#add4a0', '#986eac', '#742881']
-      : ['#005a32', '#009e73', '#d97706', '#7e22ce', '#3b0764'];
+      : ['#1065ab', '#8ec4de', '#f9f9f9', '#f6a482', '#b31529'];
   }
   return forPins
     ? ['#1b7837', '#4daf4a', '#eab308', '#e67e45', '#b82532']
@@ -1535,7 +1574,7 @@ function getMapScalePalette(forPins) {
 }
 
 function getPctColor(pct, total) {
-  if (!total || total === 0) return isDark ? '#334155' : '#cbd5e1';
+  if (!total || total === 0) return isDark ? '#334155' : (useMapColorblindScale ? '#94a3b8' : '#cbd5e1');
   const pal = getMapScalePalette(false);
   if (pct >= 45) return pal[0];
   if (pct >= 28) return pal[1];
@@ -1554,20 +1593,28 @@ function getBizScoreColor(score) {
 }
 
 function renderMapLegend() {
+  updateColorblindCheckboxLabel();
   const titleEl = document.getElementById('mapLegendTitle');
   const rowsEl = document.getElementById('mapLegendRows');
   const isZoomed = zoomedNbhdName !== null;
   const pal = getMapScalePalette(isZoomed);
+  const swatchBorder = (c) => (c.toLowerCase() === '#f9f9f9' ? 'border-color:rgba(15,23,42,0.58);' : '');
 
   if (isZoomed) {
     titleEl.textContent = 'ציון נגישות בית העסק (0–100)';
-    const bins = useMapColorblindScale ? [
+    const bins = useMapColorblindScale ? (isDark ? [
       [pal[0], '75 – 100 (גבוהה מאוד)'],
       [pal[1], '58.6 – 74.9 (גבוהה)'],
       [pal[2], '43.6 – 58.5 (בינונית)'],
       [pal[3], '25 – 43.5 (נמוכה)'],
       [pal[4], 'מתחת ל-25 (נמוכה מאוד)'],
     ] : [
+      [pal[0], '75 – 100 (כחול כהה — גבוהה מאוד)'],
+      [pal[1], '58.6 – 74.9 (תכלת — גבוהה)'],
+      [pal[2], '43.6 – 58.5 (לבן — בינונית)'],
+      [pal[3], '25 – 43.5 (אדום בהיר — נמוכה)'],
+      [pal[4], 'מתחת ל-25 (אדום כהה — נמוכה מאוד)'],
+    ]) : [
       [pal[0], '75 – 100 (ירוק כהה — גבוהה מאוד)'],
       [pal[1], '58.6 – 74.9 (ירוק — גבוהה)'],
       [pal[2], '43.6 – 58.5 (צהוב — בינונית)'],
@@ -1586,27 +1633,35 @@ function renderMapLegend() {
       </div>
     `;
     rowsEl.innerHTML = bins.map(([c, lbl]) =>
-      `<div class="leg-row"><span class="leg-dot" style="background:${c};"></span><span>${lbl}</span></div>`
+      `<div class="leg-row"><span class="leg-dot" style="background:${c};${swatchBorder(c)}"></span><span>${lbl}</span></div>`
     ).join('') + sizeLegendHtml;
   } else {
     titleEl.textContent = 'אחוז בתי עסק בנגישות גבוהה בשכונה';
-    const bins = useMapColorblindScale ? [
+    const noBizClr = isDark ? '#334155' : (useMapColorblindScale ? '#94a3b8' : '#cbd5e1');
+    const bins = useMapColorblindScale ? (isDark ? [
       [pal[0], '45% ומעלה (נגישות גבוהה מאוד)'],
       [pal[1], '28% – 44.9% (גבוהה)'],
       [pal[2], '14% – 27.9% (בינונית)'],
       [pal[3], '5% – 13.9% (נמוכה)'],
       [pal[4], 'פחות מ-5% (נמוכה מאוד)'],
-      [isDark ? '#334155' : '#cbd5e1', 'אין עסקים בקטגוריה זו'],
+      [noBizClr, 'אין עסקים בקטגוריה זו'],
     ] : [
+      [pal[0], '45% ומעלה (כחול כהה — הכי נגיש)'],
+      [pal[1], '28% – 44.9% (תכלת — גבוהה)'],
+      [pal[2], '14% – 27.9% (לבן — בינונית)'],
+      [pal[3], '5% – 13.9% (אדום בהיר — נמוכה)'],
+      [pal[4], 'פחות מ-5% (אדום כהה — פחות נגיש)'],
+      [noBizClr, 'אין עסקים בקטגוריה זו'],
+    ]) : [
       [pal[0], '45% ומעלה (ירוק כהה — הכי נגיש)'],
       [pal[1], '28% – 44.9% (ירוק)'],
       [pal[2], '14% – 27.9% (צהוב — בינוני)'],
       [pal[3], '5% – 13.9% (כתום)'],
       [pal[4], 'פחות מ-5% (אדום — פחות נגיש)'],
-      [isDark ? '#334155' : '#cbd5e1', 'אין עסקים בקטגוריה זו'],
+      [noBizClr, 'אין עסקים בקטגוריה זו'],
     ];
     rowsEl.innerHTML = bins.map(([c, lbl]) =>
-      `<div class="leg-row"><span class="leg-box" style="background:${c};"></span><span>${lbl}</span></div>`
+      `<div class="leg-row"><span class="leg-box" style="background:${c};${swatchBorder(c)}"></span><span>${lbl}</span></div>`
     ).join('');
   }
 }
@@ -1787,7 +1842,7 @@ function refreshMapView() {
       color: isTarget ? (isDark ? '#f8fafc' : '#0f172a') : (isDark ? '#0d1117' : '#1e293b'),
       weight: isTarget ? 3.2 : (isZoomed ? 0.7 : 1.15),
       fillColor: getPctColor(pct, total),
-      fillOpacity: isZoomed ? (isTarget ? 0.08 : 0.03) : 0.62,
+      fillOpacity: isZoomed ? (isTarget ? 0.08 : 0.03) : ((!isDark && useMapColorblindScale) ? 0.72 : 0.62),
       interactive: !isZoomed,
     });
 
@@ -1807,8 +1862,9 @@ function refreshMapView() {
         className: 'nbhd-tooltip'
       });
 
-      poly.on('mouseover', () => poly.setStyle({ weight: 2.8, fillOpacity: 0.78 }));
-      poly.on('mouseout', () => poly.setStyle({ weight: 1.15, fillOpacity: 0.62 }));
+      const baseFillOp = (!isDark && useMapColorblindScale) ? 0.72 : 0.62;
+      poly.on('mouseover', () => poly.setStyle({ weight: 2.8, fillOpacity: Math.min(0.88, baseFillOp + 0.16) }));
+      poly.on('mouseout', () => poly.setStyle({ weight: 1.15, fillOpacity: baseFillOp }));
       poly.on('click', () => zoomIntoNeighborhood(nbIdx));
     }
     poly.addTo(polyLayerGroup);
@@ -1902,6 +1958,13 @@ function buildLocationPopupNode(group, getPopupRef) {
     const it = items[idx];
     const lvlTxt = it.score >= 58.6 ? 'גבוהה' : it.score >= 43.6 ? 'בינונית' : 'נמוכה';
     const lvlCls = it.score >= 58.6 ? 'biz-badge-high' : it.score >= 43.6 ? 'biz-badge-mid' : 'biz-badge-low';
+    const badgeStyle = (!isDark && useMapColorblindScale)
+      ? (it.score >= 58.6
+          ? 'background:#1065ab;color:#ffffff;'
+          : it.score >= 43.6
+            ? 'background:#f9f9f9;color:#0f172a;border:1px solid #64748b;'
+            : 'background:#b31529;color:#ffffff;')
+      : '';
     const titleHtml = it.hasName
       ? `<h4>${escAttr(it.name)}</h4>`
       : `<h4>${escAttr(it.use)} <span class="bp-priv-tag" title="בעסקים פרטיים (עוסק מורשה) שם הבעלים מוסתר במאגר העירייה מטעמי פרטיות">עסק פרטי</span></h4>`;
@@ -1920,7 +1983,7 @@ function buildLocationPopupNode(group, getPopupRef) {
       </div>
       <div class="bp-row"><strong>סוג עסק:</strong> ${escAttr(it.use)}</div>
       <div class="bp-row"><strong>כתובת:</strong> ${escAttr(it.addr)}</div>
-      <div class="bp-row"><strong>ציון נגישות:</strong> ${it.score} / 100 <span class="biz-badge ${lvlCls}">${lvlTxt}</span></div>
+      <div class="bp-row"><strong>ציון נגישות:</strong> ${it.score} / 100 <span class="biz-badge ${lvlCls}" style="${badgeStyle}">${lvlTxt}</span></div>
       <div class="bp-row"><strong>תחנות ב-400 מ':</strong> ${it.stops400} (ממוצע: ${it.avgDist400} מ') • <strong>קרובה:</strong> ${escAttr(it.stop)}</div>
     `;
   };
@@ -1954,6 +2017,11 @@ function buildLocationPopupNode(group, getPopupRef) {
     navBar.appendChild(counterEl);
     navBar.appendChild(btnNext);
     root.appendChild(navBar);
+
+    const selLbl = document.createElement('label');
+    selLbl.className = 'bp-select-lbl';
+    selLbl.textContent = 'בחרו בית עסק מהרשימה:';
+    root.appendChild(selLbl);
 
     const sel = document.createElement('select');
     sel.className = 'bp-nav-select';
