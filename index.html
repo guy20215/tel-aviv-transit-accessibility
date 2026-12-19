@@ -417,6 +417,34 @@
     .leg-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
     .leg-box { width: 18px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
     .leg-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.25); flex-shrink: 0; margin: 0 3px; }
+    .leg-size-block {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+    }
+    .leg-size-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 4px 0;
+    }
+    .leg-size-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .leg-size-circle {
+      border-radius: 50%;
+      background: rgba(16, 85, 154, 0.22);
+      border: 1.8px solid var(--text);
+      display: inline-block;
+      box-sizing: border-box;
+    }
 
     .map-stage {
       position: relative;
@@ -522,9 +550,67 @@
       color: #f1f5f9;
       border: 1px solid #484f58;
     }
-    .biz-popup { font-family: 'Heebo', sans-serif; direction: rtl; text-align: right; min-width: 220px; font-size: 0.82rem; }
-    .biz-popup h4 { margin: 0 0 4px; font-size: 0.9rem; color: var(--cb-blue); }
-    .biz-popup .bp-row { margin: 3px 0; }
+    .biz-popup { font-family: 'Heebo', sans-serif; direction: rtl; text-align: right; min-width: 245px; max-width: 310px; font-size: 0.82rem; color: var(--text); }
+    .biz-popup h4 { margin: 0 0 5px; font-size: 0.92rem; color: var(--cb-blue); line-height: 1.3; }
+    .biz-popup .bp-row { margin: 3px 0; line-height: 1.4; }
+    .bp-multi-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 7px;
+      margin-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+    .bp-count-pill {
+      background: var(--cb-blue);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .bp-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .bp-nav-btn {
+      font-family: 'Heebo', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .bp-nav-btn:hover { background: var(--cb-blue); color: #ffffff; border-color: var(--cb-blue); }
+    .bp-nav-counter {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .bp-nav-select {
+      width: 100%;
+      font-family: 'Heebo', sans-serif;
+      font-size: 0.78rem;
+      padding: 5px 7px;
+      margin-bottom: 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      direction: rtl;
+    }
     .biz-badge {
       display: inline-block; padding: 1px 8px; border-radius: 999px;
       color: #fff; font-weight: 700; font-size: 0.74rem;
@@ -1412,9 +1498,20 @@ function renderMapLegend() {
       [pal[3], '25 – 43.5 (כתום — נמוכה)'],
       [pal[4], 'מתחת ל-25 (אדום — נמוכה מאוד)'],
     ];
+    const sizeLegendHtml = `
+      <div class="leg-size-block">
+        <h4>גודל הנקודה (עסקים באותה כתובת)</h4>
+        <div class="leg-size-row">
+          <div class="leg-size-item"><span class="leg-size-circle" style="width:10px;height:10px;"></span><span>עסק 1</span></div>
+          <div class="leg-size-item"><span class="leg-size-circle" style="width:14px;height:14px;"></span><span>2–5</span></div>
+          <div class="leg-size-item"><span class="leg-size-circle" style="width:19px;height:19px;"></span><span>6–20</span></div>
+          <div class="leg-size-item"><span class="leg-size-circle" style="width:24px;height:24px;"></span><span>21+</span></div>
+        </div>
+      </div>
+    `;
     rowsEl.innerHTML = bins.map(([c, lbl]) =>
       `<div class="leg-row"><span class="leg-dot" style="background:${c};"></span><span>${lbl}</span></div>`
-    ).join('');
+    ).join('') + sizeLegendHtml;
   } else {
     titleEl.textContent = 'אחוז בתי עסק בנגישות גבוהה בשכונה';
     const bins = useMapColorblindScale ? [
@@ -1675,6 +1772,102 @@ function zoomIntoNeighborhood(nbIdx) {
   refreshMapView();
 }
 
+function getPinRadiusForCount(count) {
+  if (count >= 21) return 15.0;
+  if (count >= 6)  return 11.5;
+  if (count >= 2)  return 8.5;
+  return (!isDark && useMapColorblindScale) ? 6.0 : 5.5;
+}
+
+function buildLocationPopupNode(group) {
+  const root = document.createElement('div');
+  root.className = 'biz-popup';
+  L.DomEvent.disableClickPropagation(root);
+  L.DomEvent.disableScrollPropagation(root);
+
+  const items = group.items;
+  const total = items.length;
+  let currentIdx = 0;
+
+  const bodyEl = document.createElement('div');
+
+  const renderBizDetail = (idx) => {
+    const it = items[idx];
+    const lvlTxt = it.score >= 58.6 ? 'גבוהה' : it.score >= 43.6 ? 'בינונית' : 'נמוכה';
+    const lvlCls = it.score >= 58.6 ? 'biz-badge-high' : it.score >= 43.6 ? 'biz-badge-mid' : 'biz-badge-low';
+    bodyEl.innerHTML = `
+      <h4>${escAttr(it.name)}</h4>
+      <div class="bp-row"><strong>סוג עסק:</strong> ${escAttr(it.use)}</div>
+      <div class="bp-row"><strong>כתובת:</strong> ${escAttr(it.addr)}</div>
+      <div class="bp-row"><strong>ציון נגישות:</strong> ${it.score} / 100 <span class="biz-badge ${lvlCls}">${lvlTxt}</span></div>
+      <div class="bp-row"><strong>תחנות אוטובוס ב-400 מ':</strong> ${it.stops400} (מרחק ממוצע: ${it.avgDist400} מ')</div>
+      <div class="bp-row"><strong>תחנה קרובה:</strong> ${escAttr(it.stop)}</div>
+    `;
+  };
+
+  if (total > 1) {
+    const head = document.createElement('div');
+    head.className = 'bp-multi-head';
+    head.innerHTML = `
+      <span>📍 ${escAttr(group.primaryAddr)}</span>
+      <span class="bp-count-pill">${total.toLocaleString('he-IL')} עסקים בכתובת</span>
+    `;
+    root.appendChild(head);
+
+    const navBar = document.createElement('div');
+    navBar.className = 'bp-nav-bar';
+
+    const btnPrev = document.createElement('button');
+    btnPrev.type = 'button';
+    btnPrev.className = 'bp-nav-btn';
+    btnPrev.textContent = '→ הקודם';
+
+    const counterEl = document.createElement('span');
+    counterEl.className = 'bp-nav-counter';
+
+    const btnNext = document.createElement('button');
+    btnNext.type = 'button';
+    btnNext.className = 'bp-nav-btn';
+    btnNext.textContent = 'הבא ←';
+
+    navBar.appendChild(btnPrev);
+    navBar.appendChild(counterEl);
+    navBar.appendChild(btnNext);
+    root.appendChild(navBar);
+
+    const sel = document.createElement('select');
+    sel.className = 'bp-nav-select';
+    sel.setAttribute('aria-label', 'בחירת בית עסק בכתובת זו');
+    items.forEach((it, i) => {
+      const opt = document.createElement('option');
+      opt.value = String(i);
+      const shortUse = it.use && it.use !== it.name ? ` (${it.use})` : '';
+      opt.textContent = `${i + 1}. ${it.name}${shortUse}`;
+      sel.appendChild(opt);
+    });
+    root.appendChild(sel);
+
+    const syncView = (newIdx) => {
+      currentIdx = (newIdx + total) % total;
+      counterEl.textContent = `${currentIdx + 1} מתוך ${total}`;
+      sel.value = String(currentIdx);
+      renderBizDetail(currentIdx);
+    };
+
+    btnPrev.addEventListener('click', (e) => { e.stopPropagation(); syncView(currentIdx - 1); });
+    btnNext.addEventListener('click', (e) => { e.stopPropagation(); syncView(currentIdx + 1); });
+    sel.addEventListener('change', (e) => { e.stopPropagation(); syncView(+e.target.value); });
+
+    root.appendChild(bodyEl);
+    syncView(0);
+  } else {
+    root.appendChild(bodyEl);
+    renderBizDetail(0);
+  }
+
+  return root;
+}
+
 function renderNeighborhoodPins(nbIdx) {
   const nb = RAW.neighborhoods[nbIdx];
   bizLayerGroup.clearLayers();
@@ -1692,46 +1885,76 @@ function renderNeighborhoodPins(nbIdx) {
     return true;
   });
 
-  const highCount = matches.filter(b => b[5] >= 58.6).length;
-  document.getElementById('mapZoomTitle').textContent =
-    `${nb.nameSchuna} • ${matches.length.toLocaleString('he-IL')} עסקים (${highCount.toLocaleString('he-IL')} בנגישות גבוהה) • ${selectedFilter.label}`;
-
-  const pinStroke = isDark ? '#0d1117' : (useMapColorblindScale ? '#0f172a' : '#1e293b');
-  const pinRadius = (!isDark && useMapColorblindScale) ? 6.3 : 5.8;
-  const pinWeight = (!isDark && useMapColorblindScale) ? 1.5 : 1.25;
   const hasNameVocab = Array.isArray(RAW.name_vocab);
   const hasAddrVocab = Array.isArray(RAW.addr_vocab);
 
+  // Group businesses sharing identical coordinates so multi-business buildings scale up & allow browsing all businesses
+  const locMap = new Map();
   matches.forEach(b => {
     const [lat, lon, , , , score, stops400, avgDist400, nameRef, addrRef, useRef, stopRef] = b;
-    const nameTxt = (hasNameVocab && typeof nameRef === 'number') ? (RAW.name_vocab[nameRef] || '') : String(nameRef || '');
-    const addrTxt = (hasAddrVocab && typeof addrRef === 'number') ? (RAW.addr_vocab[addrRef] || '') : String(addrRef || '');
-    const useTxt = (Array.isArray(RAW.use_vocab) && typeof useRef === 'number') ? (RAW.use_vocab[useRef] || '') : String(useRef || '');
-    const stopTxt = (Array.isArray(RAW.stop_vocab) && typeof stopRef === 'number') ? (RAW.stop_vocab[stopRef] || '') : String(stopRef || '');
+    const key = `${lat.toFixed(5)},${lon.toFixed(5)}`;
+    const item = {
+      lat, lon, score, stops400, avgDist400,
+      name: (hasNameVocab && typeof nameRef === 'number') ? (RAW.name_vocab[nameRef] || '') : String(nameRef || ''),
+      addr: (hasAddrVocab && typeof addrRef === 'number') ? (RAW.addr_vocab[addrRef] || '') : String(addrRef || ''),
+      use: (Array.isArray(RAW.use_vocab) && typeof useRef === 'number') ? (RAW.use_vocab[useRef] || '') : String(useRef || ''),
+      stop: (Array.isArray(RAW.stop_vocab) && typeof stopRef === 'number') ? (RAW.stop_vocab[stopRef] || '') : String(stopRef || ''),
+    };
+    if (!locMap.has(key)) {
+      locMap.set(key, { lat, lon, items: [item] });
+    } else {
+      locMap.get(key).items.push(item);
+    }
+  });
 
-    const fillClr = getBizScoreColor(score);
-    const lvlTxt = score >= 58.6 ? 'גבוהה' : score >= 43.6 ? 'בינונית' : 'נמוכה';
-    const lvlCls = score >= 58.6 ? 'biz-badge-high' : score >= 43.6 ? 'biz-badge-mid' : 'biz-badge-low';
+  const groups = Array.from(locMap.values()).map(g => {
+    g.items.sort((a, b) => a.name.localeCompare(b.name, 'he'));
+    g.avgScore = +(g.items.reduce((s, it) => s + it.score, 0) / g.items.length).toFixed(1);
+    g.primaryAddr = g.items[0].addr;
+    return g;
+  });
 
-    const mk = L.circleMarker([lat, lon], {
+  // Draw larger multi-business circles underneath smaller single-business dots so none get hidden
+  groups.sort((a, b) => b.items.length - a.items.length);
+
+  const highCount = matches.filter(b => b[5] >= 58.6).length;
+  document.getElementById('mapZoomTitle').textContent =
+    `${nb.nameSchuna} • ${matches.length.toLocaleString('he-IL')} עסקים ב-${groups.length.toLocaleString('he-IL')} כתובות (${highCount.toLocaleString('he-IL')} בנגישות גבוהה) • ${selectedFilter.label}`;
+
+  const pinStroke = isDark ? '#0d1117' : (useMapColorblindScale ? '#0f172a' : '#1e293b');
+  const baseWeight = (!isDark && useMapColorblindScale) ? 1.5 : 1.25;
+
+  groups.forEach(group => {
+    const count = group.items.length;
+    const radius = getPinRadiusForCount(count);
+    const fillClr = getBizScoreColor(group.avgScore);
+
+    const mk = L.circleMarker([group.lat, group.lon], {
       pane: 'bizPinsPane',
       renderer: pinCanvasRenderer,
-      radius: pinRadius,
+      radius,
       color: pinStroke,
-      weight: pinWeight,
+      weight: count > 1 ? baseWeight + 0.55 : baseWeight,
       fillColor: fillClr,
-      fillOpacity: (!isDark && useMapColorblindScale) ? 0.96 : 0.92,
+      fillOpacity: (!isDark && useMapColorblindScale) ? 0.96 : 0.9,
     });
-    mk.bindPopup(`
-      <div class="biz-popup">
-        <h4>${nameTxt}</h4>
-        <div class="bp-row"><strong>סוג עסק:</strong> ${useTxt}</div>
-        <div class="bp-row"><strong>כתובת:</strong> ${addrTxt}</div>
-        <div class="bp-row"><strong>ציון נגישות:</strong> ${score} / 100 <span class="biz-badge ${lvlCls}">${lvlTxt}</span></div>
-        <div class="bp-row"><strong>תחנות אוטובוס ב-400 מ':</strong> ${stops400} (מרחק ממוצע: ${avgDist400} מ')</div>
-        <div class="bp-row"><strong>תחנה קרובה:</strong> ${stopTxt}</div>
-      </div>
-    `);
+
+    const tipHtml = count > 1
+      ? `<div><strong>${escAttr(group.primaryAddr)}</strong><br/><strong>${count.toLocaleString('he-IL')} עסקים</strong> בכתובת זו • ציון ${group.avgScore}<br/><span style="font-size:0.74rem;opacity:0.8;">לחצו למעבר בין כל העסקים</span></div>`
+      : `<div><strong>${escAttr(group.items[0].name)}</strong><br/>${escAttr(group.primaryAddr)} • ציון ${group.avgScore}</div>`;
+
+    mk.bindTooltip(tipHtml, {
+      direction: 'top',
+      offset: [0, -Math.round(radius + 5)],
+      opacity: 0.98,
+      className: 'nbhd-tooltip'
+    });
+    mk.bindPopup(() => buildLocationPopupNode(group), {
+      maxWidth: 330,
+      minWidth: 255,
+      autoPanPadding: [24, 60]
+    });
+    mk.on('popupopen', () => mk.closeTooltip());
     mk.addTo(bizLayerGroup);
   });
 }
