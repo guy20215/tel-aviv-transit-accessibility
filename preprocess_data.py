@@ -9,6 +9,7 @@ preprocess_data.py (v5)
 """
 
 import json
+import re
 import os
 from io import StringIO
 
@@ -594,19 +595,38 @@ def main():
             vocab.append(val)
         return vmap[val]
 
+    def clean_holder_name(raw_val):
+        if pd.isna(raw_val):
+            return None
+        s = str(raw_val).strip()
+        if not s or s.lower() == 'nan':
+            return None
+        if re.search(r'[\u0590-\u05FF]', s):
+            m = re.search(r'\s+(["\'\(]*[A-Za-z][A-Za-z0-9&\.\-\'"\/\(\),\s]{2,})$', s)
+            if m and len(re.findall(r'[A-Za-z]', m.group(1))) >= 3:
+                cand = s[:m.start()].strip()
+                if len(cand) >= 3 and re.search(r'[\u0590-\u05FF]', cand):
+                    s = cand
+        s = re.sub(r'\s+', ' ', s).strip().rstrip('/- ')
+        if len(s) > 48:
+            s = s[:46].rstrip() + '…'
+        return s
+
+    est_years = pd.to_datetime(df_act['תאריך הקמה'], format='%d/%m/%Y %H:%M', errors='coerce').dt.year
+    areas_sqm = pd.to_numeric(df_act['שטח'], errors='coerce').fillna(0).round(0).astype(int)
+
     all_biz_compact = []
-    for _, r in df_act.iterrows():
-        holder = str(r['שם מחזיק ראשי']).strip() if pd.notna(r['שם מחזיק ראשי']) else ''
-        if len(holder) > 42:
-            holder = holder[:40].rstrip() + '…'
+    for idx_row, r in df_act.iterrows():
+        holder = clean_holder_name(r['שם מחזיק ראשי'])
         use_clean = str(r['שימוש']).strip().replace('"', '')
-        if not holder or holder == 'nan':
-            holder = use_clean
+        name_ref = get_id(holder, name_vocab, name_map) if holder else -1
         street = str(r['שם רחוב']).strip() if pd.notna(r['שם רחוב']) else ''
         house = str(r['מספר בית']).strip() if pd.notna(r['מספר בית']) else ''
         if house.endswith('.0'):
             house = house[:-2]
         addr = f"{street} {house}".strip() if street else 'תל אביב-יפו'
+        yr_val = int(est_years.loc[idx_row]) if pd.notna(est_years.loc[idx_row]) else 0
+        area_val = int(areas_sqm.loc[idx_row])
         all_biz_compact.append([
             round(float(r['מרכז Lat']), 5),
             round(float(r['מרכז Lon']), 5),
@@ -616,10 +636,12 @@ def main():
             float(r['biz_access_score']),
             int(r['stops_400m']),
             int(r['avg_dist_400m']),
-            get_id(holder, name_vocab, name_map),
+            name_ref,
             get_id(addr, addr_vocab, addr_map),
             get_id(use_clean, use_vocab, use_map),
-            get_id(str(r['nearest_stop_name']), stop_vocab, stop_map)
+            get_id(str(r['nearest_stop_name']), stop_vocab, stop_map),
+            area_val,
+            yr_val
         ])
 
     nbhd_records = []
