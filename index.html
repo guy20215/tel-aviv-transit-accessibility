@@ -755,21 +755,55 @@
     .viz3-stat .v { font-size: 1.08rem; font-weight: 800; }
 
     .viz3-legends {
-      margin-top: 12px;
+      margin-top: 14px;
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
+      justify-content: space-around;
       align-items: center;
-      gap: 14px;
-      padding: 12px 16px;
+      gap: 20px;
+      padding: 14px 18px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 11px;
       font-size: 0.81rem;
     }
-    .quad-color-key { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .q-chip { display: inline-flex; align-items: center; gap: 6px; }
-    .q-swatch { width: 15px; height: 15px; border-radius: 4px; border: 1px solid var(--border-strong); }
+    .biv-legend-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 16px 8px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      text-align: center;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .biv-legend-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .biv-legend-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+    .biv-svg { display: block; width: 236px; height: 160px; overflow: visible; }
+    .biv-cell-tl { fill: #db4c77; }
+    .biv-cell-tr { fill: #6b3fa0; }
+    .biv-cell-bl { fill: #64748b; }
+    .biv-cell-br { fill: #10559a; }
+    body.dark .biv-cell-tl { fill: #f472b6; }
+    body.dark .biv-cell-tr { fill: #a78bfa; }
+    body.dark .biv-cell-bl { fill: #94a3b8; }
+    body.dark .biv-cell-br { fill: #60a5fa; }
+    .biv-axis-line { stroke: var(--text-muted); stroke-width: 1.8; fill: none; }
+    .biv-axis-head { fill: var(--text-muted); }
+    .biv-axis-lbl { fill: var(--text); font-family: 'Heebo', sans-serif; font-size: 11px; font-weight: 700; }
+    .biv-tick-lbl { fill: var(--text-muted); font-family: 'Heebo', sans-serif; font-size: 10px; font-weight: 600; }
+    .biv-cell-stroke { stroke: var(--surface); stroke-width: 1.5; }
 
     .cont-size-legend {
       display: flex;
@@ -1140,12 +1174,41 @@
       </div>
 
       <div class="viz3-legends">
-        <div class="quad-color-key">
-          <span style="font-weight:700;">מקרא צבעי רקע (מותאם לעיוורי צבעים):</span>
-          <span class="q-chip"><span class="q-swatch" style="background:rgba(107,63,160,0.42);"></span> סגול = שניהם גבוהים (מצב אידיאלי)</span>
-          <span class="q-chip"><span class="q-swatch" style="background:rgba(219,76,119,0.38);"></span> ורוד = רמת חיים גבוהה</span>
-          <span class="q-chip"><span class="q-swatch" style="background:rgba(16,85,154,0.38);"></span> כחול = נגישות גבוהה</span>
-          <span class="q-chip"><span class="q-swatch" style="background:rgba(100,116,139,0.28);"></span> אפור = שניהם נמוכים</span>
+        <div class="biv-legend-card" aria-label="מקרא צבעים דו-ממדי 2 על 2">
+          <div class="biv-legend-title">מקרא צבעים</div>
+          <div class="biv-legend-sub">(מטריצה דו-ממדית 2×2 · מותאמת לעיוורי צבעים)</div>
+          <svg class="biv-svg" direction="ltr" viewBox="0 0 236 160" role="img" aria-label="מטריצת צבעים: ציר אנכי רמת חיים מנמוכה לגבוהה, ציר אופקי נגישות לתחבורה ציבורית מנמוכה לגבוהה">
+            <!-- 2x2 Color Matrix matching Viz 3 quadrants (Left=Low Access, Right=High Access; Bottom=Low Living, Top=High Living) -->
+            <rect class="biv-cell-tl biv-cell-stroke" x="92" y="10" width="52" height="52" rx="2">
+              <title>תלות ברכב פרטי: רמת חיים גבוהה · נגישות נמוכה</title>
+            </rect>
+            <rect class="biv-cell-tr biv-cell-stroke" x="144" y="10" width="52" height="52" rx="2">
+              <title>מצב אידיאלי: רמת חיים גבוהה · נגישות גבוהה</title>
+            </rect>
+            <rect class="biv-cell-bl biv-cell-stroke" x="92" y="62" width="52" height="52" rx="2">
+              <title>אזור עדיפות להתערבות: רמת חיים נמוכה · נגישות נמוכה</title>
+            </rect>
+            <rect class="biv-cell-br biv-cell-stroke" x="144" y="62" width="52" height="52" rx="2">
+              <title>נגישות מפצה: רמת חיים נמוכה · נגישות גבוהה</title>
+            </rect>
+
+            <!-- Outer subtle border around the 2x2 grid -->
+            <rect x="92" y="10" width="104" height="104" rx="2" fill="none" stroke="var(--border-strong)" stroke-width="1"/>
+
+            <!-- Vertical Y-Axis Arrow (Bottom -> Top: רמת חיים) — text-anchor="middle" avoids RTL start/end flip across browsers -->
+            <line class="biv-axis-line" x1="82" y1="114" x2="82" y2="15"/>
+            <polygon class="biv-axis-head" points="82,9 77.5,17 86.5,17"/>
+            <text class="biv-tick-lbl" direction="rtl" x="56" y="39" text-anchor="middle">גבוהה</text>
+            <text class="biv-tick-lbl" direction="rtl" x="56" y="91" text-anchor="middle">נמוכה</text>
+            <text class="biv-axis-lbl" direction="rtl" x="20" y="62" text-anchor="middle" transform="rotate(-90 20 62)">רמת חיים</text>
+
+            <!-- Horizontal X-Axis Arrow (Left -> Right: נגישות לתחבורה ציבורית) -->
+            <line class="biv-axis-line" x1="92" y1="124" x2="191" y2="124"/>
+            <polygon class="biv-axis-head" points="197,124 189,119.5 189,128.5"/>
+            <text class="biv-tick-lbl" direction="rtl" x="118" y="139" text-anchor="middle">נמוכה</text>
+            <text class="biv-tick-lbl" direction="rtl" x="170" y="139" text-anchor="middle">גבוהה</text>
+            <text class="biv-axis-lbl" direction="rtl" x="144" y="155" text-anchor="middle">נגישות לתחבורה ציבורית</text>
+          </svg>
         </div>
 
         <div class="cont-size-legend">
@@ -1562,11 +1625,10 @@ function updateColorblindCheckboxLabel() {
 function getMapScalePalette(forPins) {
   if (useMapColorblindScale) {
     // Dark mode keeps the Purple-to-Green PRGn palette;
-    // Light mode uses the exact colorblind-safe Blue-to-Red diverging palette (stops 1, 3, 5, 7, 9):
-    // rgb(16,101,171), rgb(142,196,222), rgb(249,249,249), rgb(246,164,130), rgb(179,21,41)
+    // Light mode uses the colorblind-safe Blue-to-Red palette with a purple (#a855f7) midpoint between blue and red:
     return isDark
       ? ['#1b7939', '#5cae63', '#add4a0', '#986eac', '#742881']
-      : ['#1065ab', '#8ec4de', '#f9f9f9', '#f6a482', '#b31529'];
+      : ['#1065ab', '#8ec4de', '#a855f7', '#f6a482', '#b31529'];
   }
   return forPins
     ? ['#1b7837', '#4daf4a', '#eab308', '#e67e45', '#b82532']
@@ -1611,7 +1673,7 @@ function renderMapLegend() {
     ] : [
       [pal[0], '75 – 100 (כחול כהה — גבוהה מאוד)'],
       [pal[1], '58.6 – 74.9 (תכלת — גבוהה)'],
-      [pal[2], '43.6 – 58.5 (לבן — בינונית)'],
+      [pal[2], '43.6 – 58.5 (סגול — בינונית)'],
       [pal[3], '25 – 43.5 (אדום בהיר — נמוכה)'],
       [pal[4], 'מתחת ל-25 (אדום כהה — נמוכה מאוד)'],
     ]) : [
@@ -1648,7 +1710,7 @@ function renderMapLegend() {
     ] : [
       [pal[0], '45% ומעלה (כחול כהה — הכי נגיש)'],
       [pal[1], '28% – 44.9% (תכלת — גבוהה)'],
-      [pal[2], '14% – 27.9% (לבן — בינונית)'],
+      [pal[2], '14% – 27.9% (סגול — בינונית)'],
       [pal[3], '5% – 13.9% (אדום בהיר — נמוכה)'],
       [pal[4], 'פחות מ-5% (אדום כהה — פחות נגיש)'],
       [noBizClr, 'אין עסקים בקטגוריה זו'],
@@ -1962,7 +2024,7 @@ function buildLocationPopupNode(group, getPopupRef) {
       ? (it.score >= 58.6
           ? 'background:#1065ab;color:#ffffff;'
           : it.score >= 43.6
-            ? 'background:#f9f9f9;color:#0f172a;border:1px solid #64748b;'
+            ? 'background:#a855f7;color:#ffffff;'
             : 'background:#b31529;color:#ffffff;')
       : '';
     const titleHtml = it.hasName
