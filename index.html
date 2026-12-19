@@ -3,220 +3,681 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>נגישות לתחבורה ציבורית בתל אביב-יפו | דאשבורד מחקר והשוואת שכונות</title>
+  <title>נגישות לתחבורה ציבורית בתל אביב-יפו | פרויקט ויזואליזציה</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
+    /* ========= LIGHT MODE (DEFAULT = WHITE) ========= */
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
       --border: #e2e8f0;
+      --border-strong: #cbd5e1;
       --text: #0f172a;
-      --muted: #475569;
-      --blue: #2563eb;
-      --blue-soft: #eff6ff;
-      --pink: #db2777;
-      --pink-soft: #fdf2f8;
-      --teal: #0f766e;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --warn: #d97706;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --hero-bg: linear-gradient(135deg, #10559a 0%, #1d4ed8 52%, #db4c77 100%);
+      --nav-bg: #ffffff;
+      --shadow: 0 3px 14px rgba(15, 23, 42, 0.06);
+      --cb-blue: #10559a;
+      --cb-pink: #db4c77;
+      --cb-teal: #009e73;
+      --cb-orange: #e69f00;
+      --cb-purple: #6b3fa0;
+      --pill-bg: #f1f5f9;
+      --pill-active-bg: #10559a;
+      --pill-active-text: #ffffff;
+      --explain-bg: #f8fafc;
+      --explain-border: #10559a;
+      --popup-bg: #ffffff;
       --radius: 14px;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
+
+    /* ========= DARK MODE (BLACK) ========= */
+    body.dark {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-alt: #1e2633;
+      --border: #30363d;
+      --border-strong: #484f58;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --hero-bg: linear-gradient(135deg, #0b192c 0%, #103b6b 55%, #7a2143 100%);
+      --nav-bg: #161b22;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      --cb-blue: #4a9ae8;
+      --cb-pink: #ec6b93;
+      --cb-teal: #1ec697;
+      --cb-orange: #f4b223;
+      --cb-purple: #9b72d4;
+      --pill-bg: #21262d;
+      --pill-active-bg: #4a9ae8;
+      --pill-active-text: #0d1117;
+      --explain-bg: #1b222d;
+      --explain-border: #4a9ae8;
+      --popup-bg: #1e2633;
+    }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
       font-family: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      transition: background 0.25s ease, color 0.25s ease;
     }
+
+    /* Header */
     .hero {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #9d174d 100%);
-      color: #fff;
-      padding: 26px 32px 22px;
-      border-bottom: 4px solid #38bdf8;
+      background: var(--hero-bg);
+      color: #ffffff;
+      padding: 26px 28px 22px;
+      border-bottom: 3px solid rgba(255,255,255,0.2);
     }
-    .hero-inner { max-width: 1480px; margin: 0 auto; }
+    .hero-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
     .hero h1 { margin: 0 0 8px; font-size: 1.8rem; font-weight: 800; }
-    .hero p { margin: 0; color: #e2e8f0; font-size: 0.95rem; max-width: 1020px; }
-    .hero-meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 9px; font-size: 0.82rem; align-items: center; }
-    .badge {
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.22);
-      padding: 4px 11px;
+    .hero p { margin: 0; color: rgba(255,255,255,0.92); font-size: 0.94rem; max-width: 860px; }
+    .hero-badges { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .h-badge {
+      font-size: 0.8rem;
+      padding: 4px 12px;
       border-radius: 999px;
-      color: #f8fafc;
-      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
     }
-    .badge-link { background: #38bdf8; color: #0f172a; font-weight: 700; border-color: #38bdf8; }
-    .badge-link:hover { background: #7dd3fc; }
 
-    /* Quick nav anchors */
-    .quick-nav {
-      background: #0f172a;
-      padding: 8px 24px;
-      border-bottom: 1px solid #1e293b;
-    }
-    .quick-nav-inner {
-      max-width: 1480px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    }
-    .nav-pill {
-      color: #cbd5e1; text-decoration: none; font-size: 0.82rem; font-weight: 600;
-      padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.06);
-      transition: all 0.15s;
-    }
-    .nav-pill:hover { background: #2563eb; color: #fff; }
-
-    /* Sticky Global Control Bar */
-    .controls-bar {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(8px);
+    /* Sticky Top Navigation + Theme Toggle */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--nav-bg);
       border-bottom: 1px solid var(--border);
-      padding: 11px 24px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow);
+      padding: 10px 24px;
     }
-    .controls-inner { max-width: 1480px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-    .ctrl-group { display: flex; align-items: center; gap: 7px; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
-    select, input[type="range"] {
-      font-family: inherit; font-size: 0.85rem; padding: 6px 10px;
-      border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--text); cursor: pointer;
+    .top-bar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .btn {
-      font-family: inherit; font-size: 0.83rem; font-weight: 600; padding: 6px 13px;
-      border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: var(--text);
-      cursor: pointer; transition: all 0.15s ease;
+    .nav-links { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .nav-link {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      transition: all 0.15s ease;
     }
-    .btn:hover { background: #f1f5f9; }
-    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-pink { background: var(--pink); color: #fff; border-color: var(--pink); }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
-    .btn-preset { background: #f8fafc; border-color: #cbd5e1; font-size: 0.8rem; padding: 5px 11px; }
-    .btn-preset.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-    .btn-preset-pink.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+    .nav-link:hover { background: var(--cb-blue); color: #fff; border-color: var(--cb-blue); }
 
-    .brush-pill {
-      margin-right: auto; display: inline-flex; align-items: center; gap: 8px;
-      background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe;
-      padding: 5px 12px; border-radius: 999px; font-size: 0.83rem; font-weight: 600;
+    .theme-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 2px solid var(--cb-blue);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
     }
+    .theme-btn:hover { background: var(--cb-blue); color: #fff; }
 
-    .container { max-width: 1480px; margin: 22px auto 60px; padding: 0 24px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 22px; }
-    .kpi-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px 17px; box-shadow: var(--shadow);
-    }
-    .kpi-label { font-size: 0.79rem; color: var(--muted); font-weight: 500; }
-    .kpi-val { font-size: 1.6rem; font-weight: 800; color: var(--text); margin: 2px 0; }
-    .kpi-sub { font-size: 0.75rem; color: #64748b; }
+    /* Main Layout */
+    .container { max-width: 1440px; margin: 22px auto 64px; padding: 0 22px; }
 
-    .section-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 22px 24px; margin-bottom: 26px; box-shadow: var(--shadow);
+    .viz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
       scroll-margin-top: 72px;
     }
-    .section-head {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
-      gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9;
+    .viz-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
     }
-    .task-tag {
-      display: inline-block; font-size: 0.75rem; font-weight: 700; color: var(--blue);
-      background: var(--blue-soft); padding: 2px 10px; border-radius: 999px; margin-bottom: 5px;
+    .viz-kicker {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(16, 85, 154, 0.13);
+      color: var(--cb-blue);
+      margin-bottom: 5px;
     }
-    .task-tag.pink { color: var(--pink); background: var(--pink-soft); }
-    .task-tag.teal { color: var(--teal); background: #f0fdfa; }
-    .section-head h2 { margin: 0; font-size: 1.25rem; font-weight: 800; }
-    .section-desc { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); max-width: 880px; }
-    .local-controls { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    .viz-head h2 { margin: 0; font-size: 1.32rem; font-weight: 800; color: var(--text); }
+    .viz-sub { margin: 4px 0 0; font-size: 0.88rem; color: var(--text-muted); max-width: 820px; }
 
-    /* Custom layouts */
-    .ranker-layout { display: grid; grid-template-columns: 330px 1fr; gap: 20px; align-items: start; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--cb-blue); }
+    .btn.active, .btn-primary {
+      background: var(--cb-blue);
+      color: #ffffff;
+      border-color: var(--cb-blue);
+    }
+    .btn-video {
+      background: var(--cb-pink);
+      color: #ffffff;
+      border-color: var(--cb-pink);
+    }
+    .btn-video:hover { opacity: 0.92; }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--pill-bg);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+    .seg-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+    }
+
+    /* Explanation Box (from Report) */
+    .report-explain {
+      margin-top: 18px;
+      background: var(--explain-bg);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--explain-border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+    .report-explain h4 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .report-explain p { margin: 4px 0; }
+
+    /* ========= VIZ 1: WEIGHTED RANKER ========= */
+    .viz1-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
     .weight-panel {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
     }
-    .weight-panel h3 { margin: 0 0 8px; font-size: 0.98rem; font-weight: 700; }
-    .weight-row {
-      background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 11px; margin-bottom: 9px;
+    .weight-panel h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 800; text-align: center; }
+    .w-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
     }
-    .weight-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
-    .weight-top label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .dot-swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .pct-badge { font-size: 0.78rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; }
-    .weight-row input[type="range"] { width: 100%; padding: 0; margin: 2px 0 0; }
-    .presets-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .w-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .w-top label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .w-swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    .w-pct { font-size: 0.82rem; font-weight: 800; color: var(--text); }
+    .w-item input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--cb-blue); }
+    .w-total {
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      margin-top: 6px;
+    }
+    .viz1-side-limits {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .viz1-side-limits .lbl { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; }
+    .limit-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
-    /* Raw Data Group Comparator */
-    .mode-tabs { display: inline-flex; background: #f1f5f9; padding: 4px; border-radius: 10px; gap: 4px; }
-    .mode-tab {
-      border: none; background: transparent; padding: 7px 14px; border-radius: 8px;
-      font-family: inherit; font-size: 0.85rem; font-weight: 700; color: var(--muted); cursor: pointer;
+    /* ========= VIZ 2: LEAFLET MAP + HIERARCHICAL FILTER + MINI INSET ========= */
+    .viz2-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: stretch;
     }
-    .mode-tab.active { background: #fff; color: var(--blue); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .filter-panel {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      max-height: 670px;
+    }
+    .filter-panel h3 { margin: 0 0 6px; font-size: 0.96rem; font-weight: 800; }
+    .filter-note { font-size: 0.77rem; color: var(--text-soft); margin-bottom: 10px; }
+    .cat-tree { overflow-y: auto; flex: 1; padding-left: 4px; }
+    .cat-group {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      margin-bottom: 7px;
+      overflow: hidden;
+    }
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      gap: 6px;
+    }
+    .cat-radio-lbl {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+    }
+    .cat-count { font-size: 0.73rem; color: var(--text-soft); font-weight: 500; }
+    .cat-expand-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .subcat-list {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      padding: 6px 10px 8px 10px;
+    }
+    .subcat-list.open { display: block; }
+    .subcat-lbl {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .subcat-lbl:hover { background: rgba(16, 85, 154, 0.08); }
+    .subcat-left { display: flex; align-items: center; gap: 6px; }
 
-    .group-builder {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 14px 0;
+    .map-legend-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
     }
-    .group-box {
-      border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; background: #f8fafc;
+    .map-legend-box h4 { margin: 0 0 6px; font-size: 0.82rem; font-weight: 800; }
+    .leg-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .leg-box { width: 18px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.2); flex-shrink: 0; }
+
+    .map-stage {
+      position: relative;
+      height: 670px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
     }
-    .group-box.grp-a { border-top: 4px solid var(--blue); }
-    .group-box.grp-b { border-top: 4px solid var(--pink); }
-    .group-box h4 { margin: 0 0 8px; font-size: 0.94rem; display: flex; justify-content: space-between; align-items: center; }
-    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 115px; overflow-y: auto; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600;
-      padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid #cbd5e1;
+    #tlvMap { width: 100%; height: 100%; z-index: 1; }
+
+    /* Top Back Button Bar on Zoomed Neighborhood */
+    .map-top-bar {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      left: 54px;
+      z-index: 500;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 8px 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
     }
-    .chip.a { background: var(--blue-soft); border-color: #93c5fd; color: #1e3a8a; }
-    .chip.b { background: var(--pink-soft); border-color: #f9a8d4; color: #831843; }
-    .chip button {
-      border: none; background: none; cursor: pointer; font-weight: 800; color: inherit; padding: 0; font-size: 0.85rem;
+    .map-top-bar.visible { display: flex; }
+    .back-city-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--cb-blue);
+      color: #fff;
+      cursor: pointer;
+    }
+    .back-city-btn:hover { opacity: 0.9; }
+
+    /* Bottom-Right Mini Inset Map */
+    .mini-inset-wrap {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      z-index: 500;
+      width: 195px;
+      height: 230px;
+      background: var(--surface);
+      border: 2px solid var(--cb-blue);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      display: none;
+      flex-direction: column;
+    }
+    .mini-inset-wrap.visible { display: flex; }
+    .mini-inset-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      background: var(--cb-blue);
+      color: #fff;
+      text-align: center;
+      cursor: pointer;
+    }
+    #miniCityMap { width: 100%; flex: 1; }
+
+    /* Dark Mode Leaflet Popup Fixes */
+    body.dark .leaflet-popup-content-wrapper,
+    body.dark .leaflet-popup-tip {
+      background: #1e2633;
+      color: #f1f5f9;
+      border: 1px solid #30363d;
+    }
+    body.dark .leaflet-tooltip {
+      background: #1e2633;
+      color: #f1f5f9;
+      border: 1px solid #484f58;
+    }
+    .biz-popup { font-family: 'Heebo', sans-serif; direction: rtl; text-align: right; min-width: 215px; font-size: 0.82rem; }
+    .biz-popup h4 { margin: 0 0 4px; font-size: 0.9rem; color: var(--cb-blue); }
+    .biz-popup .bp-row { margin: 3px 0; }
+    .biz-badge-high {
+      display: inline-block; padding: 1px 8px; border-radius: 999px;
+      background: #1b7837; color: #fff; font-weight: 700; font-size: 0.74rem;
     }
 
-    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: stretch; }
-    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .chart-box { width: 100%; min-height: 410px; }
-    .chart-box-tall { width: 100%; min-height: 500px; }
-    .chart-box-xl { width: 100%; min-height: 620px; }
-
-    .insight-strip {
-      margin-top: 12px; background: #f8fafc; border-right: 4px solid var(--blue);
-      padding: 10px 14px; border-radius: 8px; font-size: 0.86rem; color: #334155;
+    /* ========= VIZ 3: 4-QUADRANT BUBBLE CHART + MINI CLICK CARD + CONTINUOUS SIZE BAR ========= */
+    .viz3-wrap { position: relative; }
+    #chartViz3 { width: 100%; height: 570px; }
+    .viz3-mini-card {
+      position: absolute;
+      top: 18px;
+      left: 24px;
+      z-index: 30;
+      width: 280px;
+      background: var(--popup-bg);
+      border: 2px solid var(--cb-purple);
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+      display: none;
+      font-size: 0.84rem;
     }
-    .insight-strip.pink { background: var(--pink-soft); border-right-color: var(--pink); color: #831843; }
-    .insight-strip.alert { background: var(--danger-soft); border-right-color: var(--danger); color: #7f1d1d; }
-
-    .table-wrap {
-      overflow-x: auto; max-height: 360px; overflow-y: auto;
-      border: 1px solid var(--border); border-radius: 10px; margin-top: 12px;
+    .viz3-mini-card.visible { display: block; }
+    .viz3-mini-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .viz3-mini-head h4 { margin: 0; font-size: 0.96rem; font-weight: 800; color: var(--text); }
+    .viz3-close {
+      border: none; background: var(--pill-bg); color: var(--text); width: 24px; height: 24px;
+      border-radius: 6px; cursor: pointer; font-weight: 800;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { padding: 8px 11px; text-align: right; border-bottom: 1px solid #f1f5f9; }
-    th { background: #f8fafc; font-weight: 700; color: #334155; position: sticky; top: 0; z-index: 2; }
-    tr:hover td { background: #f8fafc; }
+    .viz3-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .viz3-stat {
+      background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; text-align: center;
+    }
+    .viz3-stat .k { font-size: 0.73rem; color: var(--text-soft); }
+    .viz3-stat .v { font-size: 1.08rem; font-weight: 800; }
 
-    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-    .pill-high { background: #dcfce7; color: #166534; }
-    .pill-med  { background: #fef3c7; color: #92400e; }
-    .pill-low  { background: #fee2e2; color: #991b1b; }
+    .viz3-legends {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.81rem;
+    }
+    .quad-color-key { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .q-chip { display: inline-flex; align-items: center; gap: 6px; }
+    .q-swatch { width: 15px; height: 15px; border-radius: 4px; border: 1px solid var(--border-strong); }
+
+    /* Continuous Bubble Size Scale Row */
+    .cont-size-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cont-size-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .c-dot {
+      border-radius: 50%;
+      background: var(--cb-blue);
+      opacity: 0.72;
+      display: inline-block;
+      border: 1px solid var(--surface);
+    }
+
+    /* ========= VIZ 4: BARS + LINE AND SNAKES (BUMP CHART) ========= */
+    .viz4-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .viz4-compare-grid.both {
+      grid-template-columns: 1fr 1fr;
+    }
+    .viz4-pane {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .viz4-pane h3 { margin: 0 0 8px; font-size: 1rem; font-weight: 800; }
+    #chartViz4Bars { width: 100%; height: 460px; }
+    #chartViz4Snakes { width: 100%; overflow-x: auto; }
+    .snakes-zone-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; align-items: center; }
+    .z-pill {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .z-pill.selected { border-color: var(--text); transform: translateY(-1px); }
+    .snake-info-bar {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* ========= VIDEO MODAL (MINI POPUP WINDOW) ========= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-window {
+      width: 100%;
+      max-width: 720px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.45);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .modal-header h3 { margin: 0; font-size: 1.02rem; font-weight: 800; }
+    .modal-body { padding: 16px 18px 20px; }
+    .modal-body video {
+      width: 100%;
+      max-height: 410px;
+      border-radius: 10px;
+      background: #000;
+      display: block;
+    }
+    .video-fallback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-alt);
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      display: none;
+    }
 
     #fileFallback {
-      display: none; max-width: 720px; margin: 40px auto; background: #fff;
-      border: 2px dashed var(--blue); border-radius: 16px; padding: 28px; text-align: center;
+      display: none;
+      max-width: 680px;
+      margin: 40px auto;
+      background: var(--surface);
+      border: 2px dashed var(--cb-blue);
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
     }
     footer {
-      text-align: center; color: #64748b; font-size: 0.82rem; padding: 20px;
-      border-top: 1px solid var(--border); background: #fff;
+      text-align: center;
+      padding: 18px;
+      font-size: 0.82rem;
+      color: var(--text-soft);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
     }
+
     @media (max-width: 1080px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-      .ranker-layout, .grid-2, .grid-equal, .group-builder { grid-template-columns: 1fr; }
+      .viz1-grid, .viz2-grid, .viz4-compare-grid.both { grid-template-columns: 1fr; }
+      .map-stage { height: 540px; }
+      .mini-inset-wrap { width: 150px; height: 175px; }
     }
   </style>
 </head>
@@ -224,1262 +685,1135 @@
 
   <header class="hero">
     <div class="hero-inner">
-      <h1>נגישות לתחבורה ציבורית, רמת חיים ותעסוקה בתל אביב-יפו</h1>
-      <p>
-        דאשבורד מחקרי והשוואתי מלא המשלב מפקד האוכלוסין 2022 (57 שכונות), מודל נגישות תח"צ (GTFS + GIS), ומאגר 39,401 בתי עסק ו-1,279 תחנות אוטובוס.
-        הדאשבורד מפריד בבירור בין <strong>המדדים המשוקללים שיצרנו</strong> (דירוג אישי + השוואת כחול/ורוד) לבין <strong>הנתונים היבשים</strong> (השוואת שכונות וקבוצות — הייטק מול מפעלים, צפון מול דרום ועוד).
-      </p>
-      <div class="hero-meta">
-        <span class="badge">56 שכונות מדורגות (מפקד 2022)</span>
-        <span class="badge">39,401 בתי עסק (הייטק + תעשייה ומפעלים)</span>
-        <span class="badge">1,279 תחנות אוטובוס + רכבת ורק"ל</span>
-        <a href="alternatives_gallery.html" class="badge badge-link">לגלריית כל הוויזואליזציות החלופיות (שלב 3) ←</a>
+      <div>
+        <h1>נגישות לתחבורה ציבורית, רמת חיים ובתי עסק בתל אביב-יפו</h1>
+        <p>
+          אתר ויזואליזציה אינטראקטיבי המשלב את מפקד האוכלוסין 2022 (57 יחידות מפקד), מודל הנגישות המשוקלל (GTFS + GIS עירוני) ומאגר 39,401 בתי העסק ו-1,279 תחנות האוטובוס — בפלטות מותאמות לעיוורי צבעים ובתמיכה מלאה במצב בהיר וכהה.
+        </p>
+        <div class="hero-badges">
+          <span class="h-badge">57 יחידות מפקד (56 מדורגות)</span>
+          <span class="h-badge">35,668 בתי עסק פעילים (12,015 בנגישות גבוהה)</span>
+          <span class="h-badge">1,279 תחנות אוטובוס + נת"צ ורכבת</span>
+        </div>
       </div>
     </div>
   </header>
 
-  <nav class="quick-nav">
-    <div class="quick-nav-inner">
-      <span style="color:#94a3b8;font-size:0.8rem;font-weight:700;">קפיצה מהירה:</span>
-      <a class="nav-pill" href="#sec-ranker">1. דירוג שכונות במשקלים אישיים (1+3)</a>
-      <a class="nav-pill" href="#sec-bluepink">2. השוואת המדדים שיצרנו (כחול/ורוד)</a>
-      <a class="nav-pill" href="#sec-raw">3. השוואת נתונים "יבשים" — שכונות וקבוצות</a>
-      <a class="nav-pill" href="#sec-map">4. מפה מרחבית + Brushing</a>
-      <a class="nav-pill" href="#sec-disabilities">5. מוגבלויות (הליכה וראייה)</a>
-      <a class="nav-pill" href="#sec-business">6. עסקים ומאתר תעסוקה נגיש</a>
+  <nav class="top-bar">
+    <div class="top-bar-inner">
+      <div class="nav-links">
+        <a class="nav-link" href="#viz1">ויזו 1: דירוג שכונות אישי</a>
+        <a class="nav-link" href="#viz2">ויזו 2: מפת נגישות עסקים</a>
+        <a class="nav-link" href="#viz3">ויזו 3: רמת חיים מול נגישות</a>
+        <a class="nav-link" href="#viz4">ויזו 4: אזורי העיר (עמודות / נחשים)</a>
+      </div>
+      <button class="theme-btn" id="btnThemeToggle" type="button">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">מצב כהה (שחור)</span>
+      </button>
     </div>
   </nav>
 
-  <div class="controls-bar">
-    <div class="controls-inner">
-      <div class="ctrl-group">
-        <label for="fZone">אזור בעיר:</label>
-        <select id="fZone">
-          <option value="ALL">כל תל אביב-יפו</option>
-          <option value="צפון עבר הירקון">צפון עבר הירקון</option>
-          <option value="מרכז העיר">מרכז העיר</option>
-          <option value="מזרח העיר">מזרח העיר</option>
-          <option value="דרום העיר">דרום העיר</option>
-          <option value="יפו">יפו</option>
-        </select>
-      </div>
-      <div class="ctrl-group">
-        <label for="fAccess">רמת נגישות:</label>
-        <select id="fAccess">
-          <option value="ALL">כל הרמות</option>
-          <option value="גבוהה">גבוהה (66.7+)</option>
-          <option value="בינונית">בינונית (33.3–66.7)</option>
-          <option value="נמוכה">נמוכה (מתחת ל-33.3)</option>
-        </select>
-      </div>
-      <div class="ctrl-group">
-        <label for="fLiving">רמת חיים:</label>
-        <select id="fLiving">
-          <option value="ALL">כל הרמות</option>
-          <option value="גבוהה">גבוהה</option>
-          <option value="בינונית">בינונית</option>
-          <option value="נמוכה">נמוכה</option>
-        </select>
-      </div>
-      <div class="ctrl-group">
-        <label for="fTransport">אמצעי הגעה מרכזי:</label>
-        <select id="fTransport">
-          <option value="ALL">כל האמצעים</option>
-          <option value="תחבורה ציבורית">תחבורה ציבורית</option>
-          <option value="הליכה ואופניים">הליכה ואופניים</option>
-          <option value="רכב פרטי">רכב פרטי</option>
-        </select>
-      </div>
-      <span class="brush-pill" id="brushStatus">מציג 56 שכונות מדורגות</span>
-      <button class="btn btn-danger" id="btnReset">איפוס סינון</button>
-    </div>
-  </div>
-
   <div id="fileFallback">
-    <h3>טעינה מקומית של קובץ הנתונים</h3>
-    <p>פתחתם את הדף מקומית (<code>file://</code>). בחרו את <strong>dashboard_data.json</strong> להפעלה מיידית:</p>
+    <h3>טעינה מקומית של dashboard_data.json</h3>
+    <p>פתחתם את הקובץ מקומית (<code>file://</code>). בחרו את קובץ <strong>dashboard_data.json</strong> המעודכן:</p>
     <input type="file" id="jsonFileInput" accept=".json" class="btn btn-primary" />
   </div>
 
   <main class="container" id="mainApp" style="display:none;">
 
-    <!-- Dynamic KPI Strip -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">שכונות בתצוגה / בחירה</div>
-        <div class="kpi-val" id="kpiCount">—</div>
-        <div class="kpi-sub" id="kpiPop">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">ציון נגישות חציוני (כחול)</div>
-        <div class="kpi-val" style="color:var(--blue);" id="kpiAccess">—</div>
-        <div class="kpi-sub">חציון עירוני: 57.6 (0–100)</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">מדד רמת חיים ממוצע (ורוד)</div>
-        <div class="kpi-val" style="color:var(--pink);" id="kpiLiving">—</div>
-        <div class="kpi-sub" id="kpiWage">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">שימוש ממוצע בתח"צ</div>
-        <div class="kpi-val" id="kpiPT">—</div>
-        <div class="kpi-sub" id="kpiCar">—</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">בתי עסק (הייטק / תעשייה)</div>
-        <div class="kpi-val" id="kpiBiz">—</div>
-        <div class="kpi-sub" id="kpiHTInd">—</div>
-      </div>
-    </section>
-
-    <!-- ====================================================================== -->
-    <!-- VIZ 1: CUSTOM WEIGHTED NEIGHBORHOOD RANKER (שאלות 1+3 מהטבלה)         -->
-    <!-- ====================================================================== -->
-    <section class="section-card" id="sec-ranker">
-      <div class="section-head">
+    <!-- ===================================================================== -->
+    <!-- VIZ 1: דירוג שכונות לפי העדפות אישיות (מטלה 1 - חלופה 1 שנבחרה)       -->
+    <!-- ===================================================================== -->
+    <section class="viz-card" id="viz1">
+      <div class="viz-head">
         <div>
-          <span class="task-tag">שאלות 1+3 • דירוג מותאם אישית במשקלים אינטראקטיביים</span>
-          <h2>1. דירוג כל השכונות לפי העדפות אישיות (סימון ומתן אחוזים לכל מדד)</h2>
-          <p class="section-desc">
-            לכל אדם העדפות שונות בבחירת שכונת מגורים (ולכן גרף סטטי ללא אינטראקטיביות אינו מספיק). סמנו אילו מדדים חשובים לכם וקבעו את האחוז/המשקל שלהם בצד — <strong>הגרף מחשב ומדרג בזמן אמת את כל השכונות מהגבוהה לנמוכה</strong> ומציג את התרומה הצבעונית של כל מדד לציון הכולל.
-          </p>
+          <span class="viz-kicker">ויזו 1 • מטלה 1 (חלופה 1 שנבחרה)</span>
+          <h2>דירוג שכונות לפי העדפות אישיות</h2>
+          <p class="viz-sub">בחרו את המדדים החשובים לכם וקבעו את משקלם באחוזים — הגרף מדרג את השכונות מהגבוהה לנמוכה ומציג את תרומת כל מדד בפלטת צבעים מותאמת לעיוורי צבעים.</p>
         </div>
-        <div class="local-controls">
-          <label style="font-size:0.83rem;font-weight:600;color:var(--muted);">מספר שכונות להצגה:</label>
-          <select id="rankerLimit">
-            <option value="ALL" selected>כל השכונות (56)</option>
-            <option value="20">20 המובילות</option>
-            <option value="15">15 המובילות</option>
-          </select>
+        <div class="btn-row">
+          <button class="btn btn-video" id="btnOpenVideo" type="button">▶ סרטון הסבר על הוויזו</button>
+          <a class="btn" href="#viz4" id="btnJumpViz4Bars" onclick="setViz4Mode('bars')">📊 עבור לויזו 4 (עמודות)</a>
+          <a class="btn" href="#viz4" id="btnJumpViz4Snakes" onclick="setViz4Mode('snakes')">〰️ עבור לויזו 4 (נחשים)</a>
         </div>
       </div>
 
-      <div class="ranker-layout">
-        <!-- Side Weight Controls -->
+      <div class="viz1-grid">
         <aside class="weight-panel">
-          <h3>קביעת משקלים למדדים (מתנרמל ל-100%)</h3>
-          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
-            הפעילו/בטלו מדד בתיבת הסימון או גררו את הסליידר — הסך הכל מתעדכן אוטומטית ל-100%:
-          </div>
+          <h3>בחירת משקולות</h3>
 
-          <div class="weight-row">
-            <div class="weight-top">
-              <label><input type="checkbox" class="w-chk" data-key="access" checked /><span class="dot-swatch" style="background:#2563eb;"></span> נגישות לתח"צ (מודל)</label>
-              <span class="pct-badge" id="pct_access">30%</span>
+          <div class="w-item">
+            <div class="w-top">
+              <label><input type="checkbox" class="w-chk" data-key="access" checked /><span class="w-swatch" id="sw_access"></span> נגישות תחבורתית</label>
+              <span class="w-pct" id="pct_access">40%</span>
             </div>
-            <input type="range" class="w-rng" data-key="access" min="0" max="100" value="30" />
+            <input type="range" class="w-rng" data-key="access" min="0" max="100" value="40" />
           </div>
 
-          <div class="weight-row">
-            <div class="weight-top">
-              <label><input type="checkbox" class="w-chk" data-key="living" checked /><span class="dot-swatch" style="background:#db2777;"></span> רמת חיים / שכונה</label>
-              <span class="pct-badge" style="background:#fdf2f8;color:#be185d;" id="pct_living">25%</span>
+          <div class="w-item">
+            <div class="w-top">
+              <label><input type="checkbox" class="w-chk" data-key="living" checked /><span class="w-swatch" id="sw_living"></span> רמת חיים</label>
+              <span class="w-pct" id="pct_living">25%</span>
             </div>
             <input type="range" class="w-rng" data-key="living" min="0" max="100" value="25" />
           </div>
 
-          <div class="weight-row">
-            <div class="weight-top">
-              <label><input type="checkbox" class="w-chk" data-key="emp" checked /><span class="dot-swatch" style="background:#0f766e;"></span> שיעור תעסוקה (15+)</label>
-              <span class="pct-badge" style="background:#f0fdfa;color:#0f766e;" id="pct_emp">15%</span>
+          <div class="w-item">
+            <div class="w-top">
+              <label><input type="checkbox" class="w-chk" data-key="emp" checked /><span class="w-swatch" id="sw_emp"></span> שיעור תעסוקה</label>
+              <span class="w-pct" id="pct_emp">20%</span>
             </div>
-            <input type="range" class="w-rng" data-key="emp" min="0" max="100" value="15" />
+            <input type="range" class="w-rng" data-key="emp" min="0" max="100" value="20" />
           </div>
 
-          <div class="weight-row">
-            <div class="weight-top">
-              <label><input type="checkbox" class="w-chk" data-key="noncar" checked /><span class="dot-swatch" style="background:#d97706;"></span> הגעה ללא רכב (תח"צ+הליכה)</label>
-              <span class="pct-badge" style="background:#fffbeb;color:#b45309;" id="pct_noncar">15%</span>
+          <div class="w-item">
+            <div class="w-top">
+              <label><input type="checkbox" class="w-chk" data-key="noncar" checked /><span class="w-swatch" id="sw_noncar"></span> הגעה ללא רכב</label>
+              <span class="w-pct" id="pct_noncar">15%</span>
             </div>
             <input type="range" class="w-rng" data-key="noncar" min="0" max="100" value="15" />
           </div>
 
-          <div class="weight-row">
-            <div class="weight-top">
-              <label><input type="checkbox" class="w-chk" data-key="hitech" checked /><span class="dot-swatch" style="background:#7c3aed;"></span> קרבה לעסקי הייטק וידע</label>
-              <span class="pct-badge" style="background:#f5f3ff;color:#6d28d9;" id="pct_hitech">10%</span>
-            </div>
-            <input type="range" class="w-rng" data-key="hitech" min="0" max="100" value="10" />
-          </div>
+          <div class="w-total" id="wTotalLabel">סה"כ משקולות: 100%</div>
 
-          <div class="weight-row">
-            <div class="weight-top">
-              <label><input type="checkbox" class="w-chk" data-key="acad" checked /><span class="dot-swatch" style="background:#0284c7;"></span> אחוז אקדמאים</label>
-              <span class="pct-badge" style="background:#f0f9ff;color:#0369a1;" id="pct_acad">5%</span>
-            </div>
-            <input type="range" class="w-rng" data-key="acad" min="0" max="100" value="5" />
-          </div>
-
-          <div style="margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;">
-            <div style="font-size:0.8rem;font-weight:700;color:var(--muted);margin-bottom:6px;">פרופילי העדפה מוכנים בלחיצה:</div>
-            <div class="presets-wrap">
-              <button class="btn btn-preset" data-wpreset="balanced">מאוזן (ברירת מחדל)</button>
-              <button class="btn btn-preset" data-wpreset="transit">תלוי תח"צ וללא רכב</button>
-              <button class="btn btn-preset" data-wpreset="affluent">רמת חיים ואקדמאים</button>
-              <button class="btn btn-preset" data-wpreset="hitech">קריירה והייטק</button>
-              <button class="btn btn-preset" data-wpreset="equal">משקלים שווים (סטטי)</button>
+          <div class="viz1-side-limits">
+            <div class="lbl">כמות שכונות להצגה בדירוג:</div>
+            <div class="limit-btns">
+              <button class="btn active" data-v1limit="5" type="button">טופ 5</button>
+              <button class="btn" data-v1limit="10" type="button">טופ 10</button>
+              <button class="btn" data-v1limit="ALL" type="button">הכל (56)</button>
             </div>
           </div>
         </aside>
 
-        <!-- Ranked Stacked Contribution Bar Chart -->
         <div>
-          <div id="chartRanker" style="width:100%; height:980px;"></div>
+          <div id="chartViz1" style="width:100%; height:410px;"></div>
         </div>
       </div>
 
-      <div class="insight-strip" id="insightRanker"></div>
+      <div class="report-explain">
+        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת? (מטלה 1 — חלופה 1 מהדו"ח)</h4>
+        <p><strong>מה היא מציגה:</strong> גרף עמודות אופקי מצטבר שבו כל עמודה מייצגת שכונה בתל אביב-יפו, ומחולקת למקטעים בצבעים מובחנים המייצגים את התרומה המשוקללת של כל מדד (נגישות תחבורתית, רמת חיים, שיעור תעסוקה והגעה ללא רכב) לציון ההתאמה הכולל (0–100).</p>
+        <p><strong>במה היא עוזרת:</strong> מסייעת לתושבים ולמחפשי דיור לזהות את השכונות המתאימות ביותר למגורים בהתאם לחשיבות האישית שהם מעניקים לכל מדד, להשוות בדיוק גבוה את הפערים בציונים הכוללים (לפי אורך העמודות על קו בסיס משותף) ולהבין מיד כיצד שינוי העדפות משנה את הדירוג.</p>
+      </div>
     </section>
 
-    <!-- ====================================================================== -->
-    <!-- VIZ 2: GENERAL COMPARISON OF CREATED INDICES (כחול / ורוד)             -->
-    <!-- ====================================================================== -->
-    <section class="section-card" id="sec-bluepink">
-      <div class="section-head">
+    <!-- ===================================================================== -->
+    <!-- VIZ 2: מפת נגישות בתי עסק בשכונות (מטלה 2 - חלופה 1 שנבחרה)          -->
+    <!-- ===================================================================== -->
+    <section class="viz-card" id="viz2">
+      <div class="viz-head">
         <div>
-          <span class="task-tag pink">השוואת המדדים שיצרנו וחישבנו • כחול (נגישות תח"צ) מול ורוד (רמת חיים)</span>
-          <h2>2. השוואה כללית בין המדדים המורכבים שיצרנו לכל שכונה (כחול / ורוד)</h2>
-          <p class="section-desc">
-            כאן משווים את <strong>המדדים המורכבים שיצרנו וחישבנו</strong> (בניגוד לנתונים היבשים בסעיף 3):
-            <strong style="color:var(--blue);">כחול = מדד נגישות תח"צ (0–100)</strong> המשלב 5 רכיבי GTFS+GIS, מול
-            <strong style="color:var(--pink);">ורוד = מדד רמת החיים שיצרנו (0–100)</strong> המשלב שכר חציוני, משלח יד גבוה וצפיפות דיור הפוכה.
-            הקו המחבר מראה מיידית את הפער בין שני המדדים בכל שכונה!
-          </p>
+          <span class="viz-kicker">ויזו 2 • מטלה 2 (חלופה 1 שנבחרה)</span>
+          <h2>מפת נגישות בתי העסק לפי שכונה וקטגוריה</h2>
+          <p class="viz-sub">השכונות צבועות לפי אחוז העסקים בעלי נגישות תחבורתית גבוהה (ירוק = אחוז גבוה, אדום = אחוז נמוך). לחצו על שכונה כדי להתמקד בה, לצפות בבתי העסק הנגישים ולקבל מפת-מיקום מוקטנת בפינה הימנית-תחתונה.</p>
         </div>
-        <div class="local-controls">
-          <label style="font-size:0.83rem;font-weight:600;color:var(--muted);">מיון תרשים כחול/ורוד לפי:</label>
-          <select id="bpSort">
-            <option value="gap_desc">פער גדול ביותר (כחול > ורוד תחילה)</option>
-            <option value="access_desc">ציון נגישות (כחול) מגבוה לנמוך</option>
-            <option value="living_desc">מדד רמת חיים (ורוד) מגבוה לנמוך</option>
-            <option value="combined_desc">ממוצע שני המדדים (התאמה למגורים)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="grid-equal">
-        <div id="chartBPDumbbell" style="width:100%; height:760px;"></div>
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <div id="chartBPScatter" style="width:100%; height:440px;"></div>
-          <div id="chartBPBox" style="width:100%; height:305px;"></div>
-        </div>
-      </div>
-
-      <div class="insight-strip pink" id="insightBluePink"></div>
-    </section>
-
-    <!-- ====================================================================== -->
-    <!-- VIZ 3: RAW DATA MULTI-NEIGHBORHOOD & GROUP-VS-GROUP COMPARATOR         -->
-    <!-- ====================================================================== -->
-    <section class="section-card" id="sec-raw">
-      <div class="section-head">
-        <div>
-          <span class="task-tag teal">נתונים "יבשים" • השוואת 2+ שכונות או קבוצה א' מול קבוצה ב' (הייטק מול מפעלים, צפון מול דרום)</span>
-          <h2>3. השוואת נתונים "יבשים" בין שכונות או מקבצים/קבוצות</h2>
-          <p class="section-desc">
-            להבדיל מהמדדים המשוקללים למעלה, כאן מוצגים <strong>הנתונים היבשים הגולמיים</strong> שקיבלנו לכל שכונה (אחוזים, כמויות, ממוצעים והתפלגויות).
-            ניתן להשוות <strong>שכונות בודדות (2 ומעלה)</strong> או לעבור ל<strong>השוואת קבוצה א' מול קבוצה ב'</strong> עם ממוצעי קבוצה וכפתורי השוואות מותנות מוכנים מראש (הייטק מול מפעלים, צפון מול דרום וכו').
-          </p>
-        </div>
-        <div class="mode-tabs">
-          <button class="mode-tab active" id="tabGroupMode">השוואת קבוצות / מקבצים (א' מול ב')</button>
-          <button class="mode-tab" id="tabMultiMode">השוואת שכונות פרטנית (2–5 שכונות)</button>
-        </div>
-      </div>
-
-      <!-- MODE A: GROUP VS GROUP BUILDER + CONDITIONAL PRESETS -->
-      <div id="panelGroupMode">
-        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:11px;padding:12px 14px;margin-bottom:12px;">
-          <div style="font-size:0.83rem;font-weight:700;color:var(--muted);margin-bottom:8px;">השוואות מותנות מוכנות (בחרו תרחיש או ערכו חופשית את הקבוצות למטה):</div>
-          <div class="local-controls">
-            <button class="btn btn-preset active" data-gpreset="hitech_vs_industry">הייטק וידע מול תעשייה ומפעלים</button>
-            <button class="btn btn-preset" data-gpreset="north_vs_south">צפון עבר הירקון מול דרום העיר ויפו</button>
-            <button class="btn btn-preset" data-gpreset="center_vs_east">מרכז העיר מול מזרח העיר</button>
-            <button class="btn btn-preset" data-gpreset="high_vs_low_living">רמת חיים גבוהה מול נמוכה</button>
-            <button class="btn btn-preset" data-gpreset="high_vs_low_access">נגישות גבוהה מול נגישות נמוכה</button>
-          </div>
-        </div>
-
-        <div class="group-builder">
-          <div class="group-box grp-a">
-            <h4>
-              <span style="color:var(--blue);" id="grpATitle">קבוצה א' (כחול)</span>
-              <div style="display:flex;gap:5px;align-items:center;">
-                <select id="addToGrpA" style="font-size:0.78rem;padding:4px 7px;max-width:190px;"></select>
-                <button class="btn btn-primary" id="btnAddA" style="padding:4px 9px;font-size:0.78rem;">+ הוסף</button>
-              </div>
-            </h4>
-            <div class="chip-list" id="chipsGrpA"></div>
-          </div>
-
-          <div class="group-box grp-b">
-            <h4>
-              <span style="color:var(--pink);" id="grpBTitle">קבוצה ב' (ורוד)</span>
-              <div style="display:flex;gap:5px;align-items:center;">
-                <select id="addToGrpB" style="font-size:0.78rem;padding:4px 7px;max-width:190px;"></select>
-                <button class="btn btn-pink" id="btnAddB" style="padding:4px 9px;font-size:0.78rem;">+ הוסף</button>
-              </div>
-            </h4>
-            <div class="chip-list" id="chipsGrpB"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- MODE B: MULTI-NEIGHBORHOOD (2-5 INDIVIDUAL NEIGHBORHOODS) -->
-      <div id="panelMultiMode" style="display:none; background:#f8fafc; border:1px solid var(--border); border-radius:11px; padding:14px; margin-bottom:14px;">
-        <div class="local-controls" style="margin-bottom:8px;">
-          <label style="font-size:0.85rem;font-weight:700;color:var(--text);">הוספת שכונה להשוואה ישירה (2 עד 5 שכונות):</label>
-          <select id="addMultiSel"></select>
-          <button class="btn btn-primary" id="btnAddMulti">+ הוסף שכונה</button>
-          <button class="btn" id="btnResetMulti">ברירת מחדל (שרונה / רמת אביב ג' / יפו ד')</button>
-        </div>
-        <div class="chip-list" id="chipsMulti"></div>
-      </div>
-
-      <!-- Raw Data Charts -->
-      <div class="grid-equal">
-        <div id="chartRawPct" class="chart-box"></div>
-        <div id="chartRawCommute" class="chart-box"></div>
-      </div>
-      <div id="chartRawCounts" style="width:100%; height:350px; margin-top:14px;"></div>
-
-      <div class="table-wrap">
-        <table id="tblRawCompare"></table>
-      </div>
-      <div class="insight-strip" id="insightRaw"></div>
-    </section>
-
-    <!-- ====================================================================== -->
-    <!-- VIZ 4: SPATIAL MAP & LINKING/BRUSHING HUB                              -->
-    <!-- ====================================================================== -->
-    <section class="section-card" id="sec-map">
-      <div class="section-head">
-        <div>
-          <span class="task-tag">תצוגה מרחבית • Linking &amp; Brushing</span>
-          <h2>4. מפת הנגישות המרחבית של תל אביב-יפו (גרירת Lasso/Box לסינון כלל הגרפים)</h2>
-          <p class="section-desc">
-            עומק הצבע הכחול מייצג את ציון הנגישות (0–100), וגודל הבועה ניתן להחלפה בין אוכלוסייה, עסקים, שיעור הייטק, שיעור תעשייה או מוגבלויות. ניתן להדליק את שכבת 1,279 תחנות האוטובוס וללחוץ על שכונה כדי להוסיף אותה להשוואה.
-          </p>
-        </div>
-        <div class="local-controls">
-          <label style="font-size:0.84rem;font-weight:600;color:var(--muted);">גודל בועה:</label>
-          <select id="mapSizeMetric">
-            <option value="pop_approx">אוכלוסייה</option>
-            <option value="total_businesses">כמות בתי עסק</option>
-            <option value="hitech_pcnt">אחוז עסקי הייטק (%)</option>
-            <option value="industry_pcnt">אחוז עסקי תעשייה ומפעלים (%)</option>
-            <option value="walk_see_pcnt">שיעור קשיי הליכה וראייה (%)</option>
-          </select>
-          <label style="font-size:0.84rem;display:flex;align-items:center;gap:5px;cursor:pointer;">
-            <input type="checkbox" id="toggleStops" /> הצג 1,279 תחנות אוטובוס
+        <div class="btn-row">
+          <label class="btn" style="cursor:pointer;">
+            <input type="checkbox" id="chkMapColorblind" /> פלטת עיוורי צבעים (סגול–ירוק)
           </label>
         </div>
       </div>
-      <div class="grid-2">
-        <div id="chartMap" class="chart-box-tall"></div>
-        <div id="chartZones" class="chart-box-tall"></div>
+
+      <div class="viz2-grid">
+        <aside class="filter-panel">
+          <h3>סינון לפי סוג בית עסק</h3>
+          <div class="filter-note">בחירה בודדת בלבד: בחרו קטגוריה כללית או פתחו (▾) לבחירת תת-קטגוריה מדויקת.</div>
+
+          <div class="cat-tree" id="catTree"></div>
+
+          <div class="map-legend-box">
+            <h4>אחוז בתי עסק נגישים בשכונה</h4>
+            <div id="mapLegendRows"></div>
+          </div>
+        </aside>
+
+        <div class="map-stage">
+          <div class="map-top-bar" id="mapTopBar">
+            <button class="back-city-btn" id="btnBackToCity" type="button">→ חזור למפת כל העיר</button>
+            <div style="font-size:0.86rem;font-weight:700;" id="mapZoomTitle">—</div>
+          </div>
+
+          <div id="tlvMap"></div>
+
+          <div class="mini-inset-wrap" id="miniInsetWrap">
+            <div class="mini-inset-title" id="miniInsetTitle" title="לחצו לחזרה למפת כל העיר">מיקום השכונה בעיר (נקודה אדומה)</div>
+            <div id="miniCityMap"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="report-explain">
+        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת? (מטלה 2 — חלופה 1 מהדו"ח)</h4>
+        <p><strong>מה היא מציגה:</strong> מפה אינטראקטיבית של 57 שכונות תל אביב-יפו הצבועות לפי אחוז בתי העסק הנגישים לתחב"צ (לפי מספר תחנות האוטובוס ומרחקן הממוצע ברדיוס 400 מ'), בשילוב סינון היררכי לפי סוג העסק. לחיצה על שכונה מבצעת זום-אין, מציגה את העסקים הנגישים כנקודות עם פרטי כל עסק, ומעבירה את מפת העיר המוקטנת לפינה הימנית-תחתונה עם נקודה אדומה המסמנת את מיקום השכונה (במקום מיקום המשתמש הנוכחי, עליו ויתרנו משיקולי פרטיות והרשאות כפי שפורט בשלב 4).</p>
+        <p><strong>במה היא עוזרת:</strong> מאפשרת לתושבים — ובפרט לתושבים עם מוגבלויות — לזהות בקלות שכונות שבהן שיעור גבוה של עסקים נגישים לצורכי פנאי, שירותים ותעסוקה, ולמצוא בפועל בתי עסק ספציפיים מתאימים לפי קטגוריה, כתובת וציון נגישות.</p>
       </div>
     </section>
 
-    <!-- ====================================================================== -->
-    <!-- VIZ 5: DISABILITIES VULNERABILITY QUADRANT (שאלה 2 מחלק 2)             -->
-    <!-- ====================================================================== -->
-    <section class="section-card" id="sec-disabilities">
-      <div class="section-head">
+    <!-- ===================================================================== -->
+    <!-- VIZ 3: רמת חיים מול נגישות — חלופה 2 (4 רבעים + קו מגמה)              -->
+    <!-- ===================================================================== -->
+    <section class="viz-card" id="viz3">
+      <div class="viz-head">
         <div>
-          <span class="task-tag">שאלה 2 • Identify Outliers (Popout)</span>
-          <h2>5. איתור מוקדי עדיפות: בעלי מוגבלויות הליכה וראייה מול רמת נגישות</h2>
-          <p class="section-desc">
-            הרביע השמאלי-עליון מסמן באדום (Popout) שכונות עם שיעור מוגבלות גבוה מהחציון ונגישות נמוכה מהחציון. משמאל: פרופיל 5 סוגי המוגבלויות בבחירה הנוכחית מול ממוצע תל אביב.
-          </p>
-        </div>
-        <div class="local-controls">
-          <label style="font-size:0.84rem;font-weight:600;color:var(--muted);">מדד בציר Y:</label>
-          <select id="t2YMetric">
-            <option value="walk_see_pcnt">משולב: קשיי הליכה + ראייה (%)</option>
-            <option value="walk5_pcnt">קשיי הליכה בלבד (%)</option>
-            <option value="see5_pcnt">קשיי ראייה בלבד (%)</option>
-          </select>
+          <span class="viz-kicker">ויזו 3 • מטלה 3 (חלופה 2 מהדו"ח)</span>
+          <h2>הקשר בין רמת החיים לנגישות לתחבורה ציבורית (4 רבעים)</h2>
+          <p class="viz-sub">חלוקה ל-4 רבעים לפי ממוצעי המדדים בעיר עם קו מגמה לינארי. הרקעים צבועים בפלטת כחול/ורוד/סגול מותאמת לעיוורי צבעים — לחצו על כל עיגול להצגת פרטי השכונה.</p>
         </div>
       </div>
-      <div class="grid-2">
-        <div id="chartT2Quad" class="chart-box"></div>
-        <div id="chartT2Bars" class="chart-box"></div>
+
+      <div class="viz3-wrap">
+        <div id="chartViz3"></div>
+
+        <!-- Mini Info Card on Bubble Click -->
+        <div class="viz3-mini-card" id="viz3MiniCard">
+          <div class="viz3-mini-head">
+            <div>
+              <h4 id="v3CardName">—</h4>
+              <div style="font-size:0.76rem;color:var(--text-soft);" id="v3CardZone">—</div>
+            </div>
+            <button class="viz3-close" id="btnCloseV3Card" type="button">×</button>
+          </div>
+          <div style="font-size:0.8rem;font-weight:700;padding:3px 9px;border-radius:999px;display:inline-block;margin-bottom:4px;" id="v3CardQuad">—</div>
+          <div class="viz3-stat-grid">
+            <div class="viz3-stat">
+              <div class="k">ציון נגישות תח"צ</div>
+              <div class="v" style="color:var(--cb-blue);" id="v3CardAcc">—</div>
+            </div>
+            <div class="viz3-stat">
+              <div class="k">ציון רמת חיים</div>
+              <div class="v" style="color:var(--cb-pink);" id="v3CardLiv">—</div>
+            </div>
+          </div>
+          <div style="margin-top:8px;font-size:0.79rem;color:var(--text-muted);" id="v3CardPop">—</div>
+        </div>
       </div>
-      <div class="insight-strip alert" id="insightT2"></div>
+
+      <div class="viz3-legends">
+        <div class="quad-color-key">
+          <span style="font-weight:700;">מקרא צבעי רקע (מותאם לעיוורי צבעים):</span>
+          <span class="q-chip"><span class="q-swatch" style="background:rgba(107,63,160,0.42);"></span> סגול = שניהם גבוהים (מצב אידיאלי)</span>
+          <span class="q-chip"><span class="q-swatch" style="background:rgba(219,76,119,0.38);"></span> ורוד = רמת חיים גבוהה</span>
+          <span class="q-chip"><span class="q-swatch" style="background:rgba(16,85,154,0.38);"></span> כחול = נגישות גבוהה</span>
+          <span class="q-chip"><span class="q-swatch" style="background:rgba(100,116,139,0.28);"></span> אפור = שניהם נמוכים</span>
+        </div>
+
+        <!-- Continuous Bubble Size Scale (Min Pop -> Max Pop) -->
+        <div class="cont-size-legend">
+          <span style="font-weight:700;">גודל העיגול (מספר תושבים — סקאלה רציפה):</span>
+          <span id="v3MinPopLbl" style="font-weight:700;font-size:0.78rem;">2,270</span>
+          <span class="cont-size-track" aria-label="סקאלה רציפה של גודל עיגול לפי אוכלוסייה">
+            <span class="c-dot" style="width:6px;height:6px;"></span>
+            <span class="c-dot" style="width:9px;height:9px;"></span>
+            <span class="c-dot" style="width:12px;height:12px;"></span>
+            <span class="c-dot" style="width:15px;height:15px;"></span>
+            <span class="c-dot" style="width:18px;height:18px;"></span>
+            <span class="c-dot" style="width:22px;height:22px;"></span>
+            <span class="c-dot" style="width:26px;height:26px;"></span>
+          </span>
+          <span id="v3MaxPopLbl" style="font-weight:700;font-size:0.78rem;">34,000</span>
+        </div>
+      </div>
+
+      <div class="report-explain">
+        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת? (מטלה 3 — חלופה 2 מהדו"ח)</h4>
+        <p><strong>מה היא מציגה:</strong> גרף פיזור דו-ממדי הממקם כל שכונה לפי ציון הנגישות לתחב"צ (ציר X) מול מדד רמת החיים (ציר Y), כאשר שטח הנקודה מייצג באופן רציף את מספר התושבים. שני קווים מקווקווים לפי ממוצעי המדדים מחלקים את הגרף ל-4 רבעים צבעוניים בעלי כותרות מצב ברורות, וקו מגמה לינארי ממחיש את כיוון הקשר הכללי.</p>
+        <p><strong>במה היא עוזרת:</strong> מאפשרת למתכנני תחבורה ולתושבים לבחון האם קיים קשר בין רמת החיים לנגישות, לסווג מיידית קבוצות שכונות בעלות מאפיינים דומים ולאתר שכונות חריגות הדורשות התערבות (רביע אפור) או הסתמכות גבוהה על רכב פרטי (רביע ורוד).</p>
+      </div>
     </section>
 
-    <!-- ====================================================================== -->
-    <!-- VIZ 6: BUSINESSES ACCESSIBILITY & WORKPLACE FINDER (שאלה 4 מחלק 2)     -->
-    <!-- ====================================================================== -->
-    <section class="section-card" id="sec-business">
-      <div class="section-head">
+    <!-- ===================================================================== -->
+    <!-- VIZ 4: השוואת אזורי העיר — עמודות + קו  ↔  גרף "נחשים" (Bump Chart)   -->
+    <!-- ===================================================================== -->
+    <section class="viz-card" id="viz4">
+      <div class="viz-head">
         <div>
-          <span class="task-tag">שאלה 4 • 39,401 בתי עסק + מאתר תעסוקה נגיש</span>
-          <h2>6. נגישות בתי העסק לפי ענף, פערי כיסוי ומאתר מוקדי תעסוקה לבעלי מוגבלויות</h2>
-          <p class="section-desc">
-            טווח בין-רבעוני (P25–P75) וחציון המרחק לתחנת האוטובוס הקרובה ב-15 ענפי עסקים מרכזיים, לצד תרשים פער צפיפות עסקים מול כיסוי תח"צ ומאתר רחובות נגישים.
-          </p>
+          <span class="viz-kicker">ויזו 4 • מטלה 4 (חלופה 1 מהדו"ח + תצוגת נחשים להשוואה)</span>
+          <h2>פערים בין חמשת אזורי תל אביב-יפו — השוואת עמודות מול גרף "נחשים"</h2>
+          <p class="viz-sub">השוו בין חמשת אזורי העיר על פני ממוצע רמת החיים, נגישות השכונות, נגישות בתי העסק, אחוז השימוש בתחב"צ והממוצע הכולל — והחליפו בחופשיות בין שתי צורות ההצגה.</p>
         </div>
-        <div class="local-controls">
-          <label style="font-size:0.84rem;font-weight:600;color:var(--muted);">מדד ענפים:</label>
-          <select id="t4Metric">
-            <option value="dist">מרחק הליכה לתחנה קרובה (מטרים)</option>
-            <option value="stops">ממוצע תחנות אוטובוס ברדיוס 400 מ'</option>
-          </select>
+        <div class="seg-group" role="tablist">
+          <button class="seg-btn active" data-v4mode="bars" type="button">📊 עמודות + קו (דוח)</button>
+          <button class="seg-btn" data-v4mode="snakes" type="button">〰️ גרף נחשים (Bump)</button>
+          <button class="seg-btn" data-v4mode="both" type="button">⇄ שניהם יחד להשוואה</button>
         </div>
       </div>
-      <div class="grid-equal">
-        <div id="chartT4Cats" class="chart-box-tall"></div>
-        <div id="chartT5Gap" class="chart-box-tall"></div>
+
+      <div class="viz4-compare-grid" id="viz4Grid">
+        <!-- Pane A: Grouped Bars + Dashed Line (Report Alt 1) -->
+        <div class="viz4-pane" id="paneViz4Bars">
+          <h3>תצוגת עמודות משולבת קו מקווקו (חלופה 1 מהדו"ח)</h3>
+          <div id="chartViz4Bars"></div>
+        </div>
+
+        <!-- Pane B: Snakes / Bump Chart (Inspired by image_ada9e7.jpg) -->
+        <div class="viz4-pane" id="paneViz4Snakes" style="display:none;">
+          <h3>תצוגת "נחשים" (Bump Chart) — שינוי דירוג האזורים בין המדדים עד לממוצע הכולל</h3>
+          <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:9px;">
+            כל קו ("נחש") מייצג אזור בעיר. קראו מימין לשמאל מכל מדד ועד עמודת <strong>הממוצע הכולל</strong>. לחצו על קו או על שם אזור כדי להדגיש ולעקוב אחריו.
+          </div>
+          <div class="snakes-zone-pills" id="snakesZonePills"></div>
+          <div id="chartViz4Snakes"></div>
+          <div class="snake-info-bar" id="snakeInfoBar">לחצו על אחד הקווים בגרף הנחשים כדי לבודד ולהשוות את כל הממוצעים של אותו אזור.</div>
+        </div>
       </div>
 
-      <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
-        <h3 style="margin:0 0 8px; font-size:1.02rem;">מאתר מוקדי תעסוקה נגישים (רחוב × ענף)</h3>
-        <div class="local-controls" style="background:#f8fafc; padding:11px; border-radius:10px; border:1px solid var(--border);">
-          <div class="ctrl-group">
-            <label for="wSector">ענף:</label>
-            <select id="wSector">
-              <option value="ALL">כל הענפים הפעילים</option>
-              <option value="הייטק, פיננסים והנדסה">הייטק, פיננסים והנדסה</option>
-              <option value="משרדים ושירותים מקצועיים">משרדים ושירותים מקצועיים</option>
-              <option value="מסחר וקמעונאות">מסחר וקמעונאות</option>
-              <option value="מסעדנות, קפה ומזון">מסעדנות, קפה ומזון</option>
-              <option value="בריאות ורפואה">בריאות ורפואה</option>
-              <option value="תרבות, אמנות וספורט">תרבות, אמנות וספורט</option>
-              <option value="תעשייה, מלאכה ולוגיסטיקה">תעשייה, מלאכה ולוגיסטיקה</option>
-              <option value="חינוך והשכלה">חינוך והשכלה</option>
-            </select>
-          </div>
-          <div class="ctrl-group">
-            <label for="wMaxDist">מרחק מקס' לתחנה: <strong id="wMaxDistVal">100</strong> מ'</label>
-            <input type="range" id="wMaxDist" min="40" max="250" step="10" value="100" />
-          </div>
-          <div class="ctrl-group">
-            <label for="wMinStops">מינ' תחנות ב-400 מ': <strong id="wMinStopsVal">15</strong></label>
-            <input type="range" id="wMinStops" min="5" max="45" step="5" value="15" />
-          </div>
-          <span style="margin-right:auto; font-size:0.84rem; font-weight:700; color:var(--teal);" id="wCountLabel">—</span>
-        </div>
-
-        <div class="table-wrap">
-          <table id="tblHubs">
-            <thead>
-              <tr>
-                <th>רחוב</th><th>שכונה</th><th>ענף תעסוקה</th><th>עסקים במוקד</th>
-                <th>מרחק ממוצע לתחנה</th><th>% עד 150 מ'</th><th>תחנות ב-400 מ'</th>
-                <th>ציון נגישות שכונתי</th><th>תחנה קרובה עיקרית</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
+      <div class="report-explain">
+        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת? (מטלה 4 — חלופה 1 מהדו"ח + תצוגת הנחשים)</h4>
+        <p><strong>מה היא מציגה:</strong> גרף משולב המשווה בין 5 אזורי תל אביב-יפו באמצעות שלוש עמודות לכל אזור (ממוצע רמת חיים, ממוצע נגישות שכונות וממוצע נגישות בתי עסק בציר 0–100) לצד קו מקווקו המייצג את אחוז השימוש הממוצע בתחב"צ (ציר ימני). בנוסף, תצוגת ה"נחשים" (Bump Chart) ממחישה את אותו המידע כדירוג זורם מעמודה לעמודה ומסכמת בעמודת ממוצע כולל לכל אזור.</p>
+        <p><strong>במה היא עוזרת:</strong> מאפשרת למתכנני תחבורה ולקובעי מדיניות להעריך בדיוק כמותי גבוה את הפערים בין חלקי העיר, לזהות היכן יש פער חד בין רמת חיים גבוהה לנגישות נמוכה ושימוש מועט בתחב"צ (צפון עבר הירקון) מול תלות גבוהה בתחב"צ (דרום העיר ויפו), ולהשוות בין שתי צורות הוויזואליזציה.</p>
       </div>
     </section>
 
   </main>
 
+  <!-- Video Tutorial Modal for Viz 1 -->
+  <div class="modal-backdrop" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="vidModalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="vidModalTitle">▶ סרטון הסבר — איך להשתמש בדירוג השכונות (ויזו 1)</h3>
+        <button class="viz3-close" id="btnCloseVideo" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <video id="viz1VideoEl" controls playsinline preload="metadata">
+          <source src="videos/viz1_tutorial.mp4" type="video/mp4" />
+          הדפדפן אינו תומך בניגון וידאו HTML5.
+        </video>
+        <div class="video-fallback" id="videoFallbackBox">
+          <strong>הסרטון עדיין לא נמצא בנתיב <code>videos/viz1_tutorial.mp4</code>.</strong><br/>
+          להצגה קבועה באתר ב-GitHub Pages, העלו את קובץ הסרטון לתיקייה <code>videos/</code> ברפוזיטורי בשם <code>viz1_tutorial.mp4</code>.<br/>
+          <div style="margin-top:8px;">
+            <label class="btn btn-primary" style="cursor:pointer;">
+              בדיקה מקומית: בחר קובץ וידאו מהמחשב
+              <input type="file" id="localVideoInput" accept="video/*" style="display:none;" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer>
-    פרויקט גמר בקורס ויזואליזציה של מידע • מפקד האוכלוסין 2022, שכבות GIS תל אביב-יפו (511/512/611), מאגר 39,401 בתי עסק ונתוני GTFS משרד התחבורה.
+    פרויקט גמר בקורס ויזואליזציה של מידע • תל אביב-יפו • מפקד 2022, GIS עירוני (511/512/611), 39,401 בתי עסק ונתוני GTFS משרד התחבורה.
   </footer>
 
 <script>
 // ============================================================================
-// Global State
+// GLOBAL STATE & COLORBLIND-SAFE PALETTES (from colorblind safe palettes.pdf)
 // ============================================================================
 let RAW = null;
-let brushedNames = null;
-let state = {
-  zone: 'ALL', access: 'ALL', living: 'ALL', transport: 'ALL',
-  rankerLimit: 'ALL',
-  bpSort: 'gap_desc',
-  rawMode: 'group', // 'group' or 'multi'
-  groupPreset: 'hitech_vs_industry',
-  grpAName: 'שכונות הייטק וידע (10%+ הייטק)',
-  grpBName: 'שכונות תעשייה ומפעלים (12%+ תעשייה)',
-  grpA: [],
-  grpB: [],
-  multiNbhds: ['גני שרונה', "רמת אביב ג'", "יפו ד' (גבעת התמרים)"],
-  mapSize: 'pop_approx', showStops: false,
-  t2Y: 'walk_see_pcnt', t4Metric: 'dist',
-};
+let isDark = false; // Default = White (Light Mode)
 
-const WEIGHT_DEFS = [
-  { key: 'access', col: 'norm_access', label: 'נגישות לתח"צ', color: '#2563eb', active: true, raw: 30 },
-  { key: 'living', col: 'norm_living', label: 'רמת חיים / שכונה', color: '#db2777', active: true, raw: 25 },
-  { key: 'emp',    col: 'norm_employment', label: 'שיעור תעסוקה', color: '#0f766e', active: true, raw: 15 },
-  { key: 'noncar', col: 'norm_noncar', label: 'הגעה ללא רכב', color: '#d97706', active: true, raw: 15 },
-  { key: 'hitech', col: 'norm_hitech', label: 'עסקי הייטק וידע', color: '#7c3aed', active: true, raw: 10 },
-  { key: 'acad',   col: 'norm_academic', label: 'אחוז אקדמאים', color: '#0284c7', active: true, raw: 5 },
+let v1Limit = '5'; // Default = Top 5
+const V1_METRICS = [
+  { key: 'access', col: 'norm_access',     label: 'נגישות תחבורתית', raw: 40, active: true, light: '#10559a', dark: '#4a9ae8' },
+  { key: 'living', col: 'norm_living',     label: 'רמת חיים',         raw: 25, active: true, light: '#db4c77', dark: '#ec6b93' },
+  { key: 'emp',    col: 'norm_employment', label: 'שיעור תעסוקה',     raw: 20, active: true, light: '#009e73', dark: '#1ec697' },
+  { key: 'noncar', col: 'norm_noncar',     label: 'הגעה ללא רכב',     raw: 15, active: true, light: '#e69f00', dark: '#f4b223' },
 ];
 
-const ZONE_COLORS = {
-  'צפון עבר הירקון': '#0284c7',
-  'מרכז העיר': '#2563eb',
-  'מזרח העיר': '#0f766e',
-  'דרום העיר': '#d97706',
-  'יפו': '#7c3aed',
+// Viz 2 Map state
+let tlvMap = null, miniMap = null, mainTileLayer = null, miniTileLayer = null;
+let polyLayerGroup = null, bizLayerGroup = null, miniPolyGroup = null, miniDotMarker = null;
+let selectedFilter = { type: 'ALL', id: 'ALL', label: 'הכל (כל בתי העסק הפעילים)' };
+let zoomedNbhdName = null;
+let useMapColorblindScale = false;
+const TLV_BOUNDS = [[32.025, 34.736], [32.150, 34.855]];
+
+// Viz 3 state
+let selectedV3Nbhd = null;
+
+// Viz 4 state
+let viz4Mode = 'bars'; // 'bars' | 'snakes' | 'both'
+let selectedSnakeZone = 'מרכז העיר';
+
+const ZONE_SNAKE_COLORS = {
+  'מרכז העיר':        '#0072b2', // Okabe-Ito Blue
+  'צפון עבר הירקון':  '#009e73', // Okabe-Ito Bluish Green
+  'מזרח העיר':        '#cc79a7', // Okabe-Ito Reddish Purple
+  'דרום העיר':        '#e69f00', // Okabe-Ito Orange
+  'יפו':              '#d55e00', // Okabe-Ito Vermilion
 };
 
-const MULTI_COLORS = ['#2563eb', '#db2777', '#0f766e', '#d97706', '#7c3aed'];
-const FONT_DEF = { family: 'Heebo, sans-serif', size: 12, color: '#0f172a' };
-const PLOT_CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['autoScale2d'] };
+const PLOT_CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'] };
 
-// Helpers
-function median(arr) {
-  const v = arr.filter(x => x != null && !isNaN(x)).sort((a, b) => a - b);
-  if (!v.length) return null;
-  const m = Math.floor(v.length / 2);
-  return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+function getThemeColors() {
+  return isDark ? {
+    paper: '#161b22', plot: '#161b22', text: '#f1f5f9', muted: '#cbd5e1', grid: '#30363d',
+    line: '#f8fafc', blue: '#4a9ae8', pink: '#ec6b93', orange: '#f4b223', purple: '#9b72d4',
+    tile: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+  } : {
+    paper: '#ffffff', plot: '#ffffff', text: '#0f172a', muted: '#475569', grid: '#e2e8f0',
+    line: '#0f172a', blue: '#10559a', pink: '#db4c77', orange: '#e69f00', purple: '#6b3fa0',
+    tile: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+  };
 }
-function mean(arr) {
-  const v = arr.filter(x => x != null && !isNaN(x));
-  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
-}
-function getFiltered() {
-  return RAW.neighborhoods.filter(d => {
-    if (d.Access_Score == null) return false;
-    if (state.zone !== 'ALL' && d.geo_zone !== state.zone) return false;
-    if (state.access !== 'ALL' && d.Access_Level !== state.access) return false;
-    if (state.living !== 'ALL' && d.living_standard !== state.living) return false;
-    if (state.transport !== 'ALL' && d.Main_Transport_Profile !== state.transport) return false;
-    return true;
-  });
-}
-function getActiveSubset(filtered) {
-  if (!brushedNames || brushedNames.size === 0) return filtered;
-  const sub = filtered.filter(d => brushedNames.has(d.nameSchuna));
-  return sub.length ? sub : filtered;
-}
-function pillHtml(lvl) {
-  const cls = lvl === 'גבוהה' ? 'pill-high' : lvl === 'בינונית' ? 'pill-med' : 'pill-low';
-  return `<span class="pill ${cls}">${lvl}</span>`;
-}
+
+// ============================================================================
+// VIZ 1: WEIGHTED NEIGHBORHOOD RANKER (NO NUMBERING, TOP 5 DEFAULT)
+// ============================================================================
 function getNormalizedWeights() {
-  const sum = WEIGHT_DEFS.reduce((s, w) => s + (w.active ? w.raw : 0), 0);
-  const res = {};
-  WEIGHT_DEFS.forEach(w => {
-    res[w.key] = (w.active && sum > 0) ? (w.raw / sum) : 0;
-    const badge = document.getElementById('pct_' + w.key);
-    if (badge) badge.textContent = Math.round(res[w.key] * 100) + '%';
+  const sum = V1_METRICS.reduce((s, m) => s + (m.active ? m.raw : 0), 0);
+  const w = {};
+  let displayedSum = 0;
+  V1_METRICS.forEach(m => {
+    w[m.key] = (m.active && sum > 0) ? (m.raw / sum) : 0;
+    const pct = Math.round(w[m.key] * 100);
+    displayedSum += pct;
+    const el = document.getElementById('pct_' + m.key);
+    if (el) el.textContent = pct + '%';
+    const sw = document.getElementById('sw_' + m.key);
+    if (sw) sw.style.background = isDark ? m.dark : m.light;
   });
-  return { weights: res, totalActive: sum };
+  document.getElementById('wTotalLabel').textContent = sum > 0 ? 'סה"כ משקולות: 100%' : 'יש לסמן לפחות מדד אחד';
+  return { weights: w, sum };
 }
 
-// ============================================================================
-// KPIs
-// ============================================================================
-function renderKPIs(filtered, active) {
-  const isBrushed = brushedNames && brushedNames.size > 0;
-  document.getElementById('brushStatus').textContent = isBrushed
-    ? `בחירה פעילה (Brush): ${active.length} מתוך ${filtered.length} שכונות`
-    : `מציג ${filtered.length} שכונות מדורגות`;
-  document.getElementById('kpiCount').textContent = active.length;
-  const totPop = active.reduce((s, d) => s + (d.pop_approx || 0), 0);
-  document.getElementById('kpiPop').textContent = `סה"כ אוכלוסייה: ${totPop.toLocaleString('he-IL')}`;
-  const medAcc = median(active.map(d => d.Access_Score));
-  document.getElementById('kpiAccess').textContent = medAcc != null ? medAcc.toFixed(1) : '—';
-  const avgLiv = mean(active.map(d => d.norm_living));
-  const avgWage = mean(active.map(d => d.monthly_median_wage));
-  document.getElementById('kpiLiving').textContent = avgLiv != null ? avgLiv.toFixed(1) : '—';
-  document.getElementById('kpiWage').textContent = avgWage != null ? `שכר חודשי ממוצע: ${Math.round(avgWage).toLocaleString('he-IL')} ₪` : '—';
-  const avgPT = mean(active.map(d => d.PT_Public_pcnt));
-  const avgCar = mean(active.map(d => d.Car_Private_pcnt));
-  document.getElementById('kpiPT').textContent = avgPT != null ? avgPT.toFixed(1) + '%' : '—';
-  document.getElementById('kpiCar').textContent = avgCar != null ? `רכב פרטי ממוצע: ${avgCar.toFixed(1)}%` : '—';
-  const totBiz = active.reduce((s, d) => s + (d.total_businesses || 0), 0);
-  const totHT = active.reduce((s, d) => s + (d.hitech_count || 0), 0);
-  const totInd = active.reduce((s, d) => s + (d.industry_count || 0), 0);
-  document.getElementById('kpiBiz').textContent = totBiz.toLocaleString('he-IL');
-  document.getElementById('kpiHTInd').textContent = `הייטק: ${totHT.toLocaleString('he-IL')} | תעשייה ומפעלים: ${totInd.toLocaleString('he-IL')}`;
-}
+function renderViz1() {
+  const tc = getThemeColors();
+  const { weights, sum } = getNormalizedWeights();
+  const ranked = RAW.neighborhoods.filter(d => d.Access_Score != null);
 
-// ============================================================================
-// VIZ 1: INTERACTIVE WEIGHTED NEIGHBORHOOD RANKER (שאלות 1+3)
-// ============================================================================
-function renderRanker(filtered) {
-  const { weights, totalActive } = getNormalizedWeights();
-  const scored = filtered.map(d => {
+  const scored = ranked.map(d => {
     let total = 0;
-    const contribs = {};
-    WEIGHT_DEFS.forEach(w => {
-      const val = (d[w.col] != null ? d[w.col] : 0) * weights[w.key];
-      contribs[w.key] = +val.toFixed(2);
+    const parts = {};
+    V1_METRICS.forEach(m => {
+      const val = (d[m.col] != null ? d[m.col] : 0) * weights[m.key];
+      parts[m.key] = +val.toFixed(1);
       total += val;
     });
-    return { ...d, customScore: +total.toFixed(1), contribs };
-  }).sort((a, b) => b.customScore - a.customScore);
+    return { ...d, total: +total.toFixed(1), parts };
+  }).sort((a, b) => b.total - a.total);
 
-  const lim = state.rankerLimit === 'ALL' ? scored.length : +state.rankerLimit;
+  const lim = v1Limit === 'ALL' ? scored.length : +v1Limit;
   const shown = scored.slice(0, lim);
 
-  const chartEl = document.getElementById('chartRanker');
-  chartEl.style.height = Math.max(430, shown.length * 22 + 95) + 'px';
+  const chartDiv = document.getElementById('chartViz1');
+  const h = v1Limit === '5' ? 370 : v1Limit === '10' ? 480 : Math.max(960, shown.length * 22 + 95);
+  chartDiv.style.height = h + 'px';
 
-  const traces = WEIGHT_DEFS.filter(w => weights[w.key] > 0).map(w => ({
+  // NOTE: No numbering in neighborhood names per user request!
+  const yLabels = shown.map(d => d.nameSchuna);
+
+  const traces = V1_METRICS.filter(m => weights[m.key] > 0).map(m => ({
     type: 'bar',
     orientation: 'h',
-    name: `${w.label} (${Math.round(weights[w.key] * 100)}%)`,
-    y: shown.map((d, i) => `${i + 1}. ${d.nameSchuna}`),
-    x: shown.map(d => d.contribs[w.key]),
-    customdata: shown.map(d => d.nameSchuna),
-    marker: {
-      color: w.color,
-      opacity: shown.map(d => (!brushedNames || brushedNames.has(d.nameSchuna)) ? 0.9 : 0.2),
-    },
-    hovertemplate: `<b>%{y}</b><br>${w.label}: +%{x:.1f} נק' (משקל ${Math.round(weights[w.key]*100)}%)<extra></extra>`,
+    name: `${m.label} (${Math.round(weights[m.key] * 100)}%)`,
+    y: yLabels,
+    x: shown.map(d => d.parts[m.key]),
+    marker: { color: isDark ? m.dark : m.light, line: { width: 0 } },
+    hovertemplate: `<b>%{y}</b><br>${m.label}: %{x:.1f} נק' מתוך %{customdata:.1f}<extra></extra>`,
+    customdata: shown.map(d => d.total),
   }));
 
-  // Add total label scatter on right end of bars
   traces.push({
     type: 'scatter',
     mode: 'text',
     showlegend: false,
-    y: shown.map((d, i) => `${i + 1}. ${d.nameSchuna}`),
-    x: shown.map(d => d.customScore + 1.2),
-    text: shown.map(d => `<b>${d.customScore.toFixed(1)}</b>`),
+    y: yLabels,
+    x: shown.map(d => d.total + 1.5),
+    text: shown.map(d => `<b>${d.total.toFixed(1)}</b>`),
     textposition: 'middle right',
-    textfont: { size: 10.5, color: '#0f172a' },
+    textfont: { size: 12, color: tc.text, family: 'Heebo, sans-serif' },
     hoverinfo: 'skip',
   });
 
-  Plotly.react('chartRanker', traces, {
-    font: FONT_DEF,
+  Plotly.react('chartViz1', traces, {
+    font: { family: 'Heebo, sans-serif', size: 12, color: tc.text },
     barmode: 'stack',
-    title: { text: totalActive > 0 ? 'דירוג השכונות המשוקלל מהגבוהה לנמוכה (תרומת כל מדד, סולם 0–100)' : 'יש לסמן לפחות מדד אחד עם משקל חיובי', font: { size: 13.5 } },
-    margin: { t: 42, b: 48, l: 215, r: 45 },
-    xaxis: { title: 'ציון התאמה משוקלל (0–100)', range: [0, 108], gridcolor: '#f1f5f9' },
-    yaxis: { autorange: 'reversed', tickfont: { size: 10.5 } },
-    legend: { orientation: 'h', y: 1.06, x: 0.5, xanchor: 'center', font: { size: 10.5 } },
-    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+    title: { text: sum > 0 ? `דירוג השכונות (${v1Limit === 'ALL' ? 'כל 56 השכונות' : 'טופ ' + v1Limit})` : 'סמנו לפחות מדד אחד', font: { size: 14, color: tc.text } },
+    margin: { t: 44, b: 64, l: 205, r: 44 },
+    xaxis: { title: 'ציון התאמה משוקלל (0–100)', range: [0, 108], gridcolor: tc.grid, zerolinecolor: tc.grid },
+    yaxis: { autorange: 'reversed', tickfont: { size: v1Limit === 'ALL' ? 10 : 12.5, color: tc.text } },
+    legend: { orientation: 'h', y: -0.18, x: 0.5, xanchor: 'center', font: { size: 11.5, color: tc.text } },
+    paper_bgcolor: tc.paper,
+    plot_bgcolor: tc.plot,
+  }, PLOT_CFG);
+}
+
+// ============================================================================
+// VIZ 2: LEAFLET CHOROPLETH + HIERARCHICAL SINGLE-SELECT FILTER + MINI INSET
+// ============================================================================
+function getNbhdFilterCounts(nbhd) {
+  if (selectedFilter.type === 'ALL') {
+    return { total: nbhd.total_businesses || 0, high: nbhd.biz_high_count || 0 };
+  }
+  const pair = (nbhd.cat_stats && nbhd.cat_stats[selectedFilter.id]) ? nbhd.cat_stats[selectedFilter.id] : [0, 0];
+  return { total: pair[0], high: pair[1] };
+}
+
+function getPctColor(pct, total) {
+  if (!total || total === 0) return isDark ? '#334155' : '#cbd5e1';
+  if (useMapColorblindScale) {
+    // Purple to Green (exact diverging colorblind-safe palette from colorblind safe palettes.pdf)
+    if (pct >= 45) return '#1b7939';
+    if (pct >= 28) return '#5cae63';
+    if (pct >= 14) return '#add4a0';
+    if (pct >= 5)  return '#986eac';
+    return '#742881';
+  }
+  // Brightness/hue-separated Green -> Yellow -> Orange -> Red (% accessible businesses)
+  if (pct >= 45) return '#1b7837';
+  if (pct >= 28) return '#5aae61';
+  if (pct >= 14) return '#f4d06f';
+  if (pct >= 5)  return '#e67e45';
+  return '#b82532';
+}
+
+function renderMapLegend() {
+  const bins = useMapColorblindScale ? [
+    ['#1b7939', '45% ומעלה (נגישות גבוהה מאוד)'],
+    ['#5cae63', '28% – 44.9% (גבוהה)'],
+    ['#add4a0', '14% – 27.9% (בינונית)'],
+    ['#986eac', '5% – 13.9% (נמוכה)'],
+    ['#742881', 'פחות מ-5% (נמוכה מאוד)'],
+    [isDark ? '#334155' : '#cbd5e1', 'אין עסקים בקטגוריה זו'],
+  ] : [
+    ['#1b7837', '45% ומעלה (ירוק כהה — הכי נגיש)'],
+    ['#5aae61', '28% – 44.9% (ירוק)'],
+    ['#f4d06f', '14% – 27.9% (צהוב — בינוני)'],
+    ['#e67e45', '5% – 13.9% (כתום)'],
+    ['#b82532', 'פחות מ-5% (אדום — פחות נגיש)'],
+    [isDark ? '#334155' : '#cbd5e1', 'אין עסקים בקטגוריה זו'],
+  ];
+  document.getElementById('mapLegendRows').innerHTML = bins.map(([c, lbl]) =>
+    `<div class="leg-row"><span class="leg-box" style="background:${c};"></span><span>${lbl}</span></div>`
+  ).join('');
+}
+
+function buildCategoryTree() {
+  const totalAct = RAW.city_stats.total_businesses_active;
+  const totalHigh = RAW.city_stats.total_businesses_high;
+  let html = `
+    <div class="cat-group">
+      <div class="cat-header">
+        <label class="cat-radio-lbl">
+          <input type="radio" name="bizFilter" value="ALL::ALL" checked />
+          <span>הכל (כל בתי העסק)</span>
+        </label>
+        <span class="cat-count">${totalHigh.toLocaleString('he-IL')} נגישים</span>
+      </div>
+    </div>
+  `;
+
+  RAW.business_taxonomy.forEach(cat => {
+    const subsHtml = cat.subcategories.map(sc => `
+      <label class="subcat-lbl">
+        <span class="subcat-left">
+          <input type="radio" name="bizFilter" value="SUB::${sc.id}" data-label="${sc.label}" />
+          <span>${sc.label}</span>
+        </span>
+        <span class="cat-count">${sc.high}</span>
+      </label>
+    `).join('');
+
+    html += `
+      <div class="cat-group">
+        <div class="cat-header">
+          <label class="cat-radio-lbl">
+            <input type="radio" name="bizFilter" value="CAT::${cat.id}" data-label="${cat.label}" />
+            <span>${cat.label}</span>
+          </label>
+          <span class="cat-count">${cat.high}</span>
+          <button class="cat-expand-btn" type="button" data-toggle-cat="${cat.id}" title="פתח תתי-קטגוריות">▾</button>
+        </div>
+        <div class="subcat-list" id="subs_${cat.id}">${subsHtml}</div>
+      </div>
+    `;
+  });
+
+  const treeEl = document.getElementById('catTree');
+  treeEl.innerHTML = html;
+
+  treeEl.querySelectorAll('.cat-expand-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const box = document.getElementById('subs_' + btn.dataset.toggleCat);
+      const isOpen = box.classList.toggle('open');
+      btn.textContent = isOpen ? '▴' : '▾';
+    });
+  });
+
+  treeEl.querySelectorAll('input[name="bizFilter"]').forEach(inp => {
+    inp.addEventListener('change', e => {
+      const [type, id] = e.target.value.split('::');
+      selectedFilter = {
+        type, id,
+        label: type === 'ALL' ? 'הכל (כל בתי העסק)' : (e.target.dataset.label || id)
+      };
+      refreshMapView();
+    });
+  });
+}
+
+function initLeafletMaps() {
+  const tc = getThemeColors();
+  tlvMap = L.map('tlvMap', {
+    center: [32.084, 34.792],
+    zoom: 12,
+    minZoom: 11,
+    maxZoom: 18,
+    maxBounds: TLV_BOUNDS,
+    maxBoundsViscosity: 1.0,
+  });
+  mainTileLayer = L.tileLayer(tc.tile, { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19 }).addTo(tlvMap);
+  polyLayerGroup = L.layerGroup().addTo(tlvMap);
+  bizLayerGroup = L.layerGroup().addTo(tlvMap);
+  tlvMap.fitBounds(TLV_BOUNDS, { padding: [8, 8] });
+
+  // Mini Inset Map (bottom-right) — completely locked to Tel Aviv!
+  miniMap = L.map('miniCityMap', {
+    center: [32.084, 34.792],
+    zoom: 10,
+    zoomControl: false,
+    attributionControl: false,
+    dragging: false,
+    scrollWheelZoom: false,
+    doubleClickZoom: false,
+    boxZoom: false,
+    keyboard: false,
+    touchZoom: false,
+    maxBounds: TLV_BOUNDS,
+    maxBoundsViscosity: 1.0,
+  });
+  miniTileLayer = L.tileLayer(tc.tile, { maxZoom: 18 }).addTo(miniMap);
+  miniPolyGroup = L.layerGroup().addTo(miniMap);
+
+  RAW.neighborhoods.forEach(nb => {
+    L.polygon(nb.polygon, {
+      color: '#64748b', weight: 0.7, fillColor: '#94a3b8', fillOpacity: 0.25, interactive: false
+    }).addTo(miniPolyGroup);
+  });
+
+  document.getElementById('btnBackToCity').addEventListener('click', exitNeighborhoodZoom);
+  document.getElementById('miniInsetTitle').addEventListener('click', exitNeighborhoodZoom);
+  refreshMapView();
+}
+
+function updateMapTilesTheme() {
+  if (!tlvMap || !miniMap) return;
+  const tc = getThemeColors();
+  if (mainTileLayer) tlvMap.removeLayer(mainTileLayer);
+  if (miniTileLayer) miniMap.removeLayer(miniTileLayer);
+  mainTileLayer = L.tileLayer(tc.tile, { attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 19 }).addTo(tlvMap);
+  miniTileLayer = L.tileLayer(tc.tile, { maxZoom: 18 }).addTo(miniMap);
+  mainTileLayer.bringToBack();
+  miniTileLayer.bringToBack();
+  refreshMapView();
+}
+
+function refreshMapView() {
+  renderMapLegend();
+  if (!tlvMap) return;
+  polyLayerGroup.clearLayers();
+  bizLayerGroup.clearLayers();
+
+  const isZoomed = zoomedNbhdName !== null;
+
+  RAW.neighborhoods.forEach((nb, nbIdx) => {
+    const { total, high } = getNbhdFilterCounts(nb);
+    const pct = total > 0 ? +(high / total * 100).toFixed(1) : 0;
+    const isTarget = nb.nameSchuna === zoomedNbhdName;
+
+    const poly = L.polygon(nb.polygon, {
+      color: isTarget ? (isDark ? '#f8fafc' : '#0f172a') : (isDark ? '#0d1117' : '#334155'),
+      weight: isTarget ? 3.2 : (isZoomed ? 0.7 : 1.15),
+      fillColor: getPctColor(pct, total),
+      fillOpacity: isZoomed ? (isTarget ? 0.12 : 0.06) : 0.78,
+    });
+
+    if (!isZoomed) {
+      poly.bindTooltip(`
+        <div style="font-family:'Heebo',sans-serif;direction:rtl;text-align:right;">
+          <strong>${nb.nameSchuna}</strong> (${nb.geo_zone})<br/>
+          אחוז עסקים נגישים: <strong>${total > 0 ? pct + '%' : 'אין עסקים'}</strong><br/>
+          ${high.toLocaleString('he-IL')} נגישים מתוך ${total.toLocaleString('he-IL')} בקטגוריה<br/>
+          <span style="font-size:0.75rem;opacity:0.8;">לחצו לזום-אין והצגת בתי העסק</span>
+        </div>
+      `, { sticky: true });
+
+      poly.on('mouseover', () => poly.setStyle({ weight: 2.8, fillOpacity: 0.92 }));
+      poly.on('mouseout', () => poly.setStyle({ weight: 1.15, fillOpacity: 0.78 }));
+      poly.on('click', () => zoomIntoNeighborhood(nbIdx));
+    }
+    poly.addTo(polyLayerGroup);
+  });
+
+  if (isZoomed) {
+    const nbIdx = RAW.neighborhoods.findIndex(n => n.nameSchuna === zoomedNbhdName);
+    if (nbIdx >= 0) renderNeighborhoodPins(nbIdx);
+  }
+}
+
+function zoomIntoNeighborhood(nbIdx) {
+  const nb = RAW.neighborhoods[nbIdx];
+  zoomedNbhdName = nb.nameSchuna;
+
+  // Release bounds temporarily, zoom cleanly into neighborhood, then strictly lock to neighborhood!
+  tlvMap.setMaxBounds(null);
+  tlvMap.setMinZoom(11);
+  const [minLat, minLon, maxLat, maxLon] = nb.bounds;
+  const nbBounds = L.latLngBounds([minLat, minLon], [maxLat, maxLon]);
+  tlvMap.fitBounds(nbBounds, { padding: [36, 36], maxZoom: 16 });
+
+  setTimeout(() => {
+    const fittedZoom = tlvMap.getZoom();
+    tlvMap.setMinZoom(Math.max(13, fittedZoom - 1));
+    tlvMap.setMaxBounds(nbBounds.pad(0.25));
+  }, 320);
+
+  // Show top Back button bar + bottom-right mini inset map with RED DOT
+  document.getElementById('mapTopBar').classList.add('visible');
+  const insetWrap = document.getElementById('miniInsetWrap');
+  insetWrap.classList.add('visible');
+
+  setTimeout(() => {
+    miniMap.invalidateSize();
+    miniMap.fitBounds(TLV_BOUNDS, { padding: [4, 4] });
+    if (miniDotMarker) miniMap.removeLayer(miniDotMarker);
+    miniDotMarker = L.circleMarker([nb.lat, nb.lon], {
+      radius: 7.5,
+      color: '#ffffff',
+      weight: 2.2,
+      fillColor: '#dc2626',
+      fillOpacity: 1.0,
+    }).addTo(miniMap);
+  }, 60);
+
+  refreshMapView();
+}
+
+function renderNeighborhoodPins(nbIdx) {
+  const nb = RAW.neighborhoods[nbIdx];
+  bizLayerGroup.clearLayers();
+
+  const catFilterIdx = selectedFilter.type === 'CAT' ? RAW.cat_ids.indexOf(selectedFilter.id) : -1;
+  const subFilterIdx = selectedFilter.type === 'SUB' ? RAW.subcat_ids.indexOf(selectedFilter.id) : -1;
+
+  const matches = RAW.accessible_businesses.filter(b => {
+    if (b[2] !== nbIdx) return false;
+    if (selectedFilter.type === 'CAT' && b[3] !== catFilterIdx) return false;
+    if (selectedFilter.type === 'SUB' && b[4] !== subFilterIdx) return false;
+    return true;
+  });
+
+  document.getElementById('mapZoomTitle').textContent =
+    `${nb.nameSchuna} • ${matches.length.toLocaleString('he-IL')} עסקים נגישים (${selectedFilter.label})`;
+
+  const pinColor = isDark ? '#38bdf8' : '#0072b2';
+  const pinStroke = isDark ? '#0d1117' : '#ffffff';
+
+  matches.forEach(b => {
+    const [lat, lon, , , , score, stops400, avgDist400, name, addr, useIdx, stopIdx] = b;
+    const useTxt = RAW.use_vocab[useIdx] || '';
+    const stopTxt = RAW.stop_vocab[stopIdx] || '';
+    const mk = L.circleMarker([lat, lon], {
+      radius: 6,
+      color: pinStroke,
+      weight: 1.4,
+      fillColor: pinColor,
+      fillOpacity: 0.9,
+    });
+    mk.bindPopup(`
+      <div class="biz-popup">
+        <h4>${name}</h4>
+        <div class="bp-row"><strong>סוג עסק:</strong> ${useTxt}</div>
+        <div class="bp-row"><strong>כתובת:</strong> ${addr}</div>
+        <div class="bp-row"><strong>נגישות:</strong> ${score} / 100 <span class="biz-badge-high">גבוהה</span></div>
+        <div class="bp-row"><strong>תחנות אוטובוס ב-400 מ':</strong> ${stops400} (מרחק ממוצע: ${avgDist400} מ')</div>
+        <div class="bp-row"><strong>תחנה קרובה:</strong> ${stopTxt}</div>
+      </div>
+    `);
+    mk.addTo(bizLayerGroup);
+  });
+}
+
+function exitNeighborhoodZoom() {
+  zoomedNbhdName = null;
+  document.getElementById('mapTopBar').classList.remove('visible');
+  document.getElementById('miniInsetWrap').classList.remove('visible');
+  tlvMap.setMaxBounds(null);
+  tlvMap.setMinZoom(11);
+  tlvMap.fitBounds(TLV_BOUNDS, { padding: [8, 8] });
+  setTimeout(() => { tlvMap.setMaxBounds(TLV_BOUNDS); }, 320);
+  refreshMapView();
+}
+
+// ============================================================================
+// VIZ 3: 4-QUADRANT BUBBLE CHART (ALTERNATIVE 2 FROM REPORT)
+// ============================================================================
+function getQuadrantMeta(acc, liv, meanAcc, meanLiv) {
+  if (acc >= meanAcc && liv >= meanLiv) return { title: 'מצב אידיאלי', color: '#6b3fa0', bg: 'rgba(107,63,160,0.18)' };
+  if (acc < meanAcc && liv >= meanLiv)  return { title: 'תלות ברכב פרטי', color: '#db4c77', bg: 'rgba(219,76,119,0.18)' };
+  if (acc >= meanAcc && liv < meanLiv)  return { title: 'נגישות מפצה', color: '#10559a', bg: 'rgba(16,85,154,0.18)' };
+  return { title: 'אזור עדיפות להתערבות', color: '#64748b', bg: 'rgba(100,116,139,0.20)' };
+}
+
+function renderViz3() {
+  const tc = getThemeColors();
+  const df = RAW.neighborhoods.filter(d => d.Access_Score != null);
+  const meanX = RAW.city_stats.mean_access;
+  const meanY = RAW.city_stats.mean_living;
+  const minPop = RAW.city_stats.min_pop;
+  const maxPop = RAW.city_stats.max_pop;
+
+  document.getElementById('v3MinPopLbl').textContent = `${minPop.toLocaleString('he-IL')} (${RAW.city_stats.min_pop_name})`;
+  document.getElementById('v3MaxPopLbl').textContent = `${maxPop.toLocaleString('he-IL')} (${RAW.city_stats.max_pop_name})`;
+
+  // Linear regression trendline
+  const xs = df.map(d => d.norm_access);
+  const ys = df.map(d => d.norm_living);
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+  const num = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0);
+  const den = xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+  const slope = num / (den || 1);
+  const intercept = my - slope * mx;
+
+  const sizes = df.map(d => 9 + 26 * Math.sqrt((d.pop_approx - minPop) / Math.max(maxPop - minPop, 1)));
+  const colors = df.map(d => {
+    if (d.nameSchuna === selectedV3Nbhd) return '#f4b223';
+    if (d.norm_access >= meanX && d.norm_living >= meanY) return isDark ? '#a78bfa' : '#6b3fa0';
+    if (d.norm_access < meanX && d.norm_living >= meanY)  return isDark ? '#f472b6' : '#db4c77';
+    if (d.norm_access >= meanX && d.norm_living < meanY)  return isDark ? '#60a5fa' : '#10559a';
+    return isDark ? '#94a3b8' : '#64748b';
+  });
+
+  // Quadrant background tints (clear Blue / Pink / Purple / Gray, adapted for Light & Dark modes)
+  const qPink   = isDark ? 'rgba(219, 76, 119, 0.24)' : 'rgba(219, 76, 119, 0.17)';
+  const qBlue   = isDark ? 'rgba(56, 142, 226, 0.24)' : 'rgba(16, 85, 154, 0.16)';
+  const qPurple = isDark ? 'rgba(139, 92, 246, 0.26)' : 'rgba(107, 63, 160, 0.20)';
+  const qGray   = isDark ? 'rgba(148, 163, 184, 0.10)' : 'rgba(100, 116, 139, 0.12)';
+
+  const traces = [
+    {
+      type: 'scatter',
+      mode: 'lines',
+      name: 'קו מגמה לינארי',
+      x: [2, 98],
+      y: [slope * 2 + intercept, slope * 98 + intercept],
+      line: { color: isDark ? 'rgba(241,245,249,0.55)' : 'rgba(15,23,42,0.45)', dash: 'dashdot', width: 2 },
+      hoverinfo: 'skip',
+    },
+    {
+      type: 'scatter',
+      mode: 'markers',
+      name: 'שכונות (לחצו לפרטים)',
+      x: xs,
+      y: ys,
+      customdata: df.map(d => d.nameSchuna),
+      text: df.map(d =>
+        `<b>${d.nameSchuna}</b> (${d.geo_zone})<br>` +
+        `נגישות תח"צ: <b>${d.norm_access}</b> | רמת חיים: <b>${d.norm_living}</b><br>` +
+        `אוכלוסייה: ${d.pop_approx.toLocaleString('he-IL')} תושבים<br>` +
+        `<i>לחצו לפתיחת חלון פרטים</i>`
+      ),
+      hovertemplate: '%{text}<extra></extra>',
+      marker: {
+        size: sizes,
+        color: colors,
+        opacity: 0.88,
+        line: {
+          color: df.map(d => d.nameSchuna === selectedV3Nbhd ? tc.text : (isDark ? '#f1f5f9' : '#ffffff')),
+          width: df.map(d => d.nameSchuna === selectedV3Nbhd ? 3 : 1.3),
+        }
+      }
+    }
+  ];
+
+  // Equal, non-bold weight for BOTH "רמת חיים" and "נגישות" under each descriptive quadrant title!
+  const annStyle = (clr) => ({ size: 12, color: clr, family: 'Heebo, sans-serif' });
+  const cPinkTxt   = isDark ? '#f9a8d4' : '#9d174d';
+  const cBlueTxt   = isDark ? '#93c5fd' : '#10559a';
+  const cPurpleTxt = isDark ? '#d8b4fe' : '#5b21b6';
+  const cGrayTxt   = isDark ? '#cbd5e1' : '#334155';
+
+  Plotly.react('chartViz3', traces, {
+    font: { family: 'Heebo, sans-serif', size: 12, color: tc.text },
+    margin: { t: 22, b: 62, l: 64, r: 22 },
+    xaxis: { title: 'נגישות לתחבורה ציבורית (0–100)', range: [-2, 103], gridcolor: tc.grid, zeroline: false },
+    yaxis: { title: 'רמת חיים (0–100)', range: [-3, 105], gridcolor: tc.grid, zeroline: false },
+    shapes: [
+      { type: 'rect', x0: -2, x1: meanX, y0: meanY, y1: 105, fillcolor: qPink, line: { width: 0 }, layer: 'below' },
+      { type: 'rect', x0: meanX, x1: 103, y0: meanY, y1: 105, fillcolor: qPurple, line: { width: 0 }, layer: 'below' },
+      { type: 'rect', x0: meanX, x1: 103, y0: -3, y1: meanY, fillcolor: qBlue, line: { width: 0 }, layer: 'below' },
+      { type: 'rect', x0: -2, x1: meanX, y0: -3, y1: meanY, fillcolor: qGray, line: { width: 0 }, layer: 'below' },
+      { type: 'line', x0: meanX, x1: meanX, y0: -3, y1: 105, line: { color: tc.muted, dash: 'dash', width: 1.6 } },
+      { type: 'line', x0: -2, x1: 103, y0: meanY, y1: meanY, line: { color: tc.muted, dash: 'dash', width: 1.6 } },
+    ],
+    annotations: [
+      { x: meanX / 2, y: 100, showarrow: false, align: 'center', font: annStyle(cPinkTxt),
+        text: 'תלות ברכב פרטי<br><span style="font-size:10.5px;">רמת חיים גבוהה · נגישות נמוכה</span>' },
+      { x: meanX + (100 - meanX) / 2, y: 100, showarrow: false, align: 'center', font: annStyle(cPurpleTxt),
+        text: 'מצב אידיאלי<br><span style="font-size:10.5px;">רמת חיים גבוהה · נגישות גבוהה</span>' },
+      { x: meanX + (100 - meanX) / 2, y: 4, showarrow: false, align: 'center', font: annStyle(cBlueTxt),
+        text: 'נגישות מפצה<br><span style="font-size:10.5px;">רמת חיים נמוכה · נגישות גבוהה</span>' },
+      { x: meanX / 2, y: 4, showarrow: false, align: 'center', font: annStyle(cGrayTxt),
+        text: 'אזור עדיפות להתערבות<br><span style="font-size:10.5px;">רמת חיים נמוכה · נגישות נמוכה</span>' },
+      { x: meanX, y: -1.5, showarrow: false, font: { size: 10, color: tc.muted }, text: `ממוצע נגישות (${meanX})` },
+      { x: 96, y: meanY + 2.2, showarrow: false, font: { size: 10, color: tc.muted }, text: `ממוצע רמת חיים (${meanY})` },
+    ],
+    legend: { orientation: 'h', y: -0.15, x: 0.5, xanchor: 'center', font: { size: 11.5, color: tc.text } },
+    paper_bgcolor: tc.paper,
+    plot_bgcolor: tc.plot,
   }, PLOT_CFG).then(gd => {
     gd.removeAllListeners('plotly_click');
     gd.on('plotly_click', ev => {
       if (ev && ev.points && ev.points[0] && ev.points[0].customdata) {
-        addNeighborhoodToRawCompare(ev.points[0].customdata);
+        openViz3MiniCard(ev.points[0].customdata);
       }
     });
   });
+}
 
-  if (shown.length >= 3) {
-    const top3 = shown.slice(0, 3).map((d, i) => `${i + 1}) ${d.nameSchuna} (${d.customScore})`).join(' • ');
-    const bot3 = scored.slice(-3).reverse().map(d => `${d.nameSchuna} (${d.customScore})`).join(' • ');
-    document.getElementById('insightRanker').innerHTML =
-      `<strong>מובילות הדירוג לפי העדפותיך הנוכחיות:</strong> ${top3} &nbsp;|&nbsp; <strong>בתחתית הדירוג:</strong> ${bot3}. נסו לעבור בין הפרופילים ("תלוי תח"צ" מול "רמת חיים ואקדמאים") ותראו כיצד הדירוג מתהפך — ההוכחה מדוע חלופה סטטית ללא אינטראקטיביות אינה מספקת.`;
-  }
+function openViz3MiniCard(nbhdName) {
+  const nb = RAW.neighborhoods.find(d => d.nameSchuna === nbhdName);
+  if (!nb) return;
+  selectedV3Nbhd = nbhdName;
+  const qm = getQuadrantMeta(nb.norm_access, nb.norm_living, RAW.city_stats.mean_access, RAW.city_stats.mean_living);
+  document.getElementById('v3CardName').textContent = nb.nameSchuna;
+  document.getElementById('v3CardZone').textContent = `אזור: ${nb.geo_zone}`;
+  const qEl = document.getElementById('v3CardQuad');
+  qEl.textContent = qm.title;
+  qEl.style.background = qm.bg;
+  qEl.style.color = qm.color;
+  document.getElementById('v3CardAcc').textContent = `${nb.norm_access} (${nb.Access_Level})`;
+  document.getElementById('v3CardLiv').textContent = `${nb.norm_living} (${nb.living_standard})`;
+  document.getElementById('v3CardPop').textContent =
+    `מספר תושבים: ${nb.pop_approx.toLocaleString('he-IL')} • שימוש בתח"צ: ${nb.PT_Public_pcnt}%`;
+  document.getElementById('viz3MiniCard').classList.add('visible');
+  renderViz3();
 }
 
 // ============================================================================
-// VIZ 2: BLUE VS PINK COMPOSITE INDICES COMPARISON (המדדים שיצרנו)
+// VIZ 4: CITY ZONES — BARS + DASHED LINE  &  SNAKES (BUMP CHART)
 // ============================================================================
-function renderBluePink(filtered, active) {
-  const arr = [...filtered];
-  if (state.bpSort === 'gap_desc') arr.sort((a, b) => b.gap_blue_pink - a.gap_blue_pink);
-  else if (state.bpSort === 'access_desc') arr.sort((a, b) => b.norm_access - a.norm_access);
-  else if (state.bpSort === 'living_desc') arr.sort((a, b) => b.norm_living - a.norm_living);
-  else arr.sort((a, b) => (b.norm_access + b.norm_living) - (a.norm_access + a.norm_living));
+window.setViz4Mode = function(mode) {
+  viz4Mode = mode;
+  document.querySelectorAll('[data-v4mode]').forEach(b => b.classList.toggle('active', b.dataset.v4mode === mode));
+  const grid = document.getElementById('viz4Grid');
+  const pBars = document.getElementById('paneViz4Bars');
+  const pSnakes = document.getElementById('paneViz4Snakes');
+  grid.classList.toggle('both', mode === 'both');
+  pBars.style.display = (mode === 'bars' || mode === 'both') ? 'block' : 'none';
+  pSnakes.style.display = (mode === 'snakes' || mode === 'both') ? 'block' : 'none';
+  if (mode === 'bars' || mode === 'both') renderViz4Bars();
+  if (mode === 'snakes' || mode === 'both') renderViz4Snakes();
+};
 
-  // Dumbbell connecting lines
-  const lx = [], ly = [];
-  arr.forEach(d => {
-    lx.push(d.norm_access, d.norm_living, null);
-    ly.push(d.nameSchuna, d.nameSchuna, null);
-  });
+function renderViz4Bars() {
+  const tc = getThemeColors();
+  const zs = RAW.zone_summary;
+  const xZones = zs.map(z => z.zone);
 
-  const elDumb = document.getElementById('chartBPDumbbell');
-  elDumb.style.height = Math.max(520, arr.length * 16 + 100) + 'px';
-
-  Plotly.react('chartBPDumbbell', [
-    { type: 'scatter', mode: 'lines', name: 'פער כחול/ורוד', x: lx, y: ly, line: { color: '#cbd5e1', width: 2.5 }, hoverinfo: 'skip' },
+  Plotly.react('chartViz4Bars', [
     {
-      type: 'scatter', mode: 'markers', name: 'כחול: מדד נגישות תח"צ (0–100)',
-      x: arr.map(d => d.norm_access), y: arr.map(d => d.nameSchuna),
-      customdata: arr.map(d => d.nameSchuna),
-      marker: { color: '#2563eb', size: 8.5, opacity: arr.map(d => (!brushedNames || brushedNames.has(d.nameSchuna)) ? 0.95 : 0.2) },
-      hovertemplate: '<b>%{y}</b><br>נגישות תח"צ (כחול): <b>%{x}</b><extra></extra>',
+      type: 'bar', name: 'ממוצע רמת חיים (0–100)', x: xZones, y: zs.map(z => z.living_avg),
+      marker: { color: tc.blue }, text: zs.map(z => z.living_avg.toFixed(1)), textposition: 'outside',
+      textfont: { size: 10.5, color: tc.text }
     },
     {
-      type: 'scatter', mode: 'markers', name: 'ורוד: מדד רמת חיים שיצרנו (0–100)',
-      x: arr.map(d => d.norm_living), y: arr.map(d => d.nameSchuna),
-      customdata: arr.map(d => d.nameSchuna),
-      marker: { color: '#db2777', size: 8.5, symbol: 'diamond', opacity: arr.map(d => (!brushedNames || brushedNames.has(d.nameSchuna)) ? 0.95 : 0.2) },
-      hovertemplate: '<b>%{y}</b><br>רמת חיים שיצרנו (ורוד): <b>%{x}</b><extra></extra>',
+      type: 'bar', name: 'ממוצע נגישות שכונות (0–100)', x: xZones, y: zs.map(z => z.access_avg),
+      marker: { color: tc.pink }, text: zs.map(z => z.access_avg.toFixed(1)), textposition: 'outside',
+      textfont: { size: 10.5, color: tc.text }
+    },
+    {
+      type: 'bar', name: 'ממוצע נגישות בתי עסק (0–100)', x: xZones, y: zs.map(z => z.biz_access_avg),
+      marker: { color: tc.orange }, text: zs.map(z => z.biz_access_avg.toFixed(1)), textposition: 'outside',
+      textfont: { size: 10.5, color: tc.text }
+    },
+    {
+      type: 'scatter', mode: 'lines+markers+text', name: 'ממוצע שימוש בתחב"צ (%)',
+      x: xZones, y: zs.map(z => z.pt_usage_avg), yaxis: 'y2',
+      line: { color: tc.line, width: 2.6, dash: 'dash' },
+      marker: { size: 9, color: tc.line },
+      text: zs.map(z => `<b>${z.pt_usage_avg.toFixed(1)}%</b>`),
+      textposition: 'top center',
+      textfont: { size: 11, color: tc.text }
     }
   ], {
-    font: FONT_DEF,
-    title: { text: 'השוואת כחול (נגישות) מול ורוד (רמת חיים) בכל שכונה', font: { size: 13 } },
-    margin: { t: 44, b: 48, l: 195, r: 18 },
-    xaxis: { title: 'ציון מדד מנורמל (0–100)', range: [-3, 104], gridcolor: '#f1f5f9' },
-    yaxis: { autorange: 'reversed', tickfont: { size: 9.2 } },
-    legend: { orientation: 'h', y: 1.05, x: 0.5, xanchor: 'center', font: { size: 10.5 } },
-    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+    font: { family: 'Heebo, sans-serif', size: 12, color: tc.text },
+    barmode: 'group',
+    margin: { t: 28, b: 84, l: 54, r: 58 },
+    yaxis: { title: 'ציון ממוצע (0–100)', range: [0, 105], gridcolor: tc.grid },
+    yaxis2: { title: 'שימוש בתחב"צ (%)', overlaying: 'y', side: 'right', range: [0, 46], showgrid: false },
+    legend: { orientation: 'h', y: -0.22, x: 0.5, xanchor: 'center', font: { size: 11, color: tc.text } },
+    paper_bgcolor: tc.paper,
+    plot_bgcolor: tc.plot,
   }, PLOT_CFG);
-
-  // Scatter: Blue (Access) vs Pink (Living) with 4 quadrants
-  const zones = Object.keys(ZONE_COLORS);
-  const scTraces = zones.map(z => {
-    const g = filtered.filter(d => d.geo_zone === z);
-    return {
-      type: 'scatter', mode: 'markers', name: z,
-      x: g.map(d => d.norm_access), y: g.map(d => d.norm_living),
-      customdata: g.map(d => d.nameSchuna),
-      text: g.map(d =>
-        `<b>${d.nameSchuna}</b> (${d.geo_zone})<br>` +
-        `כחול — נגישות תח"צ: <b>${d.norm_access}</b> (${d.Access_Level})<br>` +
-        `ורוד — רמת חיים: <b>${d.norm_living}</b> (${d.living_standard})<br>` +
-        `פער (כחול פחות ורוד): <b>${d.gap_blue_pink >= 0 ? '+' : ''}${d.gap_blue_pink}</b>`
-      ),
-      hovertemplate: '%{text}<extra></extra>',
-      marker: {
-        color: ZONE_COLORS[z],
-        size: g.map(d => 8 + 13 * Math.sqrt((d.pop_approx || 1000) / 25000)),
-        opacity: g.map(d => (!brushedNames || brushedNames.has(d.nameSchuna)) ? 0.88 : 0.16),
-        line: { color: '#fff', width: 1 },
-      },
-    };
-  });
-
-  Plotly.react('chartBPScatter', scTraces, {
-    font: FONT_DEF,
-    title: { text: 'מפת 4 הטיפוסים: כחול (נגישות) מול ורוד (רמת חיים)', font: { size: 13 } },
-    margin: { t: 42, b: 54, l: 55, r: 16 },
-    xaxis: { title: 'כחול: ציון נגישות תח"צ (0–100)', range: [-3, 104], gridcolor: '#f1f5f9' },
-    yaxis: { title: 'ורוד: מדד רמת חיים שיצרנו (0–100)', range: [-4, 106], gridcolor: '#f1f5f9' },
-    dragmode: 'lasso',
-    shapes: [
-      { type: 'line', x0: 50, x1: 50, y0: -4, y1: 106, line: { color: '#94a3b8', dash: 'dash', width: 1.2 } },
-      { type: 'line', x0: -3, x1: 104, y0: 50, y1: 50, line: { color: '#94a3b8', dash: 'dash', width: 1.2 } },
-      { type: 'line', x0: 0, x1: 100, y0: 0, y1: 100, line: { color: '#cbd5e1', dash: 'dot', width: 1.2 } },
-    ],
-    annotations: [
-      { x: 18, y: 97, text: 'ורוד גבוה / כחול נמוך (צפון)', showarrow: false, font: { size: 10, color: '#be185d' } },
-      { x: 82, y: 97, text: 'גבוה בשניהם (שרונה/מרכז)', showarrow: false, font: { size: 10, color: '#166534' } },
-      { x: 82, y: 5,  text: 'כחול גבוה / ורוד נמוך (יפו/דרום)', showarrow: false, font: { size: 10, color: '#1d4ed8' } },
-      { x: 18, y: 5,  text: 'פער כפול (נמוך בשניהם)', showarrow: false, font: { size: 10, color: '#991b1b' } },
-    ],
-    legend: { orientation: 'h', y: -0.22, x: 0.5, xanchor: 'center', font: { size: 10 } },
-    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-  }, PLOT_CFG).then(gd => {
-    gd.removeAllListeners('plotly_selected');
-    gd.on('plotly_selected', ev => {
-      brushedNames = (ev && ev.points && ev.points.length) ? new Set(ev.points.map(p => p.customdata).filter(Boolean)) : null;
-      renderAll();
-    });
-  });
-
-  // Companion Boxplot: Access Score by Living Standard Level
-  const lvls = ['נמוכה', 'בינונית', 'גבוהה'];
-  const lcols = { 'נמוכה': '#dc2626', 'בינונית': '#d97706', 'גבוהה': '#db2777' };
-  Plotly.react('chartBPBox', lvls.map(l => {
-    const g = active.filter(d => d.living_standard === l);
-    return {
-      type: 'box', name: `רמת חיים ${l}`, y: g.map(d => d.Access_Score), text: g.map(d => d.nameSchuna),
-      boxpoints: 'all', jitter: 0.35, pointpos: 0,
-      marker: { color: lcols[l], size: 6.5, opacity: 0.8 }, line: { color: lcols[l] },
-    };
-  }), {
-    font: FONT_DEF, title: { text: 'התפלגות מדד הנגישות (כחול) בכל קבוצת רמת חיים (ורוד)', font: { size: 12.5 } },
-    margin: { t: 38, b: 36, l: 48, r: 14 },
-    yaxis: { title: 'Access_Score', range: [-2, 104], gridcolor: '#f1f5f9' },
-    showlegend: false, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-  }, PLOT_CFG);
-
-  const maxPos = [...filtered].sort((a, b) => b.gap_blue_pink - a.gap_blue_pink)[0];
-  const maxNeg = [...filtered].sort((a, b) => a.gap_blue_pink - b.gap_blue_pink)[0];
-  document.getElementById('insightBluePink').innerHTML =
-    maxPos && maxNeg
-      ? `<strong>תובנת הכחול/ורוד:</strong> הפער החיובי הגדול ביותר (נגישות תח"צ גבוהה משמעותית מרמת החיים) הוא ב<strong>${maxPos.nameSchuna}</strong> (כחול ${maxPos.norm_access} מול ורוד ${maxPos.norm_living}), בעוד שהפער ההפוך החריף ביותר הוא ב<strong>${maxNeg.nameSchuna}</strong> (ורוד ${maxNeg.norm_living} מול כחול ${maxNeg.norm_access}).`
-      : '';
 }
 
-// ============================================================================
-// VIZ 3: RAW DATA MULTI-NEIGHBORHOOD & GROUP-VS-GROUP COMPARATOR
-// ============================================================================
-function applyGroupPreset(presetKey) {
-  state.groupPreset = presetKey;
-  const all = RAW.neighborhoods.filter(d => d.Access_Score != null);
+function renderViz4Snakes() {
+  const tc = getThemeColors();
+  const zs = RAW.zone_summary;
 
-  if (presetKey === 'hitech_vs_industry') {
-    state.grpAName = 'שכונות הייטק וידע (10%+ הייטק)';
-    state.grpBName = 'שכונות תעשייה ומפעלים (12%+ תעשייה, לא-הייטק)';
-    state.grpA = all.filter(d => (d.hitech_pcnt || 0) >= 10 && (d.total_businesses || 0) >= 30).map(d => d.nameSchuna);
-    state.grpB = all.filter(d => (d.industry_pcnt || 0) >= 12 && (d.hitech_pcnt || 0) < 10 && (d.total_businesses || 0) >= 100).map(d => d.nameSchuna);
-  } else if (presetKey === 'north_vs_south') {
-    state.grpAName = 'צפון עבר הירקון';
-    state.grpBName = 'דרום העיר ויפו';
-    state.grpA = all.filter(d => d.geo_zone === 'צפון עבר הירקון').map(d => d.nameSchuna);
-    state.grpB = all.filter(d => d.geo_zone === 'דרום העיר' || d.geo_zone === 'יפו').map(d => d.nameSchuna);
-  } else if (presetKey === 'center_vs_east') {
-    state.grpAName = 'מרכז העיר';
-    state.grpBName = 'מזרח העיר';
-    state.grpA = all.filter(d => d.geo_zone === 'מרכז העיר').map(d => d.nameSchuna);
-    state.grpB = all.filter(d => d.geo_zone === 'מזרח העיר').map(d => d.nameSchuna);
-  } else if (presetKey === 'high_vs_low_living') {
-    state.grpAName = 'רמת חיים גבוהה';
-    state.grpBName = 'רמת חיים נמוכה';
-    state.grpA = all.filter(d => d.living_standard === 'גבוהה').map(d => d.nameSchuna);
-    state.grpB = all.filter(d => d.living_standard === 'נמוכה').map(d => d.nameSchuna);
-  } else if (presetKey === 'high_vs_low_access') {
-    state.grpAName = 'נגישות גבוהה (66.7+)';
-    state.grpBName = 'נגישות נמוכה (<33.3)';
-    state.grpA = all.filter(d => d.Access_Level === 'גבוהה').map(d => d.nameSchuna);
-    state.grpB = all.filter(d => d.Access_Level === 'נמוכה').map(d => d.nameSchuna);
-  }
+  // Render clickable zone selector pills
+  document.getElementById('snakesZonePills').innerHTML = zs.map(z => {
+    const isSel = z.zone === selectedSnakeZone;
+    return `
+      <button class="z-pill ${isSel ? 'selected' : ''}" type="button" onclick="selectSnake('${z.zone}')">
+        <span style="width:10px;height:10px;border-radius:50%;background:${ZONE_SNAKE_COLORS[z.zone]};display:inline-block;"></span>
+        <span>${z.zone}</span>
+      </button>
+    `;
+  }).join('') + `<button class="btn" style="padding:3px 10px;font-size:0.78rem;" onclick="selectSnake(null)">הצג הכל שווה</button>`;
 
-  document.querySelectorAll('[data-gpreset]').forEach(b => {
-    b.classList.toggle('active', b.dataset.gpreset === presetKey);
-  });
-  renderRawComparator();
-}
-
-function summarizeGroup(names, label, color) {
-  const rows = RAW.neighborhoods.filter(d => names.includes(d.nameSchuna));
-  const avg = k => { const v = mean(rows.map(d => d[k])); return v != null ? +v.toFixed(1) : 0; };
-  const sum = k => rows.reduce((s, d) => s + (d[k] || 0), 0);
-  return {
-    label: `${label} (n=${rows.length})`,
-    shortLabel: label,
-    color,
-    n: rows.length,
-    pop_avg: Math.round(avg('pop_approx')),
-    pop_sum: sum('pop_approx'),
-    wage: Math.round(avg('monthly_median_wage')),
-    age: avg('age_median'),
-    wrk: avg('WrkY_pcnt'),
-    acad: avg('academic_pcnt'),
-    occ: avg('high_status_occup_pcnt'),
-    pt: avg('PT_Public_pcnt'),
-    car: avg('Car_Private_pcnt'),
-    active: avg('Active_Micro_pcnt'),
-    other: avg('Other_Transport_pcnt'),
-    walk: avg('walk5_pcnt'),
-    see: avg('see5_pcnt'),
-    hitech_p: avg('hitech_pcnt'),
-    ind_p: avg('industry_pcnt'),
-    bus_stops: avg('bus_stops_count'),
-    train_st: avg('Train_Station_Count'),
-    biz_avg: Math.round(avg('total_businesses')),
-    biz_dist: avg('biz_median_dist_m'),
-    access: avg('Access_Score'),
-  };
-}
-
-function renderGroupChips() {
-  document.getElementById('grpATitle').textContent = `${state.grpAName} (${state.grpA.length} שכונות)`;
-  document.getElementById('grpBTitle').textContent = `${state.grpBName} (${state.grpB.length} שכונות)`;
-
-  document.getElementById('chipsGrpA').innerHTML = state.grpA.map(n =>
-    `<span class="chip a">${n} <button onclick="removeFromGroup('A', '${n.replace(/'/g, "\\'")}')">×</button></span>`
-  ).join('') || '<span style="font-size:0.8rem;color:#94a3b8;">בחרו שכונות להוספה לקבוצה א\'</span>';
-
-  document.getElementById('chipsGrpB').innerHTML = state.grpB.map(n =>
-    `<span class="chip b">${n} <button onclick="removeFromGroup('B', '${n.replace(/'/g, "\\'")}')">×</button></span>`
-  ).join('') || '<span style="font-size:0.8rem;color:#94a3b8;">בחרו שכונות להוספה לקבוצה ב\'</span>';
-
-  document.getElementById('chipsMulti').innerHTML = state.multiNbhds.map((n, idx) =>
-    `<span class="chip" style="border-color:${MULTI_COLORS[idx % 5]};color:${MULTI_COLORS[idx % 5]};">${n} <button onclick="removeFromMulti('${n.replace(/'/g, "\\'")}')">×</button></span>`
-  ).join('');
-}
-
-window.removeFromGroup = function(which, name) {
-  if (which === 'A') { state.grpA = state.grpA.filter(x => x !== name); state.grpAName = 'קבוצה א\' (מותאמת אישית)'; }
-  else { state.grpB = state.grpB.filter(x => x !== name); state.grpBName = 'קבוצה ב\' (מותאמת אישית)'; }
-  document.querySelectorAll('[data-gpreset]').forEach(b => b.classList.remove('active'));
-  renderRawComparator();
-};
-
-window.removeFromMulti = function(name) {
-  if (state.multiNbhds.length <= 1) return;
-  state.multiNbhds = state.multiNbhds.filter(x => x !== name);
-  renderRawComparator();
-};
-
-function addNeighborhoodToRawCompare(name) {
-  if (state.rawMode === 'multi') {
-    if (!state.multiNbhds.includes(name)) {
-      if (state.multiNbhds.length >= 5) state.multiNbhds.shift();
-      state.multiNbhds.push(name);
-      renderRawComparator();
-    }
-  } else {
-    if (!state.grpA.includes(name)) {
-      state.grpA.push(name);
-      state.grpAName = 'קבוצה א\' (מותאמת אישית)';
-      renderRawComparator();
-    }
-  }
-}
-
-function renderRawComparator() {
-  renderGroupChips();
-  const entities = state.rawMode === 'group'
-    ? [
-        summarizeGroup(state.grpA, state.grpAName, '#2563eb'),
-        summarizeGroup(state.grpB, state.grpBName, '#db2777'),
-      ]
-    : state.multiNbhds.map((n, i) => summarizeGroup([n], n, MULTI_COLORS[i % 5]));
-
-  // Chart 1: Dry Percentages (%)
-  const pctLabels = [
-    'שיעור תעסוקה (15+)', 'אחוז אקדמאים', 'משלח יד גבוה',
-    'שימוש בתח"צ', 'הליכה ואופניים', 'קשיי הליכה', 'קשיי ראייה',
-    '% עסקי הייטק', '% תעשייה ומפעלים'
+  // Columns right-to-left (Hebrew reading flow -> ending on far-left with "ממוצע כולל")
+  const cols = [
+    { key: 'overall_avg',    title: 'ממוצע כולל',     sub: '(0–100)', fmt: v => v.toFixed(1), isFinal: true },
+    { key: 'pt_usage_avg',   title: 'שימוש בתחב"צ',   sub: '(%)',     fmt: v => v.toFixed(1) + '%' },
+    { key: 'biz_access_avg', title: 'נגישות עסקים',   sub: '(0–100)', fmt: v => v.toFixed(1) },
+    { key: 'access_avg',     title: 'נגישות שכונות',  sub: '(0–100)', fmt: v => v.toFixed(1) },
+    { key: 'living_avg',     title: 'ממוצע רמת חיים', sub: '(0–100)', fmt: v => v.toFixed(1) },
   ];
-  const pctKeys = ['wrk', 'acad', 'occ', 'pt', 'active', 'walk', 'see', 'hitech_p', 'ind_p'];
 
-  Plotly.react('chartRawPct', entities.map(e => ({
-    type: 'bar', name: e.label,
-    x: pctLabels, y: pctKeys.map(k => e[k]),
-    marker: { color: e.color, opacity: 0.9 },
-    text: pctKeys.map(k => e[k] + '%'), textposition: 'outside', textfont: { size: 9.5 },
-  })), {
-    font: FONT_DEF, barmode: 'group',
-    title: { text: 'נתונים יבשים באחוזים (%) — ממוצע לקבוצה / שכונה', font: { size: 13 } },
-    margin: { t: 44, b: 85, l: 48, r: 16 },
-    yaxis: { title: 'אחוז (%)', range: [0, 105], gridcolor: '#f1f5f9' },
-    xaxis: { tickangle: -22 },
-    legend: { orientation: 'h', y: 1.13, x: 0.5, xanchor: 'center', font: { size: 10.5 } },
-    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-  }, PLOT_CFG);
-
-  // Chart 2: 100% Commute Distribution
-  const modes = [
-    { name: 'רכב פרטי', key: 'car', color: '#475569' },
-    { name: 'תחבורה ציבורית', key: 'pt', color: '#2563eb' },
-    { name: 'הליכה ואופניים', key: 'active', color: '#0f766e' },
-    { name: 'אחר', key: 'other', color: '#cbd5e1' },
-  ];
-  Plotly.react('chartRawCommute', modes.map(m => ({
-    type: 'bar', orientation: 'h', name: m.name,
-    y: entities.map(e => e.label), x: entities.map(e => e[m.key]),
-    marker: { color: m.color },
-    text: entities.map(e => e[m.key] >= 8 ? e[m.key].toFixed(0) + '%' : ''),
-    textposition: 'inside', insidetextanchor: 'middle',
-  })), {
-    font: FONT_DEF, barmode: 'stack',
-    title: { text: 'התפלגות יבשה של אמצעי הגעה לעבודה (100%)', font: { size: 13 } },
-    margin: { t: 44, b: 50, l: 170, r: 18 },
-    xaxis: { title: 'אחוז מהמועסקים (%)', range: [0, 102], gridcolor: '#f1f5f9' },
-    yaxis: { autorange: 'reversed' },
-    legend: { orientation: 'h', y: -0.2, x: 0.5, xanchor: 'center' },
-    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-  }, PLOT_CFG);
-
-  // Chart 3: Dry Counts & Averages (indexed to max across compared entities, with exact raw numbers as labels!)
-  const cntSpecs = [
-    { key: 'wage', label: 'שכר חודשי חציוני (₪)', fmt: v => v.toLocaleString('he-IL') + ' ₪' },
-    { key: 'pop_avg', label: 'אוכלוסייה ממוצעת', fmt: v => v.toLocaleString('he-IL') },
-    { key: 'age', label: 'גיל חציוני', fmt: v => v + ' שנ\'' },
-    { key: 'bus_stops', label: 'תחנות אוטובוס (ממוצע)', fmt: v => v + '' },
-    { key: 'train_st', label: 'תחנות רכבת/רק"ל', fmt: v => v + '' },
-    { key: 'biz_avg', label: 'בתי עסק בשכונה', fmt: v => v.toLocaleString('he-IL') },
-    { key: 'biz_dist', label: 'מרחק עסק לתחנה (מ\')', fmt: v => v + ' מ\'' },
-  ];
-  const maxPerMetric = {};
-  cntSpecs.forEach(s => { maxPerMetric[s.key] = Math.max(...entities.map(e => e[s.key] || 0), 1); });
-
-  Plotly.react('chartRawCounts', entities.map(e => ({
-    type: 'bar', name: e.label,
-    x: cntSpecs.map(s => s.label),
-    y: cntSpecs.map(s => +(e[s.key] / maxPerMetric[s.key] * 100).toFixed(1)),
-    text: cntSpecs.map(s => s.fmt(e[s.key])),
-    textposition: 'outside', textfont: { size: 10 },
-    marker: { color: e.color, opacity: 0.88 },
-    hovertemplate: '<b>%{x}</b><br>' + e.shortLabel + ': <b>%{text}</b><extra></extra>',
-  })), {
-    font: FONT_DEF, barmode: 'group',
-    title: { text: 'נתונים יבשים בכמויות וממוצעים (גובה יחסי להשוואה בין יחידות שונות + הערך היבש המדויק על כל עמודה)', font: { size: 12.5 } },
-    margin: { t: 44, b: 56, l: 48, r: 16 },
-    yaxis: { title: 'יחס למקסימום בהשוואה (%)', range: [0, 122], gridcolor: '#f1f5f9' },
-    legend: { orientation: 'h', y: 1.13, x: 0.5, xanchor: 'center', font: { size: 10.5 } },
-    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-  }, PLOT_CFG);
-
-  // Full Raw Numbers Table
-  const tableRows = [
-    ['מספר שכונות בקבוצה', e => e.n],
-    ['שכר חודשי חציוני (₪)', e => e.wage.toLocaleString('he-IL') + ' ₪'],
-    ['אוכלוסייה ממוצעת לשכונה', e => e.pop_avg.toLocaleString('he-IL')],
-    ['גיל חציוני', e => e.age],
-    ['שיעור תעסוקה (15+)', e => e.wrk + '%'],
-    ['אחוז אקדמאים', e => e.acad + '%'],
-    ['אחוז שימוש ברכב פרטי', e => e.car + '%'],
-    ['אחוז שימוש בתחבורה ציבורית', e => e.pt + '%'],
-    ['אחוז הליכה ואופניים', e => e.active + '%'],
-    ['קשיי הליכה / קשיי ראייה', e => `${e.walk}% / ${e.see}%`],
-    ['תחנות אוטובוס / רכבת (ממוצע)', e => `${e.bus_stops} / ${e.train_st}`],
-    ['בתי עסק ממוצע לשכונה', e => e.biz_avg.toLocaleString('he-IL')],
-    ['% עסקי הייטק וידע', e => e.hitech_p + '%'],
-    ['% עסקי תעשייה ומפעלים', e => e.ind_p + '%'],
-    ['מרחק חציוני של עסק לתחנה', e => e.biz_dist + ' מ\''],
-    ['ציון נגישות משוקלל (להקשר)', e => e.access],
-  ];
-  document.getElementById('tblRawCompare').innerHTML = `
-    <thead><tr><th>מדד "יבש" (מפקד / תשתיות / עסקים)</th>${entities.map(e => `<th style="color:${e.color};">${e.label}</th>`).join('')}</tr></thead>
-    <tbody>${tableRows.map(([lbl, fn]) => `<tr><td><strong>${lbl}</strong></td>${entities.map(e => `<td>${fn(e)}</td>`).join('')}</tr>`).join('')}</tbody>
-  `;
-
-  if (state.rawMode === 'group' && entities.length === 2) {
-    const [eA, eB] = entities;
-    const wageDiff = eA.wage - eB.wage;
-    document.getElementById('insightRaw').innerHTML =
-      `<strong>סיכום השוואת קבוצות יבשה:</strong> בין <strong>${eA.shortLabel}</strong> לבין <strong>${eB.shortLabel}</strong> קיים פער שכר חודשי של <strong>${Math.abs(wageDiff).toLocaleString('he-IL')} ₪</strong> (${wageDiff >= 0 ? 'לטובת קבוצה א\'' : 'לטובת קבוצה ב\''}), שימוש בתח"צ של <strong>${eA.pt}% מול ${eB.pt}%</strong>, ושיעור אקדמאים של <strong>${eA.acad}% מול ${eB.acad}%</strong>.`;
-  } else {
-    document.getElementById('insightRaw').innerHTML =
-      `<strong>מצב השוואה פרטנית:</strong> ניתן להוסיף עד 5 שכונות בו-זמנית או ללחוץ על כל שכונה בגרפים אחרים בדאשבורד כדי להוסיף אותה להשוואת הנתונים היבשים.`;
-  }
-}
-
-// ============================================================================
-// VIZ 4: SPATIAL MAP & ZONE COMPARISON
-// ============================================================================
-function renderMap(filtered) {
-  const metric = state.mapSize;
-  const vals = filtered.map(d => d[metric] || 0);
-  const maxV = Math.max(...vals, 1);
-  const sizes = vals.map(v => 10 + 25 * Math.sqrt(v / maxV));
-  const opacities = filtered.map(d => (!brushedNames || brushedNames.has(d.nameSchuna)) ? 0.92 : 0.18);
-  const traces = [];
-  if (state.showStops) {
-    traces.push({
-      type: 'scattermapbox', lat: RAW.bus_stops.map(s => s.lat), lon: RAW.bus_stops.map(s => s.lon),
-      mode: 'markers', name: 'תחנות אוטובוס', hoverinfo: 'text', text: RAW.bus_stops.map(s => `תחנה: ${s.name}`),
-      marker: { size: 4, color: '#64748b', opacity: 0.45 },
-    });
-  }
-  traces.push({
-    type: 'scattermapbox', lat: filtered.map(d => d.lat), lon: filtered.map(d => d.lon),
-    customdata: filtered.map(d => d.nameSchuna), mode: 'markers', name: 'שכונות',
-    text: filtered.map(d =>
-      `<b>${d.nameSchuna}</b> (${d.geo_zone})<br>` +
-      `נגישות (כחול): <b>${d.Access_Score}</b> | רמת חיים (ורוד): <b>${d.norm_living}</b><br>` +
-      `שימוש בתח"צ: ${d.PT_Public_pcnt}% | הייטק: ${d.hitech_pcnt}% | תעשייה: ${d.industry_pcnt}%`
-    ),
-    hovertemplate: '%{text}<extra></extra>',
-    marker: {
-      size: sizes, color: filtered.map(d => d.Access_Score),
-      colorscale: [[0, '#dbeafe'], [0.35, '#60a5fa'], [0.68, '#2563eb'], [1, '#1e3a8a']],
-      cmin: 0, cmax: 100, opacity: opacities,
-      colorbar: { title: 'נגישות', thickness: 14, len: 0.72, x: 0.02 },
-    }
-  });
-  Plotly.react('chartMap', traces, {
-    font: FONT_DEF, margin: { t: 10, b: 10, l: 10, r: 10 },
-    mapbox: { style: 'carto-positron', center: { lat: 32.082, lon: 34.792 }, zoom: 11.3 },
-    dragmode: 'zoom', showlegend: false,
-  }, PLOT_CFG).then(gd => {
-    gd.removeAllListeners('plotly_selected'); gd.removeAllListeners('plotly_click');
-    gd.on('plotly_selected', ev => {
-      brushedNames = (ev && ev.points && ev.points.length) ? new Set(ev.points.map(p => p.customdata).filter(Boolean)) : null;
-      renderAll();
-    });
-    gd.on('plotly_click', ev => {
-      if (ev && ev.points && ev.points[0] && ev.points[0].customdata) addNeighborhoodToRawCompare(ev.points[0].customdata);
-    });
-  });
-}
-
-function renderZoneComparison(active) {
-  const zones = ['מרכז העיר', 'דרום העיר', 'יפו', 'מזרח העיר', 'צפון עבר הירקון'];
-  const avgAcc = [], avgLiv = [], avgPT = [];
-  zones.forEach(z => {
-    const g = active.filter(d => d.geo_zone === z);
-    avgAcc.push(g.length ? +mean(g.map(d => d.Access_Score)).toFixed(1) : 0);
-    avgLiv.push(g.length ? +mean(g.map(d => d.norm_living)).toFixed(1) : 0);
-    avgPT.push(g.length ? +mean(g.map(d => d.PT_Public_pcnt)).toFixed(1) : 0);
-  });
-  Plotly.react('chartZones', [
-    { type: 'bar', name: 'כחול: נגישות תח"צ (0–100)', x: zones, y: avgAcc, marker: { color: '#2563eb' }, text: avgAcc, textposition: 'outside' },
-    { type: 'bar', name: 'ורוד: רמת חיים (0–100)', x: zones, y: avgLiv, marker: { color: '#db2777' }, text: avgLiv, textposition: 'outside' },
-    { type: 'scatter', mode: 'lines+markers', name: 'שימוש בתח"צ (%)', x: zones, y: avgPT, yaxis: 'y2', line: { color: '#0f172a', width: 2.3, dash: 'dot' }, marker: { size: 8, color: '#0f172a' } }
-  ], {
-    font: FONT_DEF, barmode: 'group',
-    title: { text: 'פערים בין 5 אזורי העיר: נגישות (כחול), רמת חיים (ורוד) ושימוש בתח"צ', font: { size: 12.8 } },
-    margin: { t: 48, b: 60, l: 48, r: 50 },
-    yaxis: { title: 'ציון (0–100)', range: [0, 108], gridcolor: '#f1f5f9' },
-    yaxis2: { title: 'שימוש בתח"צ (%)', overlaying: 'y', side: 'right', range: [0, 45], showgrid: false },
-    legend: { orientation: 'h', y: -0.2, x: 0.5, xanchor: 'center', font: { size: 10.5 } },
-    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-  }, PLOT_CFG);
-}
-
-// ============================================================================
-// VIZ 5: DISABILITIES VULNERABILITY QUADRANT
-// ============================================================================
-function renderTask2(filtered, active) {
-  const yKey = state.t2Y;
-  const yNames = { walk_see_pcnt: 'שיעור קשיי הליכה + ראייה (%)', walk5_pcnt: 'שיעור קשיי הליכה (%)', see5_pcnt: 'שיעור קשיי ראייה (%)' };
-  const valid = filtered.filter(d => d[yKey] != null);
-  const medX = RAW.city_stats.median_access;
-  const medY = median(RAW.neighborhoods.filter(d => d.Access_Score != null && d[yKey] != null).map(d => d[yKey]));
-  const priority = valid.filter(d => d.Access_Score < medX && d[yKey] > medY);
-  const regular = valid.filter(d => !(d.Access_Score < medX && d[yKey] > medY));
-
-  const makeTrace = (arr, name, color, showText) => ({
-    type: 'scatter', mode: showText ? 'markers+text' : 'markers', name,
-    x: arr.map(d => d.Access_Score), y: arr.map(d => d[yKey]), customdata: arr.map(d => d.nameSchuna),
-    text: showText ? arr.map(d => d.nameSchuna.split(' ').slice(0, 2).join(' ')) : undefined,
-    textposition: 'top center', textfont: { size: 10, color: '#991b1b' },
-    hovertext: arr.map(d => `<b>${d.nameSchuna}</b><br>נגישות: <b>${d.Access_Score}</b><br>הליכה: ${d.walk5_pcnt}% | ראייה: ${d.see5_pcnt}%<br>אוטובוס: ${d.Bus_pcnt}%`),
-    hovertemplate: '%{hovertext}<extra></extra>',
-    marker: { color, size: arr.map(d => 8 + (d.Bus_pcnt || 5) * 0.45), opacity: arr.map(d => (!brushedNames || brushedNames.has(d.nameSchuna)) ? 0.9 : 0.16), line: { color: '#fff', width: 1.2 } },
+  // Compute ranks (0 = highest/top ... 4 = lowest/bottom) per column
+  const ranksByCol = cols.map(c => {
+    const sorted = [...zs].sort((a, b) => b[c.key] - a[c.key]);
+    const map = {};
+    sorted.forEach((z, idx) => { map[z.zone] = idx; });
+    return map;
   });
 
-  const maxY = Math.max(...valid.map(d => d[yKey]), 12) * 1.15;
-  Plotly.react('chartT2Quad', [
-    makeTrace(regular, 'שאר השכונות', '#64748b', false),
-    makeTrace(priority, 'מוקד עדיפות (Popout)', '#dc2626', true),
-  ], {
-    font: FONT_DEF, title: { text: `רביעי פגיעות: נגישות מול ${yNames[yKey]}`, font: { size: 13 } },
-    margin: { t: 44, b: 54, l: 55, r: 16 },
-    xaxis: { title: 'Access_Score (0–100)', range: [-2, 103], gridcolor: '#f1f5f9' },
-    yaxis: { title: yNames[yKey], range: [0, maxY], gridcolor: '#f1f5f9' },
-    dragmode: 'lasso',
-    shapes: [
-      { type: 'rect', x0: -2, x1: medX, y0: medY, y1: maxY, fillcolor: 'rgba(220,38,38,0.07)', line: { width: 0 }, layer: 'below' },
-      { type: 'line', x0: medX, x1: medX, y0: 0, y1: maxY, line: { color: '#94a3b8', dash: 'dash', width: 1.3 } },
-      { type: 'line', x0: -2, x1: 103, y0: medY, y1: medY, line: { color: '#94a3b8', dash: 'dash', width: 1.3 } },
-    ],
-    annotations: [{ x: 26, y: maxY * 0.95, text: 'אזור עדיפות להתערבות', showarrow: false, font: { size: 11, color: '#991b1b' } }],
-    legend: { orientation: 'h', y: -0.22, x: 0.5, xanchor: 'center' },
-    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-  }, PLOT_CFG).then(gd => {
-    gd.removeAllListeners('plotly_selected');
-    gd.on('plotly_selected', ev => {
-      brushedNames = (ev && ev.points && ev.points.length) ? new Set(ev.points.map(p => p.customdata).filter(Boolean)) : null;
-      renderAll();
-    });
+  const W = 820, H = 370;
+  const padL = 135, padR = 135, topY = 66, stepY = 58;
+  const colXs = cols.map((_, i) => padL + i * ((W - padL - padR) / (cols.length - 1)));
+  const yOf = r => topY + r * stepY;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:960px;height:auto;display:block;margin:0 auto;font-family:'Heebo',sans-serif;">`;
+
+  // Highlight column background for "ממוצע כולל"
+  svg += `<rect x="${colXs[0] - 46}" y="12" width="92" height="${H - 24}" rx="12" fill="${isDark ? 'rgba(74,154,232,0.12)' : 'rgba(16,85,154,0.07)'}" stroke="${tc.blue}" stroke-dasharray="4 3" stroke-opacity="0.45"/>`;
+
+  // Column headers & subtle vertical rails
+  cols.forEach((c, ci) => {
+    const x = colXs[ci];
+    svg += `<line x1="${x}" y1="${topY - 12}" x2="${x}" y2="${yOf(4) + 12}" stroke="${tc.grid}" stroke-width="14" stroke-linecap="round" opacity="0.55"/>`;
+    svg += `<text x="${x}" y="28" text-anchor="middle" fill="${c.isFinal ? tc.blue : tc.text}" font-size="12.5" font-weight="800">${c.title}</text>`;
+    svg += `<text x="${x}" y="44" text-anchor="middle" fill="${tc.muted}" font-size="10.5">${c.sub}</text>`;
   });
 
-  const dLabels = ['קשיי הליכה', 'קשיי זיכרון וריכוז', 'קשיי לבוש ורחצה', 'קשיי ראייה', 'קשיי שמיעה'];
-  const dKeys = ['walk5_pcnt', 'remember5_pcnt', 'dress5_pcnt', 'see5_pcnt', 'hear5_pcnt'];
-  const cKeys = ['walk', 'remember', 'dress', 'see', 'hear'];
-  const activeVals = dKeys.map(k => +(mean(active.map(d => d[k])) || 0).toFixed(2));
-  const cityVals = cKeys.map(k => RAW.city_stats.mean_disabilities[k]);
+  // Draw non-selected snakes first, then selected snake on top (bold dark in light mode / bright white in dark mode — like image_ada9e7.jpg!)
+  const drawOrder = [...zs].sort((a, b) => (a.zone === selectedSnakeZone ? 1 : b.zone === selectedSnakeZone ? -1 : 0));
 
-  Plotly.react('chartT2Bars', [
-    { type: 'bar', orientation: 'h', name: `ממוצע בבחירה (n=${active.length})`, y: dLabels, x: activeVals, marker: { color: '#dc2626', opacity: 0.85 }, text: activeVals.map(v => v + '%'), textposition: 'outside' },
-    { type: 'scatter', mode: 'markers', name: 'ממוצע תל אביב', y: dLabels, x: cityVals, marker: { color: '#0f172a', symbol: 'diamond', size: 11 } }
-  ], {
-    font: FONT_DEF, title: { text: 'פירוט 5 סוגי המוגבלויות (בחירה מול ממוצע עירוני)', font: { size: 13 } },
-    margin: { t: 44, b: 48, l: 118, r: 36 },
-    xaxis: { title: 'אחוז מבני 5+ (%)', range: [0, Math.max(...activeVals, ...cityVals, 8) * 1.25], gridcolor: '#f1f5f9' },
-    yaxis: { autorange: 'reversed' },
-    legend: { orientation: 'h', y: -0.22, x: 0.5, xanchor: 'center' },
-    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-  }, PLOT_CFG);
+  drawOrder.forEach(z => {
+    const isSel = selectedSnakeZone && z.zone === selectedSnakeZone;
+    const isDim = selectedSnakeZone && z.zone !== selectedSnakeZone;
+    const baseClr = ZONE_SNAKE_COLORS[z.zone];
+    const strokeClr = isSel ? (isDark ? '#f8fafc' : '#0f172a') : baseClr;
+    const strokeW = isSel ? 11.5 : 8.5;
+    const op = isDim ? 0.24 : 0.88;
 
-  const topP = [...priority].sort((a, b) => b[yKey] - a[yKey]).slice(0, 4).map(d => `${d.nameSchuna} (נגישות ${d.Access_Score}, מוגבלות ${d[yKey]}%)`);
-  document.getElementById('insightT2').innerHTML =
-    `<strong>מוקדי התערבות קריטיים (${priority.length} שכונות):</strong> ${topP.join(' • ') || 'אין בסינון הנוכחי'}.`;
-}
-
-// ============================================================================
-// VIZ 6: BUSINESSES ACCESSIBILITY & WORKPLACE FINDER
-// ============================================================================
-function renderTask4And5(filtered) {
-  const cats = [...RAW.business_categories];
-  const isDist = state.t4Metric === 'dist';
-  cats.sort((a, b) => isDist ? a.median - b.median : b.mean_stops_400m - a.mean_stops_400m);
-
-  if (isDist) {
-    const lx = [], ly = [];
-    cats.forEach(c => { lx.push(c.p25, c.p75, null); ly.push(c.category, c.category, null); });
-    Plotly.react('chartT4Cats', [
-      { type: 'scatter', mode: 'lines', name: 'P25–P75', x: lx, y: ly, line: { color: '#93c5fd', width: 7 }, hoverinfo: 'skip' },
-      {
-        type: 'scatter', mode: 'markers+text', name: 'חציון מרחק (מ\')',
-        x: cats.map(c => c.median), y: cats.map(c => c.category),
-        text: cats.map(c => `${c.median} מ'`), textposition: 'middle right', textfont: { size: 10, color: '#1e3a8a' },
-        hovertext: cats.map(c => `<b>${c.category}</b> (n=${c.count.toLocaleString('he-IL')})<br>חציון: ${c.median} מ' | P25–P75: ${c.p25}–${c.p75} מ'<br>עד 150 מ': ${c.pct_150m}%`),
-        hovertemplate: '%{hovertext}<extra></extra>',
-        marker: { color: '#2563eb', size: 9.5, line: { color: '#fff', width: 1.5 } },
+    // Build smooth cubic Bezier path across all 5 columns
+    let dPath = '';
+    for (let ci = 0; ci < cols.length; ci++) {
+      const x = colXs[ci];
+      const y = yOf(ranksByCol[ci][z.zone]);
+      if (ci === 0) {
+        dPath += `M ${x} ${y}`;
+      } else {
+        const px = colXs[ci - 1];
+        const py = yOf(ranksByCol[ci - 1][z.zone]);
+        const midX = (px + x) / 2;
+        dPath += ` C ${midX} ${py}, ${midX} ${y}, ${x} ${y}`;
       }
-    ], {
-      font: FONT_DEF, title: { text: 'מרחק הליכה לתחנת אוטובוס לפי ענף עסקים (P25–P75 וחציון)', font: { size: 13 } },
-      margin: { t: 44, b: 48, l: 175, r: 42 },
-      xaxis: { title: 'מרחק במטרים (נמוך = נגיש יותר)', range: [0, 185], gridcolor: '#f1f5f9' },
-      yaxis: { autorange: 'reversed' }, legend: { orientation: 'h', y: -0.15, x: 0.5, xanchor: 'center' },
-      paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-    }, PLOT_CFG);
-  } else {
-    Plotly.react('chartT4Cats', [{
-      type: 'bar', orientation: 'h', x: cats.map(c => c.mean_stops_400m), y: cats.map(c => c.category),
-      marker: { color: '#0f766e', opacity: 0.88 }, text: cats.map(c => `${c.mean_stops_400m}`), textposition: 'outside',
-    }], {
-      font: FONT_DEF, title: { text: 'ממוצע תחנות אוטובוס ברדיוס 400 מ\' לפי ענף עסקים', font: { size: 13 } },
-      margin: { t: 44, b: 48, l: 175, r: 35 },
-      xaxis: { title: 'תחנות ב-400 מ\'', gridcolor: '#f1f5f9' }, yaxis: { autorange: 'reversed' },
-      paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-    }, PLOT_CFG);
-  }
+    }
 
-  const valid = filtered.filter(d => d.biz_density > 0 && d.c_cover != null);
-  Plotly.react('chartT5Gap', Object.keys(ZONE_COLORS).map(z => {
-    const g = valid.filter(d => d.geo_zone === z);
-    return {
-      type: 'scatter', mode: 'markers', name: z,
-      x: g.map(d => d.biz_density), y: g.map(d => d.c_cover), customdata: g.map(d => d.nameSchuna),
-      text: g.map(d => `<b>${d.nameSchuna}</b><br>צפיפות עסקים: ${d.biz_density}/קמ"ר<br>כיסוי תח"צ: ${d.c_cover}<br>הייטק: ${d.hitech_pcnt}% | תעשייה: ${d.industry_pcnt}%`),
-      hovertemplate: '%{text}<extra></extra>',
-      marker: { color: ZONE_COLORS[z], size: g.map(d => 9 + Math.sqrt(d.hitech_pcnt || 0) * 3.5), opacity: g.map(d => (!brushedNames || brushedNames.has(d.nameSchuna)) ? 0.88 : 0.16), line: { color: '#fff', width: 1 } },
-    };
-  }), {
-    font: FONT_DEF, title: { text: 'צפיפות עסקים לקמ"ר (לוג) מול כיסוי תח"צ (גודל = % הייטק)', font: { size: 13 } },
-    margin: { t: 44, b: 56, l: 55, r: 20 },
-    xaxis: { title: 'צפיפות עסקים לקמ"ר (לוג)', type: 'log', gridcolor: '#f1f5f9' },
-    yaxis: { title: 'כיסוי תח"צ (c_cover, 0–100)', range: [-5, 106], gridcolor: '#f1f5f9' },
-    dragmode: 'lasso',
-    shapes: [{ type: 'rect', x0: 300, x1: 8000, y0: -5, y1: 70, fillcolor: 'rgba(217,119,6,0.08)', line: { color: '#d97706', dash: 'dot', width: 1 }, layer: 'below' }],
-    annotations: [{ x: Math.log10(1400), y: 20, text: 'אזור פער: צפיפות עסקים גבוהה וכיסוי חלקי', showarrow: false, font: { size: 10.5, color: '#92400e' } }],
-    legend: { orientation: 'h', y: -0.18, x: 0.5, xanchor: 'center' },
-    paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-  }, PLOT_CFG);
-}
-
-function renderWorkplaceHubs() {
-  const sec = document.getElementById('wSector').value;
-  const maxD = +document.getElementById('wMaxDist').value;
-  const minS = +document.getElementById('wMinStops').value;
-  document.getElementById('wMaxDistVal').textContent = maxD;
-  document.getElementById('wMinStopsVal').textContent = minS;
-
-  const filtered = RAW.workplace_hubs.filter(h => {
-    if (state.zone !== 'ALL' && h.geo_zone !== state.zone) return false;
-    if (state.access !== 'ALL' && h.access_level !== state.access) return false;
-    if (brushedNames && brushedNames.size > 0 && !brushedNames.has(h.neighborhood)) return false;
-    if (sec !== 'ALL' && h.sector !== sec) return false;
-    if (h.avg_dist_m > maxD) return false;
-    if (h.avg_stops_400m < minS) return false;
-    return true;
+    svg += `<path d="${dPath}" fill="none" stroke="${strokeClr}" stroke-width="${strokeW}" stroke-linecap="round" opacity="${op}" style="cursor:pointer;transition:opacity 0.2s;" onclick="selectSnake('${z.zone}')"><title>${z.zone}</title></path>`;
   });
 
-  document.getElementById('wCountLabel').textContent = `נמצאו ${filtered.length} מוקדי תעסוקה נגישים`;
-  document.querySelector('#tblHubs tbody').innerHTML = filtered.slice(0, 45).map(h => `
-    <tr>
-      <td><strong>${h.street}</strong></td><td>${h.neighborhood}</td><td>${h.sector}</td><td>${h.biz_count}</td>
-      <td><strong>${h.avg_dist_m} מ'</strong></td><td>${h.pct_under_150m}%</td><td>${h.avg_stops_400m}</td>
-      <td>${h.access_score} ${pillHtml(h.access_level)}</td>
-      <td style="color:#475569;font-size:0.8rem;">${h.nearest_stop}</td>
-    </tr>
-  `).join('') || '<tr><td colspan="9" style="text-align:center;padding:18px;color:#64748b;">לא נמצאו מוקדים בתנאי הסינון.</td></tr>';
+  // Draw circular station nodes with values + outer zone labels on BOTH sides
+  drawOrder.forEach(z => {
+    const isSel = selectedSnakeZone && z.zone === selectedSnakeZone;
+    const isDim = selectedSnakeZone && z.zone !== selectedSnakeZone;
+    const baseClr = ZONE_SNAKE_COLORS[z.zone];
+    const nodeFill = isSel ? (isDark ? '#f8fafc' : '#0f172a') : baseClr;
+    const innerDot = isSel ? (isDark ? '#0f172a' : '#ffffff') : '#ffffff';
+    const op = isDim ? 0.35 : 1.0;
+
+    cols.forEach((c, ci) => {
+      const x = colXs[ci];
+      const y = yOf(ranksByCol[ci][z.zone]);
+      const valStr = c.fmt(z[c.key]);
+      svg += `
+        <g style="cursor:pointer;" opacity="${op}" onclick="selectSnake('${z.zone}')">
+          <circle cx="${x}" cy="${y}" r="${isSel ? 15 : 13}" fill="${nodeFill}" stroke="${isDark ? '#161b22' : '#ffffff'}" stroke-width="2.2"/>
+          <text x="${x}" y="${y + 3.5}" text-anchor="middle" fill="${innerDot}" font-size="9.5" font-weight="800">${valStr}</text>
+        </g>
+      `;
+    });
+
+    // Right-side label (Start column = living_avg)
+    const yStart = yOf(ranksByCol[cols.length - 1][z.zone]);
+    svg += `<text x="${colXs[cols.length - 1] + 22}" y="${yStart + 4}" text-anchor="start" fill="${isSel ? tc.text : tc.muted}" font-size="11.5" font-weight="${isSel ? '800' : '600'}" opacity="${op}" style="cursor:pointer;" onclick="selectSnake('${z.zone}')">${z.zone}</text>`;
+
+    // Left-side label (Final column = overall_avg)
+    const yEnd = yOf(ranksByCol[0][z.zone]);
+    svg += `<text x="${colXs[0] - 22}" y="${yEnd + 4}" text-anchor="end" fill="${isSel ? tc.text : tc.muted}" font-size="11.5" font-weight="${isSel ? '800' : '600'}" opacity="${op}" style="cursor:pointer;" onclick="selectSnake('${z.zone}')">${z.zone}</text>`;
+  });
+
+  svg += `</svg>`;
+  document.getElementById('chartViz4Snakes').innerHTML = svg;
+
+  // Update info strip beneath snakes chart
+  const selObj = zs.find(z => z.zone === selectedSnakeZone);
+  if (selObj) {
+    document.getElementById('snakeInfoBar').innerHTML =
+      `<strong style="color:${tc.text};">${selObj.zone}</strong> (${selObj.n_neighborhoods} שכונות, ${selObj.total_pop.toLocaleString('he-IL')} תושבים): ` +
+      `רמת חיים <strong>${selObj.living_avg}</strong> · נגישות שכונות <strong>${selObj.access_avg}</strong> · נגישות עסקים <strong>${selObj.biz_access_avg}</strong> · שימוש בתח"צ <strong>${selObj.pt_usage_avg}%</strong> · <strong>ממוצע כולל: ${selObj.overall_avg}</strong>.`;
+  } else {
+    document.getElementById('snakeInfoBar').textContent = 'לחצו על אחד הקווים בגרף הנחשים כדי לבודד ולעקוב אחרי אזור מסוים.';
+  }
 }
 
+window.selectSnake = function(zoneName) {
+  selectedSnakeZone = (selectedSnakeZone === zoneName) ? null : zoneName;
+  renderViz4Snakes();
+};
+
 // ============================================================================
-// Master Render & Init
+// THEME TOGGLE, VIDEO MODAL & MASTER INIT
 // ============================================================================
-function renderAll() {
-  const filtered = getFiltered();
-  const active = getActiveSubset(filtered);
-  renderKPIs(filtered, active);
-  renderRanker(filtered);
-  renderBluePink(filtered, active);
-  renderRawComparator();
-  renderMap(filtered);
-  renderZoneComparison(active);
-  renderTask2(filtered, active);
-  renderTask4And5(filtered);
-  renderWorkplaceHubs();
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('dark', isDark);
+  document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+  document.getElementById('themeText').textContent = isDark ? 'מצב בהיר (לבן)' : 'מצב כהה (שחור)';
+  if (!RAW) return;
+  renderViz1();
+  updateMapTilesTheme();
+  renderViz3();
+  if (viz4Mode === 'bars' || viz4Mode === 'both') renderViz4Bars();
+  if (viz4Mode === 'snakes' || viz4Mode === 'both') renderViz4Snakes();
+}
+
+function initVideoModal() {
+  const modal = document.getElementById('videoModal');
+  const vid = document.getElementById('viz1VideoEl');
+  const fb = document.getElementById('videoFallbackBox');
+
+  vid.addEventListener('error', () => { fb.style.display = 'block'; }, true);
+  vid.querySelector('source').addEventListener('error', () => { fb.style.display = 'block'; });
+  vid.addEventListener('loadeddata', () => { fb.style.display = 'none'; });
+
+  document.getElementById('btnOpenVideo').addEventListener('click', () => {
+    modal.classList.add('open');
+    vid.load();
+  });
+  const closeModal = () => {
+    modal.classList.remove('open');
+    vid.pause();
+  };
+  document.getElementById('btnCloseVideo').addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+  document.getElementById('localVideoInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    vid.src = URL.createObjectURL(file);
+    fb.style.display = 'none';
+    vid.play();
+  });
 }
 
 function initApp(data) {
@@ -1487,116 +1821,62 @@ function initApp(data) {
   document.getElementById('fileFallback').style.display = 'none';
   document.getElementById('mainApp').style.display = 'block';
 
-  // Populate neighborhood selectors
-  const sorted = [...RAW.neighborhoods].filter(d => d.Access_Score != null).sort((a, b) => a.nameSchuna.localeCompare(b.nameSchuna, 'he'));
-  const opts = sorted.map(d => `<option value="${d.nameSchuna}">${d.nameSchuna} (נגישות ${d.Access_Score})</option>`).join('');
-  ['addToGrpA', 'addToGrpB', 'addMultiSel'].forEach(id => { document.getElementById(id).innerHTML = opts; });
+  // Theme button
+  document.getElementById('btnThemeToggle').addEventListener('click', toggleTheme);
 
-  // Global filters
-  const bind = (id, key, isCheck = false) => {
-    document.getElementById(id).addEventListener('change', e => {
-      state[key] = isCheck ? e.target.checked : e.target.value;
-      renderAll();
-    });
-  };
-  bind('fZone', 'zone'); bind('fAccess', 'access'); bind('fLiving', 'living'); bind('fTransport', 'transport');
-  bind('rankerLimit', 'rankerLimit'); bind('bpSort', 'bpSort');
-  bind('mapSizeMetric', 'mapSize'); bind('toggleStops', 'showStops', true);
-  bind('t2YMetric', 't2Y'); bind('t4Metric', 't4Metric');
-
-  // Weight sliders & checkboxes
+  // Viz 1 sliders, checkboxes & Top 5 / Top 10 / All buttons
   document.querySelectorAll('.w-chk').forEach(chk => {
     chk.addEventListener('change', e => {
-      const def = WEIGHT_DEFS.find(w => w.key === e.target.dataset.key);
-      def.active = e.target.checked;
-      renderRanker(getFiltered());
+      const m = V1_METRICS.find(x => x.key === e.target.dataset.key);
+      m.active = e.target.checked;
+      renderViz1();
     });
   });
   document.querySelectorAll('.w-rng').forEach(rng => {
     rng.addEventListener('input', e => {
-      const def = WEIGHT_DEFS.find(w => w.key === e.target.dataset.key);
-      def.raw = +e.target.value;
-      if (def.raw > 0 && !def.active) {
-        def.active = true;
-        document.querySelector(`.w-chk[data-key="${def.key}"]`).checked = true;
+      const m = V1_METRICS.find(x => x.key === e.target.dataset.key);
+      m.raw = +e.target.value;
+      if (m.raw > 0 && !m.active) {
+        m.active = true;
+        document.querySelector(`.w-chk[data-key="${m.key}"]`).checked = true;
       }
-      renderRanker(getFiltered());
+      renderViz1();
     });
   });
-
-  // Weight presets
-  const W_PRESETS = {
-    balanced: { access: 30, living: 25, emp: 15, noncar: 15, hitech: 10, acad: 5 },
-    transit:  { access: 50, living: 5,  emp: 10, noncar: 30, hitech: 5,  acad: 0 },
-    affluent: { access: 15, living: 45, emp: 15, noncar: 0,  hitech: 5,  acad: 20 },
-    hitech:   { access: 25, living: 15, emp: 15, noncar: 5,  hitech: 30, acad: 10 },
-    equal:    { access: 17, living: 17, emp: 17, noncar: 17, hitech: 16, acad: 16 },
-  };
-  document.querySelectorAll('[data-wpreset]').forEach(btn => {
+  document.querySelectorAll('[data-v1limit]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const p = W_PRESETS[btn.dataset.wpreset];
-      WEIGHT_DEFS.forEach(w => {
-        w.raw = p[w.key]; w.active = p[w.key] > 0;
-        document.querySelector(`.w-rng[data-key="${w.key}"]`).value = w.raw;
-        document.querySelector(`.w-chk[data-key="${w.key}"]`).checked = w.active;
-      });
-      renderRanker(getFiltered());
+      v1Limit = btn.dataset.v1limit;
+      document.querySelectorAll('[data-v1limit]').forEach(b => b.classList.toggle('active', b === btn));
+      renderViz1();
     });
   });
 
-  // Raw comparator mode tabs
-  document.getElementById('tabGroupMode').addEventListener('click', () => {
-    state.rawMode = 'group';
-    document.getElementById('tabGroupMode').classList.add('active');
-    document.getElementById('tabMultiMode').classList.remove('active');
-    document.getElementById('panelGroupMode').style.display = 'block';
-    document.getElementById('panelMultiMode').style.display = 'none';
-    renderRawComparator();
-  });
-  document.getElementById('tabMultiMode').addEventListener('click', () => {
-    state.rawMode = 'multi';
-    document.getElementById('tabMultiMode').classList.add('active');
-    document.getElementById('tabGroupMode').classList.remove('active');
-    document.getElementById('panelMultiMode').style.display = 'block';
-    document.getElementById('panelGroupMode').style.display = 'none';
-    renderRawComparator();
+  // Viz 2 category tree & colorblind toggle
+  buildCategoryTree();
+  document.getElementById('chkMapColorblind').addEventListener('change', e => {
+    useMapColorblindScale = e.target.checked;
+    refreshMapView();
   });
 
-  document.querySelectorAll('[data-gpreset]').forEach(btn => {
-    btn.addEventListener('click', () => applyGroupPreset(btn.dataset.gpreset));
-  });
-  document.getElementById('btnAddA').addEventListener('click', () => {
-    const v = document.getElementById('addToGrpA').value;
-    if (v && !state.grpA.includes(v)) { state.grpA.push(v); state.grpAName = 'קבוצה א\' (מותאמת אישית)'; renderRawComparator(); }
-  });
-  document.getElementById('btnAddB').addEventListener('click', () => {
-    const v = document.getElementById('addToGrpB').value;
-    if (v && !state.grpB.includes(v)) { state.grpB.push(v); state.grpBName = 'קבוצה ב\' (מותאמת אישית)'; renderRawComparator(); }
-  });
-  document.getElementById('btnAddMulti').addEventListener('click', () => {
-    const v = document.getElementById('addMultiSel').value;
-    if (v && !state.multiNbhds.includes(v)) {
-      if (state.multiNbhds.length >= 5) state.multiNbhds.shift();
-      state.multiNbhds.push(v); renderRawComparator();
-    }
-  });
-  document.getElementById('btnResetMulti').addEventListener('click', () => {
-    state.multiNbhds = ['גני שרונה', "רמת אביב ג'", "יפו ד' (גבעת התמרים)"];
-    renderRawComparator();
+  // Viz 3 close mini card
+  document.getElementById('btnCloseV3Card').addEventListener('click', () => {
+    selectedV3Nbhd = null;
+    document.getElementById('viz3MiniCard').classList.remove('visible');
+    renderViz3();
   });
 
-  ['wSector', 'wMaxDist', 'wMinStops'].forEach(id => document.getElementById(id).addEventListener('input', renderWorkplaceHubs));
-
-  document.getElementById('btnReset').addEventListener('click', () => {
-    brushedNames = null;
-    state.zone = 'ALL'; state.access = 'ALL'; state.living = 'ALL'; state.transport = 'ALL';
-    ['fZone', 'fAccess', 'fLiving', 'fTransport'].forEach(id => document.getElementById(id).value = 'ALL');
-    renderAll();
+  // Viz 4 mode buttons
+  document.querySelectorAll('[data-v4mode]').forEach(btn => {
+    btn.addEventListener('click', () => setViz4Mode(btn.dataset.v4mode));
   });
 
-  // Init default preset & render
-  applyGroupPreset('hitech_vs_industry');
-  renderAll();
+  initVideoModal();
+
+  // Initial render of all 4 visualizations
+  renderViz1();
+  initLeafletMaps();
+  renderViz3();
+  renderViz4Bars();
 }
 
 fetch('dashboard_data.json')
