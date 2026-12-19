@@ -755,42 +755,38 @@
     .viz3-stat .v { font-size: 1.08rem; font-weight: 800; }
 
     .viz3-legends {
-      margin-top: 14px;
+      margin-top: 12px;
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-around;
+      justify-content: center;
       align-items: center;
-      gap: 20px;
-      padding: 14px 18px;
+      gap: 14px;
+      padding: 12px 16px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 11px;
       font-size: 0.81rem;
     }
-    .biv-legend-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 10px 16px 8px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-      text-align: center;
+    .biv-legend-floating {
+      position: absolute;
+      right: 174px;
+      bottom: 148px;
+      z-index: 15;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 5px 6px 4px 6px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.10);
       display: inline-flex;
-      flex-direction: column;
       align-items: center;
+      justify-content: center;
     }
-    .biv-legend-title {
-      font-size: 0.84rem;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.25;
+    body.dark .biv-legend-floating {
+      background: rgba(22, 27, 34, 0.88);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
-    .biv-legend-sub {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--text-soft);
-      margin-bottom: 4px;
-    }
-    .biv-svg { display: block; width: 236px; height: 160px; overflow: visible; }
+    .biv-svg { display: block; width: 142px; height: 106px; overflow: visible; }
     .biv-cell-tl { fill: #db4c77; }
     .biv-cell-tr { fill: #6b3fa0; }
     .biv-cell-bl { fill: #64748b; }
@@ -799,11 +795,11 @@
     body.dark .biv-cell-tr { fill: #a78bfa; }
     body.dark .biv-cell-bl { fill: #94a3b8; }
     body.dark .biv-cell-br { fill: #60a5fa; }
-    .biv-axis-line { stroke: var(--text-muted); stroke-width: 1.8; fill: none; }
+    .biv-axis-line { stroke: var(--text-muted); stroke-width: 1.5; fill: none; }
     .biv-axis-head { fill: var(--text-muted); }
-    .biv-axis-lbl { fill: var(--text); font-family: 'Heebo', sans-serif; font-size: 11px; font-weight: 700; }
-    .biv-tick-lbl { fill: var(--text-muted); font-family: 'Heebo', sans-serif; font-size: 10px; font-weight: 600; }
-    .biv-cell-stroke { stroke: var(--surface); stroke-width: 1.5; }
+    .biv-axis-lbl { fill: var(--text); font-family: 'Heebo', sans-serif; font-size: 10px; font-weight: 700; }
+    .biv-tick-lbl { fill: var(--text-muted); font-family: 'Heebo', sans-serif; font-size: 9.2px; font-weight: 600; }
+    .biv-cell-stroke { stroke: var(--surface); stroke-width: 1.2; }
 
     .cont-size-legend {
       display: flex;
@@ -956,6 +952,7 @@
       .weight-panel { position: static; }
       .map-stage { height: 540px; }
       .mini-inset-wrap { width: 150px; height: 175px; }
+      .biv-legend-floating { transform: scale(0.84); transform-origin: bottom right; }
     }
   </style>
 </head>
@@ -1150,6 +1147,41 @@
       <div class="viz3-wrap">
         <div id="chartViz3"></div>
 
+        <div class="biv-legend-floating" aria-label="מקרא צבעים דו-ממדי 2 על 2">
+          <svg class="biv-svg" direction="ltr" viewBox="0 0 156 116" role="img" aria-label="מטריצת צבעים: ציר אנכי רמת חיים מנמוכה לגבוהה, ציר אופקי נגישות לתחבורה ציבורית מנמוכה לגבוהה">
+            <!-- 2x2 Color Matrix matching Viz 3 quadrants (Left=Low Access, Right=High Access; Bottom=Low Living, Top=High Living) -->
+            <rect class="biv-cell-tl biv-cell-stroke" x="74" y="6" width="34" height="34" rx="1.5">
+              <title>תלות ברכב פרטי: רמת חיים גבוהה · נגישות נמוכה</title>
+            </rect>
+            <rect class="biv-cell-tr biv-cell-stroke" x="108" y="6" width="34" height="34" rx="1.5">
+              <title>מצב אידיאלי: רמת חיים גבוהה · נגישות גבוהה</title>
+            </rect>
+            <rect class="biv-cell-bl biv-cell-stroke" x="74" y="40" width="34" height="34" rx="1.5">
+              <title>אזור עדיפות להתערבות: רמת חיים נמוכה · נגישות נמוכה</title>
+            </rect>
+            <rect class="biv-cell-br biv-cell-stroke" x="108" y="40" width="34" height="34" rx="1.5">
+              <title>נגישות מפצה: רמת חיים נמוכה · נגישות גבוהה</title>
+            </rect>
+
+            <!-- Subtle outer border around 2x2 grid -->
+            <rect x="74" y="6" width="68" height="68" rx="1.5" fill="none" stroke="var(--border-strong)" stroke-width="0.9"/>
+
+            <!-- Vertical Y-Axis Arrow (Bottom -> Top: רמת חיים) -->
+            <line class="biv-axis-line" x1="66" y1="74" x2="66" y2="10"/>
+            <polygon class="biv-axis-head" points="66,5 62.5,11.5 69.5,11.5"/>
+            <text class="biv-tick-lbl" direction="rtl" x="45" y="26" text-anchor="middle">גבוהה</text>
+            <text class="biv-tick-lbl" direction="rtl" x="45" y="60" text-anchor="middle">נמוכה</text>
+            <text class="biv-axis-lbl" direction="rtl" x="13" y="40" text-anchor="middle" transform="rotate(-90 13 40)">רמת חיים</text>
+
+            <!-- Horizontal X-Axis Arrow (Left -> Right: נגישות לתחבורה ציבורית) -->
+            <line class="biv-axis-line" x1="74" y1="82" x2="138" y2="82"/>
+            <polygon class="biv-axis-head" points="143,82 136.5,78.5 136.5,85.5"/>
+            <text class="biv-tick-lbl" direction="rtl" x="91" y="95" text-anchor="middle">נמוכה</text>
+            <text class="biv-tick-lbl" direction="rtl" x="125" y="95" text-anchor="middle">גבוהה</text>
+            <text class="biv-axis-lbl" direction="rtl" x="104" y="110" text-anchor="middle">נגישות לתחבורה ציבורית</text>
+          </svg>
+        </div>
+
         <div class="viz3-mini-card" id="viz3MiniCard">
           <div class="viz3-mini-head">
             <div>
@@ -1174,42 +1206,6 @@
       </div>
 
       <div class="viz3-legends">
-        <div class="biv-legend-card" aria-label="מקרא צבעים דו-ממדי 2 על 2">
-          <div class="biv-legend-title">מקרא צבעים</div>
-          <div class="biv-legend-sub">(מטריצה דו-ממדית 2×2 · מותאמת לעיוורי צבעים)</div>
-          <svg class="biv-svg" direction="ltr" viewBox="0 0 236 160" role="img" aria-label="מטריצת צבעים: ציר אנכי רמת חיים מנמוכה לגבוהה, ציר אופקי נגישות לתחבורה ציבורית מנמוכה לגבוהה">
-            <!-- 2x2 Color Matrix matching Viz 3 quadrants (Left=Low Access, Right=High Access; Bottom=Low Living, Top=High Living) -->
-            <rect class="biv-cell-tl biv-cell-stroke" x="92" y="10" width="52" height="52" rx="2">
-              <title>תלות ברכב פרטי: רמת חיים גבוהה · נגישות נמוכה</title>
-            </rect>
-            <rect class="biv-cell-tr biv-cell-stroke" x="144" y="10" width="52" height="52" rx="2">
-              <title>מצב אידיאלי: רמת חיים גבוהה · נגישות גבוהה</title>
-            </rect>
-            <rect class="biv-cell-bl biv-cell-stroke" x="92" y="62" width="52" height="52" rx="2">
-              <title>אזור עדיפות להתערבות: רמת חיים נמוכה · נגישות נמוכה</title>
-            </rect>
-            <rect class="biv-cell-br biv-cell-stroke" x="144" y="62" width="52" height="52" rx="2">
-              <title>נגישות מפצה: רמת חיים נמוכה · נגישות גבוהה</title>
-            </rect>
-
-            <!-- Outer subtle border around the 2x2 grid -->
-            <rect x="92" y="10" width="104" height="104" rx="2" fill="none" stroke="var(--border-strong)" stroke-width="1"/>
-
-            <!-- Vertical Y-Axis Arrow (Bottom -> Top: רמת חיים) — text-anchor="middle" avoids RTL start/end flip across browsers -->
-            <line class="biv-axis-line" x1="82" y1="114" x2="82" y2="15"/>
-            <polygon class="biv-axis-head" points="82,9 77.5,17 86.5,17"/>
-            <text class="biv-tick-lbl" direction="rtl" x="56" y="39" text-anchor="middle">גבוהה</text>
-            <text class="biv-tick-lbl" direction="rtl" x="56" y="91" text-anchor="middle">נמוכה</text>
-            <text class="biv-axis-lbl" direction="rtl" x="20" y="62" text-anchor="middle" transform="rotate(-90 20 62)">רמת חיים</text>
-
-            <!-- Horizontal X-Axis Arrow (Left -> Right: נגישות לתחבורה ציבורית) -->
-            <line class="biv-axis-line" x1="92" y1="124" x2="191" y2="124"/>
-            <polygon class="biv-axis-head" points="197,124 189,119.5 189,128.5"/>
-            <text class="biv-tick-lbl" direction="rtl" x="118" y="139" text-anchor="middle">נמוכה</text>
-            <text class="biv-tick-lbl" direction="rtl" x="170" y="139" text-anchor="middle">גבוהה</text>
-            <text class="biv-axis-lbl" direction="rtl" x="144" y="155" text-anchor="middle">נגישות לתחבורה ציבורית</text>
-          </svg>
-        </div>
 
         <div class="cont-size-legend">
           <span style="font-weight:700;">גודל העיגול (מספר תושבים — סקאלה רציפה):</span>
