@@ -918,8 +918,74 @@
     @media (max-width: 1080px) {
       .viz1-grid, .viz2-grid { grid-template-columns: 1fr; }
       .weight-panel { position: static; }
-      .map-stage { height: 540px; }
-      .mini-inset-wrap { width: 150px; height: 175px; }
+      .viz2-side-col { max-height: none; }
+      .cat-tree { max-height: 260px; }
+      .map-stage { height: 520px; }
+      .mini-inset-wrap { width: 145px; height: 168px; }
+    }
+
+    @media (max-width: 768px) {
+      .hero { padding: 18px 14px 16px; }
+      .hero h1 { font-size: 1.32rem; line-height: 1.3; }
+      .hero p { font-size: 0.85rem; }
+      .h-badge { font-size: 0.72rem; padding: 3px 9px; }
+
+      .top-bar { padding: 8px 10px; }
+      .top-bar-inner { flex-wrap: nowrap; gap: 8px; }
+      .nav-links {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+        flex: 1;
+        min-width: 0;
+      }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link { white-space: nowrap; flex-shrink: 0; font-size: 0.76rem; padding: 5px 10px; }
+      .theme-btn { white-space: nowrap; flex-shrink: 0; font-size: 0.76rem; padding: 5px 10px; }
+
+      .container { padding: 0 10px; margin: 14px auto 40px; }
+      .viz-card { padding: 14px 12px; margin-bottom: 18px; border-radius: 12px; scroll-margin-top: 58px; }
+      .viz-head { padding-bottom: 10px; margin-bottom: 12px; gap: 8px; }
+      .viz-head h2 { font-size: 1.12rem; }
+      .viz-sub { font-size: 0.82rem; }
+      .report-explain { padding: 11px 12px; font-size: 0.82rem; }
+
+      .weight-panel { padding: 12px; }
+      .w-item { padding: 8px 10px; margin-bottom: 8px; }
+      .w-top { font-size: 0.82rem; }
+
+      .cat-tree { max-height: 220px; }
+      .map-stage { height: 460px; }
+      .map-top-bar {
+        top: 8px; right: 8px; left: 48px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+        padding: 7px 9px;
+      }
+      .back-city-btn { width: 100%; text-align: center; font-size: 0.8rem; padding: 5px 10px; }
+      #mapZoomTitle { font-size: 0.76rem; padding: 0; }
+      .mini-inset-wrap { width: 112px; height: 132px; bottom: 8px; right: 8px; }
+      .mini-inset-title { font-size: 0.64rem; padding: 3px 4px; }
+
+      .biz-loc-popup .leaflet-popup-content { width: 232px !important; margin: 8px 10px; }
+      .biz-popup { width: 232px; font-size: 0.76rem; }
+      .biz-popup h4 { font-size: 0.84rem; }
+
+      .viz4-pane { padding: 10px 6px; }
+      #chartViz4Bars { height: 390px; }
+
+      #chartViz3 { height: 500px; }
+      .viz3-mini-card {
+        position: static;
+        width: 100%;
+        margin-top: 10px;
+        box-shadow: var(--shadow);
+      }
+      .viz3-legends { padding: 10px 10px; font-size: 0.76rem; }
+      .cont-size-legend { justify-content: center; text-align: center; gap: 6px; }
     }
   </style>
 </head>
@@ -1256,6 +1322,7 @@ const OSM_BASEMAP = {
 let selectedV3Nbhd = null;
 
 const CLEAN_PLOT_CFG = { responsive: true, displayModeBar: false, scrollZoom: false };
+const isMobileViewport = () => window.innerWidth <= 768;
 
 function escAttr(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -1384,11 +1451,14 @@ function renderViz1() {
   const lim = v1Limit === 'ALL' ? scored.length : +v1Limit;
   const shown = scored.slice(0, lim);
 
-  const h = v1Limit === '5' ? 430 : v1Limit === '10' ? 545 : (shown.length * 23 + 135);
+  const mob = isMobileViewport();
+  const h = mob
+    ? (v1Limit === '5' ? 370 : v1Limit === '10' ? 485 : (shown.length * 21 + 130))
+    : (v1Limit === '5' ? 430 : v1Limit === '10' ? 545 : (shown.length * 23 + 135));
   const chartDiv = document.getElementById('chartViz1');
   chartDiv.style.height = h + 'px';
 
-  const yLabels = shown.map(d => d.nameSchuna);
+  const yLabels = shown.map(d => (mob && d.nameSchuna.length > 18 ? d.nameSchuna.slice(0, 17) + '…' : d.nameSchuna));
 
   const traces = V1_METRICS.filter(m => weights[m.key] > 0).map(m => ({
     type: 'bar',
@@ -1428,13 +1498,13 @@ function renderViz1() {
     bargap: v1Limit === '5' ? 0.24 : 0.22,
     title: {
       text: sum > 0 ? `דירוג השכונות (${v1Limit === 'ALL' ? 'כל 56 השכונות' : 'טופ ' + v1Limit})` : 'סמנו לפחות מדד אחד',
-      font: { size: 15, color: tc.text },
+      font: { size: mob ? 13 : 15, color: tc.text },
       y: 0.98
     },
-    margin: { t: 84, b: 56, l: 215, r: 44 },
+    margin: mob ? { t: 96, b: 48, l: 118, r: 28 } : { t: 84, b: 56, l: 215, r: 44 },
     xaxis: {
-      title: { text: 'ציון התאמה משוקלל (0–100)', standoff: 10 },
-      range: [0, 108],
+      title: { text: 'ציון התאמה משוקלל (0–100)', standoff: 8, font: { size: mob ? 10.5 : 12 } },
+      range: [0, mob ? 115 : 108],
       fixedrange: true,
       gridcolor: tc.grid,
       zerolinecolor: tc.grid
@@ -1443,7 +1513,7 @@ function renderViz1() {
       autorange: 'reversed',
       dtick: 1,
       fixedrange: true,
-      tickfont: { size: v1Limit === 'ALL' ? 10.5 : 12.5, color: tc.text }
+      tickfont: { size: mob ? (v1Limit === 'ALL' ? 9.5 : 10.5) : (v1Limit === 'ALL' ? 10.5 : 12.5), color: tc.text }
     },
     legend: {
       orientation: 'h',
@@ -1451,7 +1521,7 @@ function renderViz1() {
       yanchor: 'bottom',
       x: 0.5,
       xanchor: 'center',
-      font: { size: 11.5, color: tc.text }
+      font: { size: mob ? 9.5 : 11.5, color: tc.text }
     },
     paper_bgcolor: tc.paper,
     plot_bgcolor: tc.plot,
@@ -2318,7 +2388,8 @@ function renderViz3() {
     }
   ];
 
-  const annStyle = (clr) => ({ size: 11.5, color: clr, family: 'Heebo, sans-serif' });
+  const mob = isMobileViewport();
+  const annStyle = (clr) => ({ size: mob ? 9.5 : 11.5, color: clr, family: 'Heebo, sans-serif' });
   const cPinkTxt   = isDark ? '#f9a8d4' : '#9d174d';
   const cBlueTxt   = isDark ? '#93c5fd' : '#10559a';
   const cPurpleTxt = isDark ? '#d8b4fe' : '#5b21b6';
@@ -2330,19 +2401,19 @@ function renderViz3() {
   const meanBg     = isDark ? '#1e2633' : '#f1f5f9';
 
   Plotly.react('chartViz3', traces, {
-    height: 645,
+    height: mob ? 500 : 645,
     dragmode: false,
-    font: { family: 'Heebo, sans-serif', size: 12, color: tc.text },
-    margin: { t: 74, b: 142, l: 64, r: 168 },
+    font: { family: 'Heebo, sans-serif', size: mob ? 10.5 : 12, color: tc.text },
+    margin: mob ? { t: 68, b: 132, l: 44, r: 14 } : { t: 74, b: 142, l: 64, r: 168 },
     xaxis: {
-      title: { text: 'נגישות לתחבורה ציבורית (0–100)', standoff: 10 },
+      title: { text: 'נגישות לתחבורה ציבורית (0–100)', standoff: 8, font: { size: mob ? 10.5 : 12 } },
       range: [-2, 103],
       fixedrange: true,
       gridcolor: tc.grid,
       zeroline: false
     },
     yaxis: {
-      title: { text: 'רמת חיים (0–100)', standoff: 10 },
+      title: { text: 'רמת חיים (0–100)', standoff: 6, font: { size: mob ? 10.5 : 12 } },
       range: [-5, 106],
       fixedrange: true,
       gridcolor: tc.grid,
@@ -2370,15 +2441,15 @@ function renderViz3() {
       { xref: 'paper', yref: 'paper', x: 1.0, y: -0.145, xanchor: 'right', yanchor: 'top', showarrow: false, align: 'center',
         font: annStyle(cBlueTxt), bgcolor: bBlueBg, bordercolor: cBlueTxt, borderwidth: 1, borderpad: 5,
         text: '<b>נגישות מפצה</b><br><span style="font-size:10px;">רמת חיים נמוכה · נגישות גבוהה</span>' },
-      // Mean labels placed cleanly OUTSIDE the plot directly at the ends of their dashed lines
-      { xref: 'x', yref: 'paper', x: meanX, y: 1.02, xanchor: 'center', yanchor: 'bottom', showarrow: false,
-        font: { size: 11, color: tc.text, family: 'Heebo, sans-serif' },
-        bgcolor: meanBg, bordercolor: tc.muted, borderwidth: 1, borderpad: 4,
-        text: `<b>ממוצע נגישות (${meanX}) ▼</b>` },
-      { xref: 'paper', yref: 'y', x: 1.012, y: meanY, xanchor: 'left', yanchor: 'middle', showarrow: false,
-        font: { size: 11, color: tc.text, family: 'Heebo, sans-serif' },
-        bgcolor: meanBg, bordercolor: tc.muted, borderwidth: 1, borderpad: 4,
-        text: `<b>◀ ממוצע רמת חיים (${meanY})</b>` },
+      // Mean labels placed cleanly OUTSIDE the plot on desktop, and compactly positioned on mobile
+      { xref: 'x', yref: 'paper', x: meanX, y: mob ? 0.99 : 1.02, xanchor: 'center', yanchor: mob ? 'top' : 'bottom', showarrow: false,
+        font: { size: mob ? 9.5 : 11, color: tc.text, family: 'Heebo, sans-serif' },
+        bgcolor: meanBg, bordercolor: tc.muted, borderwidth: 1, borderpad: mob ? 2 : 4,
+        text: mob ? `<b>ממוצע (${meanX})</b>` : `<b>ממוצע נגישות (${meanX}) ▼</b>` },
+      { xref: 'paper', yref: 'y', x: mob ? 0.99 : 1.012, y: meanY, xanchor: mob ? 'right' : 'left', yanchor: mob ? 'bottom' : 'middle', showarrow: false,
+        font: { size: mob ? 9.5 : 11, color: tc.text, family: 'Heebo, sans-serif' },
+        bgcolor: meanBg, bordercolor: tc.muted, borderwidth: 1, borderpad: mob ? 2 : 4,
+        text: mob ? `<b>ממוצע רמת חיים (${meanY})</b>` : `<b>◀ ממוצע רמת חיים (${meanY})</b>` },
     ],
     legend: { orientation: 'h', y: -0.275, x: 0.5, xanchor: 'center', font: { size: 11.5, color: tc.text } },
     paper_bgcolor: tc.paper,
@@ -2420,6 +2491,7 @@ function openViz3MiniCard(nbhdName) {
 function renderViz4Bars() {
   if (typeof Plotly === 'undefined') return;
   const tc = getThemeColors();
+  const mob = isMobileViewport();
   // Sort ascending on X-axis so in Hebrew RTL the highest 3-metric average is on the right and the lowest is on the left
   const zs = [...getZoneSummarySafe()].sort((a, b) => {
     const avgA = (a.living_avg + a.access_avg + a.biz_access_avg) / 3;
@@ -2470,17 +2542,17 @@ function renderViz4Bars() {
       hovertemplate: '<b>%{x}</b><br>ממוצע שימוש בתחב"צ: <b>%{y:.1f}%</b><extra></extra>'
     }
   ], {
-    height: 470,
+    height: mob ? 390 : 470,
     autosize: true,
     dragmode: false,
     hovermode: 'closest',
-    font: { family: 'Heebo, sans-serif', size: 12, color: tc.text },
+    font: { family: 'Heebo, sans-serif', size: mob ? 10 : 12, color: tc.text },
     barmode: 'group',
-    margin: { t: 28, b: 84, l: 56, r: 60 },
-    xaxis: { fixedrange: true },
-    yaxis: { title: 'ציון ממוצע (0–100)', range: [0, 108], fixedrange: true, gridcolor: tc.grid },
-    yaxis2: { title: 'שימוש בתחב"צ (%)', overlaying: 'y', side: 'right', range: [0, 38], fixedrange: true, showgrid: false },
-    legend: { orientation: 'h', y: -0.22, x: 0.5, xanchor: 'center', font: { size: 11.5, color: tc.text } },
+    margin: mob ? { t: 24, b: 108, l: 38, r: 40 } : { t: 28, b: 84, l: 56, r: 60 },
+    xaxis: { fixedrange: true, tickangle: mob ? -22 : 0, tickfont: { size: mob ? 9.5 : 12 } },
+    yaxis: { title: { text: mob ? 'ציון (0–100)' : 'ציון ממוצע (0–100)', font: { size: mob ? 10 : 12 } }, range: [0, 108], fixedrange: true, gridcolor: tc.grid },
+    yaxis2: { title: { text: mob ? 'תחב"צ (%)' : 'שימוש בתחב"צ (%)', font: { size: mob ? 10 : 12 } }, overlaying: 'y', side: 'right', range: [0, 38], fixedrange: true, showgrid: false },
+    legend: { orientation: 'h', y: mob ? -0.34 : -0.22, x: 0.5, xanchor: 'center', font: { size: mob ? 9.5 : 11.5, color: tc.text } },
     paper_bgcolor: tc.paper,
     plot_bgcolor: tc.plot,
   }, CLEAN_PLOT_CFG);
@@ -2503,6 +2575,23 @@ function toggleTheme() {
   safeRun('viz2', refreshMapView);
   safeRun('viz3', renderViz3);
   safeRun('viz4Bars', renderViz4Bars);
+
+  let resizeTimer = null;
+  let lastMobileState = isMobileViewport();
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const nowMobile = isMobileViewport();
+      if (nowMobile !== lastMobileState) {
+        lastMobileState = nowMobile;
+        safeRun('viz1', renderViz1);
+        safeRun('viz3', renderViz3);
+        safeRun('viz4Bars', renderViz4Bars);
+      }
+      if (tlvMap) tlvMap.invalidateSize();
+      if (miniMap && zoomedNbhdName !== null) miniMap.invalidateSize();
+    }, 180);
+  });
 }
 
 function initVideoModal() {
