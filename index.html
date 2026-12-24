@@ -345,6 +345,7 @@
     }
     .viz1-side-limits .lbl { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); margin-bottom: 7px; }
     .limit-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .limit-btns .btn { justify-content: center; text-align: center; }
     .viz1-chart-box { width: 100%; overflow: hidden; }
     #chartViz1 { width: 100%; transition: opacity 0.2s ease; }
 
@@ -951,11 +952,11 @@
         <a class="nav-link" href="#viz1">דירוג שכונות לפי העדפות אישיות</a>
         <a class="nav-link" href="#viz2">מפת נגישות בתי העסק לפי שכונה וקטגוריה</a>
         <a class="nav-link" href="#viz4">פערים בין חמשת אזורי תל אביב-יפו</a>
-        <a class="nav-link" href="#viz3">הקשר בין רמת החיים לנגישות לתחבורה ציבורית (4 רבעים)</a>
+        <a class="nav-link" href="#viz3">הקשר בין רמת החיים לנגישות לתחבורה ציבורית</a>
       </div>
       <button class="theme-btn" id="btnThemeToggle" type="button">
         <span id="themeIcon">🌙</span>
-        <span id="themeText">מצב כהה (שחור)</span>
+        <span id="themeText">מצב כהה</span>
       </button>
     </div>
   </nav>
@@ -1124,12 +1125,12 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- הקשר בין רמת החיים לנגישות לתחבורה ציבורית (4 רבעים)                 -->
+    <!-- הקשר בין רמת החיים לנגישות לתחבורה ציבורית                 -->
     <!-- ===================================================================== -->
     <section class="viz-card" id="viz3">
       <div class="viz-head">
         <div>
-          <h2>הקשר בין רמת החיים לנגישות לתחבורה ציבורית (4 רבעים)</h2>
+          <h2>הקשר בין רמת החיים לנגישות לתחבורה ציבורית</h2>
           <p class="viz-sub">חלוקה ל-4 רבעים לפי ממוצעי המדדים בעיר עם קו מגמה לינארי. הרקעים צבועים בפלטת כחול/ורוד/סגול מותאמת לעיוורי צבעים — לחצו על כל עיגול להצגת פרטי השכונה.</p>
         </div>
       </div>
@@ -2496,7 +2497,7 @@ function toggleTheme() {
   isDark = !isDark;
   document.body.classList.toggle('dark', isDark);
   document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
-  document.getElementById('themeText').textContent = isDark ? 'מצב בהיר (לבן)' : 'מצב כהה (שחור)';
+  document.getElementById('themeText').textContent = isDark ? 'מצב בהיר' : 'מצב כהה';
   if (!RAW) return;
   safeRun('viz1', renderViz1);
   safeRun('viz2', refreshMapView);
