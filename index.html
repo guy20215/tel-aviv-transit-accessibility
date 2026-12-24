@@ -355,6 +355,21 @@
       gap: 18px;
       align-items: stretch;
     }
+    .viz2-side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 670px;
+    }
+    .cb-side-toggle {
+      width: 100%;
+      justify-content: center;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
     .filter-panel {
       background: var(--surface-alt);
       border: 1px solid var(--border);
@@ -362,7 +377,8 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      max-height: 670px;
+      flex: 1;
+      min-height: 0;
     }
     .filter-panel h3 { margin: 0 0 6px; font-size: 0.96rem; font-weight: 800; }
     .filter-note { font-size: 0.77rem; color: var(--text-soft); margin-bottom: 10px; }
@@ -817,12 +833,6 @@
     }
 
     /* ========= VIZ 4 ========= */
-    .viz4-compare-grid {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 22px;
-    }
     .viz4-pane {
       width: 100%;
       max-width: 1120px;
@@ -830,44 +840,9 @@
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px 20px;
+      padding: 16px 20px;
     }
-    .viz4-pane h3 { margin: 0 0 10px; font-size: 1.03rem; font-weight: 800; text-align: center; }
     #chartViz4Bars { width: 100%; height: 470px; }
-    #chartViz4Snakes { width: 100%; overflow-x: auto; }
-    .snakes-zone-pills {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 7px;
-      margin-bottom: 12px;
-      align-items: center;
-    }
-    .z-pill {
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 4px 11px;
-      border-radius: 999px;
-      border: 2px solid transparent;
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .z-pill.selected { border-color: var(--text); transform: translateY(-1px); }
-    .snake-info-bar {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.83rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
 
     /* ========= VIDEO MODAL ========= */
     .modal-backdrop {
@@ -955,7 +930,7 @@
         <h1>נגישות לתחבורה ציבורית, רמת חיים ובתי עסק בתל אביב-יפו</h1>
         <p>
           מטרת האתר היא להנגיש בצורה אינטראקטיבית את הקשר בין נגישות לתחבורה ציבורית, רמת חיים ופיזור בתי עסק בשכונות תל אביב-יפו.<br/>
-          האתר מיועד למתכנני תחבורה ונגישות בעירייה, לתושבים ומחפשי דיור (ובפרט לתושבים עם מוגבלויות), וליזמים ולבעלי עסקים.
+          האתר מיועד למתכנני תחבורה ונגישות בעירייה, לתושבים ומחפשי דיור (ובפרט לתושבים עם מוגבלויות) וליזמים ולבעלי עסקים.
         </p>
         <div class="hero-badges">
           <span class="h-badge">57 יחידות מפקד (56 מדורגות)</span>
@@ -1064,7 +1039,10 @@
 
       <div class="report-explain">
         <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת?</h4>
-        <p>גרף עמודות אופקי מצטבר שבו כל עמודה מייצגת שכונה בתל אביב-יפו ומחולקת למקטעים בצבעים מובחנים, המשקפים את התרומה המשוקללת של כל מדד (נגישות תחבורתית, רמת חיים, שיעור תעסוקה והגעה ללא רכב) לציון ההתאמה הכולל (0–100). התצוגה מסייעת לתושבים ולמחפשי דיור לזהות את השכונות המתאימות ביותר למגורים בהתאם לחשיבות האישית שהם מעניקים לכל מדד, להשוות בדיוק גבוה את הפערים בציונים הכוללים על גבי קו בסיס משותף, ולהבין מיד כיצד שינוי סדר העדיפויות משפיע על דירוג השכונות.</p>
+        <p>גרף עמודות אופקי מצטבר שבו כל עמודה מייצגת שכונה בתל אביב-יפו.</p>
+        <p>העמודה מחולקת למקטעים צבעוניים המשקפים את התרומה המשוקללת של ארבעה מדדים לציון ההתאמה הכולל (0–100).</p>
+        <p>התצוגה מסייעת לתושבים ולמחפשי דיור לזהות את השכונות המתאימות ביותר למגורים לפי העדפותיהם האישיות.</p>
+        <p>באמצעותה ניתן להשוות במדויק את הפערים בציונים הכוללים ולראות מיד כיצד שינוי המשקולות משפיע על הדירוג.</p>
       </div>
     </section>
 
@@ -1077,15 +1055,14 @@
           <h2>מפת נגישות בתי העסק לפי שכונה וקטגוריה</h2>
           <p class="viz-sub">השכונות צבועות לפי אחוז העסקים בנגישות גבוהה על גבי מפת רחובות מפורטת (OSM). לחיצה על שכונה מציגה את <strong>כל 35,668 בתי העסק הפעילים</strong> שבה, צבועים לפי ציון הנגישות האישי שלהם, עם אפשרות לסינון מרובה לפי קטגוריות ותתי-קטגוריות.</p>
         </div>
-        <div class="btn-row">
-          <label class="btn" style="cursor:pointer;">
-            <input type="checkbox" id="chkMapColorblind" /> <span id="lblMapColorblind">פלטת עיוורי צבעים (אדום–כחול)</span>
-          </label>
-        </div>
       </div>
 
       <div class="viz2-grid">
-        <aside class="filter-panel">
+        <div class="viz2-side-col">
+          <label class="btn cb-side-toggle">
+            <input type="checkbox" id="chkMapColorblind" /> <span id="lblMapColorblind">פלטת עיוורי צבעים (אדום–כחול)</span>
+          </label>
+          <aside class="filter-panel">
           <h3>סינון לפי סוג בית עסק</h3>
           <div class="filter-note">בחירה מרובה: סמנו קטגוריה אחת או יותר, או פתחו (▾) לבחירת תתי-קטגוריות מדויקות.</div>
 
@@ -1095,7 +1072,8 @@
             <h4 id="mapLegendTitle">אחוז בתי עסק בנגישות גבוהה בשכונה</h4>
             <div id="mapLegendRows"></div>
           </div>
-        </aside>
+          </aside>
+        </div>
 
         <div class="map-stage">
           <div class="map-top-bar" id="mapTopBar">
@@ -1114,46 +1092,34 @@
 
       <div class="report-explain">
         <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת?</h4>
-        <p>מפה אינטראקטיבית של 57 שכונות תל אביב-יפו הצבועות לפי אחוז בתי העסק הנגישים לתחבורה ציבורית (על בסיס מספר תחנות האוטובוס ומרחקן הממוצע ברדיוס 400 מטר), בשילוב סינון מרובה והיררכי לפי סוגי העסקים. לחיצה על שכונה מבצעת זום-אין, מציגה את כל בתי העסק הפעילים בה כנקודות מדורגות לפי ציון הנגישות האישי וגודל ריכוז העסקים בכתובת, ומציגה מפה מוקטנת של העיר בפינה הימנית-תחתונה לשימור התמצאות. כך התצוגה מאפשרת לתושבים — ובפרט לתושבים עם מוגבלויות — לאתר שכונות בעלות ריכוז גבוה של עסקים נגישים לצורכי פנאי, שירותים ותעסוקה, ולבחון כל עסק לפי קטגוריה, כתובת, שטח, ותק וציון נגישות.</p>
+        <p>מפה אינטראקטיבית של 57 שכונות תל אביב-יפו הצבועות לפי אחוז בתי העסק הנגישים לתחבורה ציבורית.</p>
+        <p>ניתן לסנן במקביל מספר קטגוריות ותתי-קטגוריות של עסקים מתוך הרשימה שבצד.</p>
+        <p>לחיצה על שכונה מבצעת זום-אין ומציגה את כל בתי העסק הפעילים בה לפי ציון הנגישות וריכוז העסקים בכתובת.</p>
+        <p>המפה מסייעת לתושבים — ובפרט לתושבים עם מוגבלויות — לאתר בקלות עסקים נגישים לצורכי פנאי, שירותים ותעסוקה.</p>
       </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- פערים בין חמשת אזורי תל אביב-יפו (עמודות + קו / גרף נחשים)          -->
+    <!-- פערים בין חמשת אזורי תל אביב-יפו                                      -->
     <!-- ===================================================================== -->
     <section class="viz-card" id="viz4">
       <div class="viz-head">
         <div>
           <h2>פערים בין חמשת אזורי תל אביב-יפו</h2>
-          <p class="viz-sub">השוו בין חמשת אזורי העיר על פני ממוצע רמת החיים, נגישות השכונות, נגישות בתי העסק, אחוז השימוש בתחב"צ והממוצע הכולל — והחליפו בחופשיות בין שתי צורות ההצגה.</p>
-        </div>
-        <div class="seg-group" role="tablist">
-          <button class="seg-btn active" data-v4mode="bars" type="button">📊 עמודות + קו</button>
-          <button class="seg-btn" data-v4mode="snakes" type="button">〰️ גרף נחשים (Bump)</button>
-          <button class="seg-btn" data-v4mode="both" type="button">⇅ שניהם יחד (ממורכז)</button>
+          <p class="viz-sub">השוואה בין חמשת אזורי העיר על פני ממוצע רמת החיים, נגישות השכונות, נגישות בתי העסק ואחוז השימוש בתחב"צ — מסודרים מימין לשמאל מהממוצע הגבוה ביותר לנמוך ביותר.</p>
         </div>
       </div>
 
-      <div class="viz4-compare-grid" id="viz4Grid">
-        <div class="viz4-pane" id="paneViz4Bars">
-          <h3>תצוגת עמודות משולבת קו מקווקו</h3>
-          <div id="chartViz4Bars"></div>
-        </div>
-
-        <div class="viz4-pane" id="paneViz4Snakes" style="display:none;">
-          <h3>תצוגת "נחשים" (Bump Chart) — שינוי דירוג האזורים בין המדדים עד לממוצע הכולל</h3>
-          <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;text-align:center;">
-            כל קו ("נחש") מייצג אזור בעיר. קראו מימין לשמאל מכל מדד ועד עמודת <strong>הממוצע הכולל</strong>. לחצו על קו או על שם אזור כדי להדגיש ולעקוב אחריו.
-          </div>
-          <div class="snakes-zone-pills" id="snakesZonePills"></div>
-          <div id="chartViz4Snakes"></div>
-          <div class="snake-info-bar" id="snakeInfoBar">כל האזורים מוצגים יחד — לחצו על אחד הקווים או הכפתורים למעלה כדי להדגיש אזור מסוים.</div>
-        </div>
+      <div class="viz4-pane">
+        <div id="chartViz4Bars"></div>
       </div>
 
       <div class="report-explain">
         <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת?</h4>
-        <p>גרף משולב המשווה בין חמשת אזורי תל אביב-יפו באמצעות שלוש עמודות לכל אזור (ממוצע רמת חיים, ממוצע נגישות שכונות וממוצע נגישות בתי עסק בציר 0–100) לצד קו מקווקו המייצג את אחוז השימוש הממוצע בתחבורה ציבורית (ציר ימני), ולצדו תצוגת "נחשים" (Bump Chart) הממחישה את שינוי הדירוג של כל אזור ממדד למדד ועד לממוצע הכולל. התצוגה מאפשרת למתכנני תחבורה ולקובעי מדיניות להעריך בדיוק כמותי גבוה את הפערים בין חלקי העיר, ולזהות פערים בולטים כמו רמת חיים גבוהה לצד נגישות ושימוש נמוכים בתחב"צ בצפון עבר הירקון לעומת תלות גבוהה בתחב"צ בדרום העיר וביפו.</p>
+        <p>גרף משולב המשווה בין חמשת אזורי תל אביב-יפו לפי ממוצע רמת החיים, נגישות השכונות ונגישות בתי העסק (ציר 0–100).</p>
+        <p>לצד העמודות מוצג קו מקווקו המייצג את אחוז השימוש הממוצע בתחבורה ציבורית בכל אזור (ציר ימני).</p>
+        <p>האזורים מסודרים מימין לשמאל לפי הממוצע של שלושת המדדים — מהגבוה ביותר (מרכז העיר) ועד לנמוך ביותר (יפו).</p>
+        <p>הגרף מסייע למתכנני תחבורה ולקובעי מדיניות לזהות פערים בין חלקי העיר, כגון רמת חיים גבוהה לצד נגישות נמוכה בצפון עבר הירקון מול תלות גבוהה בתחב"צ בדרום העיר וביפו.</p>
       </div>
     </section>
 
@@ -1213,7 +1179,10 @@
 
       <div class="report-explain">
         <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת?</h4>
-        <p>גרף פיזור דו-ממדי הממקם כל שכונה לפי ציון הנגישות לתחבורה ציבורית (ציר X) מול מדד רמת החיים (ציר Y), כאשר שטח הנקודה מייצג באופן רציף את מספר התושבים, ושני קווי הממוצע העירוניים מחלקים את הגרף לארבעה רבעים צבעוניים לצד קו מגמה לינארי. התצוגה מאפשרת למתכנני תחבורה ולתושבים לבחון את הקשר הכללי בין רמת החיים לנגישות, לסווג מיידית קבוצות שכונות בעלות מאפיינים דומים ולאתר שכונות חריגות הדורשות התערבות תחבורתית (רביע אפור) או מתאפיינות בתלות גבוהה ברכב פרטי (רביע ורוד).</p>
+        <p>גרף פיזור דו-ממדי הממקם כל שכונה לפי ציון הנגישות לתחבורה ציבורית (ציר X) מול מדד רמת החיים (ציר Y).</p>
+        <p>גודל כל עיגול מייצג באופן רציף את מספר התושבים בשכונה, ושני קווי הממוצע מחלקים את הגרף לארבעה רבעים לצד קו מגמה לינארי.</p>
+        <p>הגרף מאפשר למתכנני תחבורה ולתושבים לבחון את הקשר בין רמת החיים לנגישות ולסווג קבוצות שכונות דומות.</p>
+        <p>בנוסף, הוא מסייע לאתר שכונות חריגות הדורשות התערבות תחבורתית (רביע אפור) או מתאפיינות בתלות גבוהה ברכב פרטי (רביע ורוד).</p>
       </div>
     </section>
 
@@ -1284,16 +1253,6 @@ const OSM_BASEMAP = {
 };
 
 let selectedV3Nbhd = null;
-let viz4Mode = 'bars';
-let selectedSnakeZone = null; // Default = ALL zones shown equally (no pre-selection!)
-
-const ZONE_SNAKE_COLORS = {
-  'מרכז העיר':        '#0072b2',
-  'צפון עבר הירקון':  '#009e73',
-  'מזרח העיר':        '#cc79a7',
-  'דרום העיר':        '#e69f00',
-  'יפו':              '#d55e00',
-};
 
 const CLEAN_PLOT_CFG = { responsive: true, displayModeBar: false, scrollZoom: false };
 
@@ -2455,30 +2414,17 @@ function openViz3MiniCard(nbhdName) {
 }
 
 // ============================================================================
-// VIZ 4: CITY ZONES — CRISP OPAQUE TOOLTIPS + SNAKES DEFAULT = ALL EQUAL
+// VIZ 4: CITY ZONES (SORTED BY 3-METRIC AVERAGE, HIGHEST ON RIGHT -> LOWEST ON LEFT FOR RTL)
 // ============================================================================
-window.setViz4Mode = function(mode) {
-  viz4Mode = mode;
-  document.querySelectorAll('[data-v4mode]').forEach(b => b.classList.toggle('active', b.dataset.v4mode === mode));
-  const pBars = document.getElementById('paneViz4Bars');
-  const pSnakes = document.getElementById('paneViz4Snakes');
-  pBars.style.display = (mode === 'bars' || mode === 'both') ? 'block' : 'none';
-  pSnakes.style.display = (mode === 'snakes' || mode === 'both') ? 'block' : 'none';
-  if (mode === 'bars' || mode === 'both') {
-    renderViz4Bars();
-    setTimeout(() => { if (typeof Plotly !== 'undefined') Plotly.Plots.resize('chartViz4Bars'); }, 40);
-  }
-  if (mode === 'snakes' || mode === 'both') {
-    // Always open Snakes view (standalone or comparison) showing ALL zones equally by default
-    selectedSnakeZone = null;
-    renderViz4Snakes();
-  }
-};
-
 function renderViz4Bars() {
   if (typeof Plotly === 'undefined') return;
   const tc = getThemeColors();
-  const zs = getZoneSummarySafe();
+  // Sort ascending on X-axis so in Hebrew RTL the highest 3-metric average is on the right and the lowest is on the left
+  const zs = [...getZoneSummarySafe()].sort((a, b) => {
+    const avgA = (a.living_avg + a.access_avg + a.biz_access_avg) / 3;
+    const avgB = (b.living_avg + b.access_avg + b.biz_access_avg) / 3;
+    return avgA - avgB;
+  });
   const xZones = zs.map(z => z.zone);
   const lineTextPos = zs.map(z => (z.pt_usage_avg < 24 ? 'bottom center' : 'top center'));
 
@@ -2539,135 +2485,6 @@ function renderViz4Bars() {
   }, CLEAN_PLOT_CFG);
 }
 
-function renderViz4Snakes() {
-  const tc = getThemeColors();
-  const zs = getZoneSummarySafe();
-
-  document.getElementById('snakesZonePills').innerHTML =
-    `<button class="z-pill ${selectedSnakeZone === null ? 'selected' : ''}" type="button" onclick="selectSnake(null)">הצג הכל שווה</button>` +
-    zs.map(z => {
-      const isSel = z.zone === selectedSnakeZone;
-      return `
-        <button class="z-pill ${isSel ? 'selected' : ''}" type="button" onclick="selectSnake('${z.zone}')">
-          <span style="width:10px;height:10px;border-radius:50%;background:${ZONE_SNAKE_COLORS[z.zone]};display:inline-block;"></span>
-          <span>${z.zone}</span>
-        </button>
-      `;
-    }).join('');
-
-  const cols = [
-    { key: 'overall_avg',    title: 'ממוצע כולל',     sub: '(0–100)', fmt: v => v.toFixed(1), isFinal: true },
-    { key: 'pt_usage_avg',   title: 'שימוש בתחב"צ',   sub: '(%)',     fmt: v => v.toFixed(1) + '%' },
-    { key: 'biz_access_avg', title: 'נגישות עסקים',   sub: '(0–100)', fmt: v => v.toFixed(1) },
-    { key: 'access_avg',     title: 'נגישות שכונות',  sub: '(0–100)', fmt: v => v.toFixed(1) },
-    { key: 'living_avg',     title: 'ממוצע רמת חיים', sub: '(0–100)', fmt: v => v.toFixed(1) },
-  ];
-
-  const ranksByCol = cols.map(c => {
-    const sorted = [...zs].sort((a, b) => b[c.key] - a[c.key]);
-    const map = {};
-    sorted.forEach((z, idx) => { map[z.zone] = idx; });
-    return map;
-  });
-
-  const W = 980, H = 390;
-  const padL = 190, padR = 190, topY = 72, stepY = 62;
-  const colXs = cols.map((_, i) => padL + i * ((W - padL - padR) / (cols.length - 1)));
-  const yOf = r => topY + r * stepY;
-
-  let svg = `<svg direction="ltr" viewBox="0 0 ${W} ${H}" style="width:100%;max-width:1020px;height:auto;display:block;margin:0 auto;font-family:'Heebo',sans-serif;">`;
-  svg += `<rect x="${colXs[0] - 46}" y="12" width="92" height="${H - 24}" rx="12" fill="${isDark ? 'rgba(74,154,232,0.12)' : 'rgba(16,85,154,0.07)'}" stroke="${tc.blue}" stroke-dasharray="4 3" stroke-opacity="0.45"/>`;
-
-  cols.forEach((c, ci) => {
-    const x = colXs[ci];
-    svg += `<line x1="${x}" y1="${topY - 12}" x2="${x}" y2="${yOf(4) + 12}" stroke="${tc.grid}" stroke-width="14" stroke-linecap="round" opacity="0.55"/>`;
-    svg += `<text x="${x}" y="30" text-anchor="middle" fill="${c.isFinal ? tc.blue : tc.text}" font-size="13" font-weight="800">${c.title}</text>`;
-    svg += `<text x="${x}" y="47" text-anchor="middle" fill="${tc.muted}" font-size="10.5">${c.sub}</text>`;
-  });
-
-  const drawOrder = [...zs].sort((a, b) => (a.zone === selectedSnakeZone ? 1 : b.zone === selectedSnakeZone ? -1 : 0));
-
-  drawOrder.forEach(z => {
-    const isSel = selectedSnakeZone && z.zone === selectedSnakeZone;
-    const isDim = selectedSnakeZone && z.zone !== selectedSnakeZone;
-    const baseClr = ZONE_SNAKE_COLORS[z.zone];
-    const strokeClr = isSel ? (isDark ? '#f8fafc' : '#0f172a') : baseClr;
-    const strokeW = isSel ? 11.5 : 8.5;
-    const op = isDim ? 0.22 : 0.88;
-
-    let dPath = '';
-    for (let ci = 0; ci < cols.length; ci++) {
-      const x = colXs[ci];
-      const y = yOf(ranksByCol[ci][z.zone]);
-      if (ci === 0) {
-        dPath += `M ${x} ${y}`;
-      } else {
-        const px = colXs[ci - 1];
-        const py = yOf(ranksByCol[ci - 1][z.zone]);
-        const midX = (px + x) / 2;
-        dPath += ` C ${midX} ${py}, ${midX} ${y}, ${x} ${y}`;
-      }
-    }
-    svg += `<path d="${dPath}" fill="none" stroke="${strokeClr}" stroke-width="${strokeW}" stroke-linecap="round" opacity="${op}" style="cursor:pointer;transition:opacity 0.2s;" onclick="selectSnake('${z.zone}')"><title>${z.zone}</title></path>`;
-  });
-
-  drawOrder.forEach(z => {
-    const isSel = selectedSnakeZone && z.zone === selectedSnakeZone;
-    const isDim = selectedSnakeZone && z.zone !== selectedSnakeZone;
-    const baseClr = ZONE_SNAKE_COLORS[z.zone];
-    const nodeFill = isSel ? (isDark ? '#f8fafc' : '#0f172a') : baseClr;
-    const innerDot = isSel ? (isDark ? '#0f172a' : '#ffffff') : '#ffffff';
-    const op = isDim ? 0.35 : 1.0;
-
-    cols.forEach((c, ci) => {
-      const x = colXs[ci];
-      const y = yOf(ranksByCol[ci][z.zone]);
-      const valStr = c.fmt(z[c.key]);
-      svg += `
-        <g style="cursor:pointer;" opacity="${op}" onclick="selectSnake('${z.zone}')">
-          <circle cx="${x}" cy="${y}" r="${isSel ? 16 : 14}" fill="${nodeFill}" stroke="${isDark ? '#161b22' : '#ffffff'}" stroke-width="2.2"/>
-          <text x="${x}" y="${y + 3.5}" text-anchor="middle" fill="${innerDot}" font-size="9.5" font-weight="800">${valStr}</text>
-        </g>
-      `;
-    });
-
-    const yStart = yOf(ranksByCol[cols.length - 1][z.zone]);
-    const rx = colXs[cols.length - 1] + 26;
-    svg += `
-      <g style="cursor:pointer;" opacity="${op}" onclick="selectSnake('${z.zone}')">
-        <circle cx="${rx}" cy="${yStart}" r="4.5" fill="${baseClr}"/>
-        <text x="${rx + 10}" y="${yStart + 4}" text-anchor="start" fill="${isSel ? tc.text : tc.muted}" font-size="12.5" font-weight="${isSel ? '800' : '700'}">${z.zone}</text>
-      </g>
-    `;
-
-    const yEnd = yOf(ranksByCol[0][z.zone]);
-    const lx = colXs[0] - 58;
-    svg += `
-      <g style="cursor:pointer;" opacity="${op}" onclick="selectSnake('${z.zone}')">
-        <circle cx="${lx}" cy="${yEnd}" r="4.5" fill="${baseClr}"/>
-        <text x="${lx - 10}" y="${yEnd + 4}" text-anchor="end" fill="${isSel ? tc.text : tc.muted}" font-size="12.5" font-weight="${isSel ? '800' : '700'}">${z.zone}</text>
-      </g>
-    `;
-  });
-
-  svg += `</svg>`;
-  document.getElementById('chartViz4Snakes').innerHTML = svg;
-
-  const selObj = zs.find(z => z.zone === selectedSnakeZone);
-  if (selObj) {
-    document.getElementById('snakeInfoBar').innerHTML =
-      `<strong style="color:${tc.text};">${selObj.zone}</strong> (${selObj.n_neighborhoods} שכונות, ${Number(selObj.total_pop || 0).toLocaleString('he-IL')} תושבים): ` +
-      `רמת חיים <strong>${selObj.living_avg}</strong> · נגישות שכונות <strong>${selObj.access_avg}</strong> · נגישות עסקים <strong>${selObj.biz_access_avg}</strong> · שימוש בתח"צ <strong>${selObj.pt_usage_avg}%</strong> · <strong>ממוצע כולל: ${selObj.overall_avg}</strong>.`;
-  } else {
-    document.getElementById('snakeInfoBar').textContent = 'כל האזורים מוצגים יחד — לחצו על אחד הקווים או הכפתורים למעלה כדי להדגיש אזור מסוים.';
-  }
-}
-
-window.selectSnake = function(zoneName) {
-  selectedSnakeZone = (zoneName === null || selectedSnakeZone === zoneName) ? null : zoneName;
-  renderViz4Snakes();
-};
-
 // ============================================================================
 // THEME TOGGLE, VIDEO MODAL & MASTER INIT
 // ============================================================================
@@ -2684,8 +2501,7 @@ function toggleTheme() {
   safeRun('viz1', renderViz1);
   safeRun('viz2', refreshMapView);
   safeRun('viz3', renderViz3);
-  if (viz4Mode === 'bars' || viz4Mode === 'both') safeRun('viz4Bars', renderViz4Bars);
-  if (viz4Mode === 'snakes' || viz4Mode === 'both') safeRun('viz4Snakes', renderViz4Snakes);
+  safeRun('viz4Bars', renderViz4Bars);
 }
 
 function initVideoModal() {
@@ -2764,9 +2580,7 @@ function initApp(data) {
     safeRun('viz3', renderViz3);
   });
 
-  document.querySelectorAll('[data-v4mode]').forEach(btn => {
-    btn.addEventListener('click', () => setViz4Mode(btn.dataset.v4mode));
-  });
+
 
   safeRun('videoModal', initVideoModal);
   safeRun('catTree', buildCategoryTree);
