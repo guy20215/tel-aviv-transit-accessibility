@@ -120,19 +120,36 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .nav-link {
       text-decoration: none;
       color: var(--text);
       background: var(--pill-bg);
       border: 1px solid var(--border);
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      padding: 6px 13px;
+      padding: 5px 11px;
       border-radius: 999px;
       transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .nav-link:hover { background: var(--cb-blue); color: #fff; border-color: var(--cb-blue); }
+    .nav-github {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+      font-weight: 700;
+    }
+    .nav-github:hover { background: #1e293b; border-color: #1e293b; color: #ffffff; }
+    body.dark .nav-github {
+      background: #f1f5f9;
+      color: #0d1117;
+      border-color: #f1f5f9;
+    }
+    body.dark .nav-github:hover { background: #ffffff; border-color: #ffffff; color: #0d1117; }
+    .nav-github svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0; }
 
     .theme-btn {
       font-family: inherit;
@@ -509,6 +526,14 @@
       background: var(--cb-blue);
       color: #fff;
       cursor: pointer;
+      flex-shrink: 0;
+    }
+    #mapZoomTitle {
+      flex: 1;
+      text-align: center;
+      padding: 0 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
     }
     .back-city-btn:hover { opacity: 0.9; }
 
@@ -929,7 +954,8 @@
       <div>
         <h1>נגישות לתחבורה ציבורית, רמת חיים ובתי עסק בתל אביב-יפו</h1>
         <p>
-          אתר ויזואליזציה אינטראקטיבי המשלב את מפקד האוכלוסין 2022 (57 יחידות מפקד), מודל הנגישות המשוקלל (GTFS + GIS עירוני) ומאגר 39,401 בתי העסק ו-1,279 תחנות האוטובוס — בפלטות מותאמות לעיוורי צבעים ובתמיכה מלאה במצב בהיר וכהה.
+          מטרת האתר היא להנגיש בצורה אינטראקטיבית את הקשר בין נגישות לתחבורה ציבורית, רמת חיים ופיזור בתי עסק בשכונות תל אביב-יפו.<br/>
+          האתר מיועד למתכנני תחבורה ונגישות בעירייה, לתושבים ומחפשי דיור (ובפרט לתושבים עם מוגבלויות), וליזמים ולבעלי עסקים.
         </p>
         <div class="hero-badges">
           <span class="h-badge">57 יחידות מפקד (56 מדורגות)</span>
@@ -943,10 +969,14 @@
   <nav class="top-bar">
     <div class="top-bar-inner">
       <div class="nav-links">
-        <a class="nav-link" href="#viz1">ויזו 1: דירוג שכונות אישי</a>
-        <a class="nav-link" href="#viz2">ויזו 2: מפת נגישות עסקים</a>
-        <a class="nav-link" href="#viz3">ויזו 3: רמת חיים מול נגישות</a>
-        <a class="nav-link" href="#viz4">ויזו 4: אזורי העיר (עמודות / נחשים)</a>
+        <a class="nav-link nav-github" href="https://github.com/guy20215/tel-aviv-transit-accessibility" target="_blank" rel="noopener noreferrer" title="מעבר לרפוזיטורי הפרויקט ב-GitHub">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a class="nav-link" href="#viz1">דירוג שכונות לפי העדפות אישיות</a>
+        <a class="nav-link" href="#viz2">מפת נגישות בתי העסק לפי שכונה וקטגוריה</a>
+        <a class="nav-link" href="#viz4">פערים בין חמשת אזורי תל אביב-יפו</a>
+        <a class="nav-link" href="#viz3">הקשר בין רמת החיים לנגישות לתחבורה ציבורית (4 רבעים)</a>
       </div>
       <button class="theme-btn" id="btnThemeToggle" type="button">
         <span id="themeIcon">🌙</span>
@@ -966,19 +996,16 @@
   <main class="container" id="mainApp" style="display:none;">
 
     <!-- ===================================================================== -->
-    <!-- VIZ 1: דירוג שכונות לפי העדפות אישיות (מטלה 1 - חלופה 1 שנבחרה)       -->
+    <!-- דירוג שכונות לפי העדפות אישיות -->
     <!-- ===================================================================== -->
     <section class="viz-card" id="viz1">
       <div class="viz-head">
         <div>
-          <span class="viz-kicker">ויזו 1 • מטלה 1 (חלופה 1 שנבחרה)</span>
           <h2>דירוג שכונות לפי העדפות אישיות</h2>
           <p class="viz-sub">בחרו את המדדים החשובים לכם וקבעו את משקלם באחוזים — הגרף מדרג את השכונות מהגבוהה לנמוכה ומציג את תרומת כל מדד בפלטת צבעים מותאמת לעיוורי צבעים.</p>
         </div>
         <div class="btn-row">
-          <button class="btn btn-video" id="btnOpenVideo" type="button">▶ סרטון הסבר על הוויזו</button>
-          <a class="btn" href="#viz4" onclick="setViz4Mode('bars')">📊 עבור לויזו 4 (עמודות)</a>
-          <a class="btn" href="#viz4" onclick="setViz4Mode('snakes')">〰️ עבור לויזו 4 (נחשים)</a>
+          <button class="btn btn-video" id="btnOpenVideo" type="button">▶ סרטון הסבר</button>
         </div>
       </div>
 
@@ -1036,27 +1063,21 @@
       </div>
 
       <div class="report-explain">
-        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת? (מטלה 1 — חלופה 1 מהדו"ח)</h4>
-        <p><strong>מה היא מציגה:</strong> גרף עמודות אופקי מצטבר שבו כל עמודה מייצגת שכונה בתל אביב-יפו, ומחולקת למקטעים בצבעים מובחנים המייצגים את התרומה המשוקללת של כל מדד (נגישות תחבורתית, רמת חיים, שיעור תעסוקה והגעה ללא רכב) לציון ההתאמה הכולל (0–100).</p>
-        <p><strong>במה היא עוזרת:</strong> מסייעת לתושבים ולמחפשי דיור לזהות את השכונות המתאימות ביותר למגורים בהתאם לחשיבות האישית שהם מעניקים לכל מדד, להשוות בדיוק גבוה את הפערים בציונים הכוללים (לפי אורך העמודות על קו בסיס משותף) ולהבין מיד כיצד שינוי העדפות משנה את הדירוג.</p>
+        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת?</h4>
+        <p>גרף עמודות אופקי מצטבר שבו כל עמודה מייצגת שכונה בתל אביב-יפו ומחולקת למקטעים בצבעים מובחנים, המשקפים את התרומה המשוקללת של כל מדד (נגישות תחבורתית, רמת חיים, שיעור תעסוקה והגעה ללא רכב) לציון ההתאמה הכולל (0–100). התצוגה מסייעת לתושבים ולמחפשי דיור לזהות את השכונות המתאימות ביותר למגורים בהתאם לחשיבות האישית שהם מעניקים לכל מדד, להשוות בדיוק גבוה את הפערים בציונים הכוללים על גבי קו בסיס משותף, ולהבין מיד כיצד שינוי סדר העדיפויות משפיע על דירוג השכונות.</p>
       </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- VIZ 2: מפת נגישות בתי עסק בשכונות (מטלה 2 - חלופה 1 שנבחרה)          -->
+    <!-- מפת נגישות בתי העסק לפי שכונה וקטגוריה -->
     <!-- ===================================================================== -->
     <section class="viz-card" id="viz2">
       <div class="viz-head">
         <div>
-          <span class="viz-kicker">ויזו 2 • מטלה 2 (חלופה 1 שנבחרה)</span>
           <h2>מפת נגישות בתי העסק לפי שכונה וקטגוריה</h2>
-          <p class="viz-sub">השכונות צבועות לפי אחוז העסקים בנגישות גבוהה. לחיצה על שכונה מציגה את <strong>כל 35,668 בתי העסק הפעילים</strong> שבה, צבועים לפי סקאלת הנגישות מאדום (נמוכה) לירוק (גבוהה), וניתן להחליף בין מפת רקע נקייה למפה מפורטת עם מספרי בתים.</p>
+          <p class="viz-sub">השכונות צבועות לפי אחוז העסקים בנגישות גבוהה על גבי מפת רחובות מפורטת (OSM). לחיצה על שכונה מציגה את <strong>כל 35,668 בתי העסק הפעילים</strong> שבה, צבועים לפי ציון הנגישות האישי שלהם, עם אפשרות לסינון מרובה לפי קטגוריות ותתי-קטגוריות.</p>
         </div>
         <div class="btn-row">
-          <div class="seg-group" role="tablist" aria-label="בחירת מפת רקע">
-            <button class="seg-btn active" data-basemap="esri" type="button">🗺️ מפה נקייה (Esri)</button>
-            <button class="seg-btn" data-basemap="osm" type="button">🏠 מפה מפורטת עם סימונים (OSM)</button>
-          </div>
           <label class="btn" style="cursor:pointer;">
             <input type="checkbox" id="chkMapColorblind" /> <span id="lblMapColorblind">פלטת עיוורי צבעים (אדום–כחול)</span>
           </label>
@@ -1066,7 +1087,7 @@
       <div class="viz2-grid">
         <aside class="filter-panel">
           <h3>סינון לפי סוג בית עסק</h3>
-          <div class="filter-note">בחירה בודדת בלבד: בחרו קטגוריה כללית או פתחו (▾) לבחירת תת-קטגוריה מדויקת.</div>
+          <div class="filter-note">בחירה מרובה: סמנו קטגוריה אחת או יותר, או פתחו (▾) לבחירת תתי-קטגוריות מדויקות.</div>
 
           <div class="cat-tree" id="catTree"></div>
 
@@ -1079,7 +1100,7 @@
         <div class="map-stage">
           <div class="map-top-bar" id="mapTopBar">
             <button class="back-city-btn" id="btnBackToCity" type="button">→ חזור למפת כל העיר</button>
-            <div style="font-size:0.86rem;font-weight:700;" id="mapZoomTitle">—</div>
+            <div id="mapZoomTitle">—</div>
           </div>
 
           <div id="tlvMap"></div>
@@ -1092,19 +1113,56 @@
       </div>
 
       <div class="report-explain">
-        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת? (מטלה 2 — חלופה 1 מהדו"ח)</h4>
-        <p><strong>מה היא מציגה:</strong> מפה אינטראקטיבית של 57 שכונות תל אביב-יפו הצבועות לפי אחוז בתי העסק הנגישים לתחב"צ (לפי מספר תחנות האוטובוס ומרחקן הממוצע ברדיוס 400 מ'), בשילוב סינון היררכי לפי סוג העסק. לחיצה על שכונה מבצעת זום-אין, מציגה את <strong>כל בתי העסק הפעילים</strong> בשכונה כנקודות הצבועות מאדום לירוק לפי ציון הנגישות האישי שלהם, ומעבירה את מפת העיר המוקטנת לפינה הימנית-תחתונה עם נקודה אדומה המסמנת את מיקום השכונה.</p>
-        <p><strong>במה היא עוזרת:</strong> מאפשרת לתושבים — ובפרט לתושבים עם מוגבלויות — לזהות בקלות שכונות שבהן שיעור גבוה של עסקים נגישים לצורכי פנאי, שירותים ותעסוקה, ולהשוות בין כל בתי העסק בשכונה לפי קטגוריה, כתובת וציון נגישות.</p>
+        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת?</h4>
+        <p>מפה אינטראקטיבית של 57 שכונות תל אביב-יפו הצבועות לפי אחוז בתי העסק הנגישים לתחבורה ציבורית (על בסיס מספר תחנות האוטובוס ומרחקן הממוצע ברדיוס 400 מטר), בשילוב סינון מרובה והיררכי לפי סוגי העסקים. לחיצה על שכונה מבצעת זום-אין, מציגה את כל בתי העסק הפעילים בה כנקודות מדורגות לפי ציון הנגישות האישי וגודל ריכוז העסקים בכתובת, ומציגה מפה מוקטנת של העיר בפינה הימנית-תחתונה לשימור התמצאות. כך התצוגה מאפשרת לתושבים — ובפרט לתושבים עם מוגבלויות — לאתר שכונות בעלות ריכוז גבוה של עסקים נגישים לצורכי פנאי, שירותים ותעסוקה, ולבחון כל עסק לפי קטגוריה, כתובת, שטח, ותק וציון נגישות.</p>
       </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- VIZ 3: רמת חיים מול נגישות — חלופה 2 (4 רבעים + קו מגמה)              -->
+    <!-- פערים בין חמשת אזורי תל אביב-יפו (עמודות + קו / גרף נחשים)          -->
+    <!-- ===================================================================== -->
+    <section class="viz-card" id="viz4">
+      <div class="viz-head">
+        <div>
+          <h2>פערים בין חמשת אזורי תל אביב-יפו</h2>
+          <p class="viz-sub">השוו בין חמשת אזורי העיר על פני ממוצע רמת החיים, נגישות השכונות, נגישות בתי העסק, אחוז השימוש בתחב"צ והממוצע הכולל — והחליפו בחופשיות בין שתי צורות ההצגה.</p>
+        </div>
+        <div class="seg-group" role="tablist">
+          <button class="seg-btn active" data-v4mode="bars" type="button">📊 עמודות + קו</button>
+          <button class="seg-btn" data-v4mode="snakes" type="button">〰️ גרף נחשים (Bump)</button>
+          <button class="seg-btn" data-v4mode="both" type="button">⇅ שניהם יחד (ממורכז)</button>
+        </div>
+      </div>
+
+      <div class="viz4-compare-grid" id="viz4Grid">
+        <div class="viz4-pane" id="paneViz4Bars">
+          <h3>תצוגת עמודות משולבת קו מקווקו</h3>
+          <div id="chartViz4Bars"></div>
+        </div>
+
+        <div class="viz4-pane" id="paneViz4Snakes" style="display:none;">
+          <h3>תצוגת "נחשים" (Bump Chart) — שינוי דירוג האזורים בין המדדים עד לממוצע הכולל</h3>
+          <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;text-align:center;">
+            כל קו ("נחש") מייצג אזור בעיר. קראו מימין לשמאל מכל מדד ועד עמודת <strong>הממוצע הכולל</strong>. לחצו על קו או על שם אזור כדי להדגיש ולעקוב אחריו.
+          </div>
+          <div class="snakes-zone-pills" id="snakesZonePills"></div>
+          <div id="chartViz4Snakes"></div>
+          <div class="snake-info-bar" id="snakeInfoBar">כל האזורים מוצגים יחד — לחצו על אחד הקווים או הכפתורים למעלה כדי להדגיש אזור מסוים.</div>
+        </div>
+      </div>
+
+      <div class="report-explain">
+        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת?</h4>
+        <p>גרף משולב המשווה בין חמשת אזורי תל אביב-יפו באמצעות שלוש עמודות לכל אזור (ממוצע רמת חיים, ממוצע נגישות שכונות וממוצע נגישות בתי עסק בציר 0–100) לצד קו מקווקו המייצג את אחוז השימוש הממוצע בתחבורה ציבורית (ציר ימני), ולצדו תצוגת "נחשים" (Bump Chart) הממחישה את שינוי הדירוג של כל אזור ממדד למדד ועד לממוצע הכולל. התצוגה מאפשרת למתכנני תחבורה ולקובעי מדיניות להעריך בדיוק כמותי גבוה את הפערים בין חלקי העיר, ולזהות פערים בולטים כמו רמת חיים גבוהה לצד נגישות ושימוש נמוכים בתחב"צ בצפון עבר הירקון לעומת תלות גבוהה בתחב"צ בדרום העיר וביפו.</p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- הקשר בין רמת החיים לנגישות לתחבורה ציבורית (4 רבעים)                 -->
     <!-- ===================================================================== -->
     <section class="viz-card" id="viz3">
       <div class="viz-head">
         <div>
-          <span class="viz-kicker">ויזו 3 • מטלה 3 (חלופה 2 מהדו"ח)</span>
           <h2>הקשר בין רמת החיים לנגישות לתחבורה ציבורית (4 רבעים)</h2>
           <p class="viz-sub">חלוקה ל-4 רבעים לפי ממוצעי המדדים בעיר עם קו מגמה לינארי. הרקעים צבועים בפלטת כחול/ורוד/סגול מותאמת לעיוורי צבעים — לחצו על כל עיגול להצגת פרטי השכונה.</p>
         </div>
@@ -1154,50 +1212,8 @@
       </div>
 
       <div class="report-explain">
-        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת? (מטלה 3 — חלופה 2 מהדו"ח)</h4>
-        <p><strong>מה היא מציגה:</strong> גרף פיזור דו-ממדי הממקם כל שכונה לפי ציון הנגישות לתחב"צ (ציר X) מול מדד רמת החיים (ציר Y), כאשר שטח הנקודה מייצג באופן רציף את מספר התושבים. שני קווים מקווקווים לפי ממוצעי המדדים מחלקים את הגרף ל-4 רבעים צבעוניים בעלי כותרות מצב ברורות, וקו מגמה לינארי ממחיש את כיוון הקשר הכללי.</p>
-        <p><strong>במה היא עוזרת:</strong> מאפשרת למתכנני תחבורה ולתושבים לבחון האם קיים קשר בין רמת החיים לנגישות, לסווג מיידית קבוצות שכונות בעלות מאפיינים דומים ולאתר שכונות חריגות הדורשות התערבות (רביע אפור) או הסתמכות גבוהה על רכב פרטי (רביע ורוד).</p>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- VIZ 4: השוואת אזורי העיר — עמודות + קו  ↔  גרף "נחשים" (Bump Chart)   -->
-    <!-- ===================================================================== -->
-    <section class="viz-card" id="viz4">
-      <div class="viz-head">
-        <div>
-          <span class="viz-kicker">ויזו 4 • מטלה 4 (חלופה 1 מהדו"ח + תצוגת נחשים להשוואה)</span>
-          <h2>פערים בין חמשת אזורי תל אביב-יפו — השוואת עמודות מול גרף "נחשים"</h2>
-          <p class="viz-sub">השוו בין חמשת אזורי העיר על פני ממוצע רמת החיים, נגישות השכונות, נגישות בתי העסק, אחוז השימוש בתחב"צ והממוצע הכולל — והחליפו בחופשיות בין שתי צורות ההצגה.</p>
-        </div>
-        <div class="seg-group" role="tablist">
-          <button class="seg-btn active" data-v4mode="bars" type="button">📊 עמודות + קו (דוח)</button>
-          <button class="seg-btn" data-v4mode="snakes" type="button">〰️ גרף נחשים (Bump)</button>
-          <button class="seg-btn" data-v4mode="both" type="button">⇅ שניהם יחד (ממורכז)</button>
-        </div>
-      </div>
-
-      <div class="viz4-compare-grid" id="viz4Grid">
-        <div class="viz4-pane" id="paneViz4Bars">
-          <h3>תצוגת עמודות משולבת קו מקווקו (חלופה 1 מהדו"ח)</h3>
-          <div id="chartViz4Bars"></div>
-        </div>
-
-        <div class="viz4-pane" id="paneViz4Snakes" style="display:none;">
-          <h3>תצוגת "נחשים" (Bump Chart) — שינוי דירוג האזורים בין המדדים עד לממוצע הכולל</h3>
-          <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;text-align:center;">
-            כל קו ("נחש") מייצג אזור בעיר. קראו מימין לשמאל מכל מדד ועד עמודת <strong>הממוצע הכולל</strong>. לחצו על קו או על שם אזור כדי להדגיש ולעקוב אחריו.
-          </div>
-          <div class="snakes-zone-pills" id="snakesZonePills"></div>
-          <div id="chartViz4Snakes"></div>
-          <div class="snake-info-bar" id="snakeInfoBar">כל האזורים מוצגים יחד — לחצו על אחד הקווים או הכפתורים למעלה כדי להדגיש אזור מסוים.</div>
-        </div>
-      </div>
-
-      <div class="report-explain">
-        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת? (מטלה 4 — חלופה 1 מהדו"ח + תצוגת הנחשים)</h4>
-        <p><strong>מה היא מציגה:</strong> גרף משולב המשווה בין 5 אזורי תל אביב-יפו באמצעות שלוש עמודות לכל אזור (ממוצע רמת חיים, ממוצע נגישות שכונות וממוצע נגישות בתי עסק בציר 0–100) לצד קו מקווקו המייצג את אחוז השימוש הממוצע בתחב"צ (ציר ימני). בנוסף, תצוגת ה"נחשים" (Bump Chart) ממחישה את אותו המידע כדירוג זורם מעמודה לעמודה ומסכמת בעמודת ממוצע כולל לכל אזור.</p>
-        <p><strong>במה היא עוזרת:</strong> מאפשרת למתכנני תחבורה ולקובעי מדיניות להעריך בדיוק כמותי גבוה את הפערים בין חלקי העיר, לזהות היכן יש פער חד בין רמת חיים גבוהה לנגישות נמוכה ושימוש מועט בתחב"צ (צפון עבר הירקון) מול תלות גבוהה בתחב"צ (דרום העיר ויפו), ולהשוות בין שתי צורות הוויזואליזציה.</p>
+        <h4>מה הוויזואליזציה מציגה ובמה היא עוזרת?</h4>
+        <p>גרף פיזור דו-ממדי הממקם כל שכונה לפי ציון הנגישות לתחבורה ציבורית (ציר X) מול מדד רמת החיים (ציר Y), כאשר שטח הנקודה מייצג באופן רציף את מספר התושבים, ושני קווי הממוצע העירוניים מחלקים את הגרף לארבעה רבעים צבעוניים לצד קו מגמה לינארי. התצוגה מאפשרת למתכנני תחבורה ולתושבים לבחון את הקשר הכללי בין רמת החיים לנגישות, לסווג מיידית קבוצות שכונות בעלות מאפיינים דומים ולאתר שכונות חריגות הדורשות התערבות תחבורתית (רביע אפור) או מתאפיינות בתלות גבוהה ברכב פרטי (רביע ורוד).</p>
       </div>
     </section>
 
@@ -1207,7 +1223,7 @@
   <div class="modal-backdrop" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="vidModalTitle">
     <div class="modal-window">
       <div class="modal-header">
-        <h3 id="vidModalTitle">▶ סרטון הסבר — איך להשתמש בדירוג השכונות (ויזו 1)</h3>
+        <h3 id="vidModalTitle">▶ סרטון הסבר — איך להשתמש בדירוג השכונות</h3>
         <button class="viz3-close" id="btnCloseVideo" type="button">×</button>
       </div>
       <div class="modal-body">
@@ -1256,23 +1272,15 @@ let polyLayerGroup = null, bizLayerGroup = null, miniPolyGroup = null, miniDotMa
 let pinCanvasRenderer = null;
 let mapBoundsTimer = null;
 let selectedPinRing = null;
-let selectedFilter = { type: 'ALL', id: 'ALL', label: 'הכל (כל בתי העסק הפעילים)' };
+let selectedSubcats = new Set(); // Empty set = ALL active businesses selected
 let zoomedNbhdName = null;
 let useMapColorblindScale = false;
-let currentBasemap = 'esri'; // 'esri' (clean) or 'osm' (detailed with house numbers & POIs)
 const TLV_BOUNDS = [[32.025, 34.736], [32.150, 34.855]];
 
-const BASEMAPS = {
-  esri: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    attrib: 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, OpenStreetMap contributors',
-    maxNativeZoom: 18
-  },
-  osm: {
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attrib: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
-    maxNativeZoom: 19
-  }
+const OSM_BASEMAP = {
+  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attrib: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>',
+  maxNativeZoom: 19
 };
 
 let selectedV3Nbhd = null;
@@ -1531,12 +1539,39 @@ function switchViz1LimitSmooth(newLimit) {
 // ============================================================================
 // VIZ 2: ALL 35,668 BUSINESSES (RED->GREEN) + BASEMAP SWITCHER + MINI INSET
 // ============================================================================
+function getActiveFilterLabel() {
+  if (selectedSubcats.size === 0 || !Array.isArray(RAW.business_taxonomy)) {
+    return 'הכל (כל בתי העסק)';
+  }
+  const labels = [];
+  RAW.business_taxonomy.forEach(cat => {
+    const subs = cat.subcategories || [];
+    const chosen = subs.filter(sc => selectedSubcats.has(sc.id));
+    if (chosen.length === subs.length && subs.length > 0) {
+      labels.push(cat.label);
+    } else {
+      chosen.forEach(sc => labels.push(sc.label));
+    }
+  });
+  if (labels.length === 0) return 'הכל (כל בתי העסק)';
+  if (labels.length <= 2) return labels.join(' + ');
+  return `${labels[0]}, ${labels[1]} ועוד ${labels.length - 2}`;
+}
+
 function getNbhdFilterCounts(nbhd) {
-  if (selectedFilter.type === 'ALL') {
+  if (selectedSubcats.size === 0) {
     return { total: nbhd.total_businesses || 0, high: nbhd.biz_high_count || 0 };
   }
-  const pair = (nbhd.cat_stats && nbhd.cat_stats[selectedFilter.id]) ? nbhd.cat_stats[selectedFilter.id] : [0, 0];
-  return { total: pair[0], high: pair[1] };
+  let total = 0, high = 0;
+  const cs = nbhd.cat_stats || {};
+  selectedSubcats.forEach(subId => {
+    const pair = cs[subId];
+    if (pair) {
+      total += pair[0];
+      high += pair[1];
+    }
+  });
+  return { total, high };
 }
 
 function updateColorblindCheckboxLabel() {
@@ -1654,6 +1689,30 @@ function renderMapLegend() {
   }
 }
 
+function syncCategoryTreeCheckboxes() {
+  const treeEl = document.getElementById('catTree');
+  if (!treeEl || !Array.isArray(RAW.business_taxonomy)) return;
+  const allChk = document.getElementById('chkBizAll');
+  const isAll = selectedSubcats.size === 0;
+  if (allChk) allChk.checked = isAll;
+
+  RAW.business_taxonomy.forEach(cat => {
+    const subs = cat.subcategories || [];
+    let checkedCnt = 0;
+    subs.forEach(sc => {
+      const subChk = treeEl.querySelector(`input[data-sub-id="${sc.id}"]`);
+      const on = selectedSubcats.has(sc.id);
+      if (subChk) subChk.checked = on;
+      if (on) checkedCnt++;
+    });
+    const catChk = treeEl.querySelector(`input[data-cat-id="${cat.id}"]`);
+    if (catChk) {
+      catChk.checked = subs.length > 0 && checkedCnt === subs.length;
+      catChk.indeterminate = checkedCnt > 0 && checkedCnt < subs.length;
+    }
+  });
+}
+
 function buildCategoryTree() {
   const treeEl = document.getElementById('catTree');
   if (!Array.isArray(RAW.business_taxonomy)) {
@@ -1665,7 +1724,7 @@ function buildCategoryTree() {
     <div class="cat-group">
       <div class="cat-header">
         <label class="cat-radio-lbl">
-          <input type="radio" name="bizFilter" value="ALL::ALL" checked />
+          <input type="checkbox" id="chkBizAll" checked />
           <span>הכל (כל בתי העסק)</span>
         </label>
         <span class="cat-count">${totalActive.toLocaleString('he-IL')} עסקים</span>
@@ -1677,7 +1736,7 @@ function buildCategoryTree() {
     const subsHtml = (cat.subcategories || []).map(sc => `
       <label class="subcat-lbl">
         <span class="subcat-left">
-          <input type="radio" name="bizFilter" value="SUB::${escAttr(sc.id)}" data-label="${escAttr(sc.label)}" />
+          <input type="checkbox" data-sub-id="${escAttr(sc.id)}" data-parent-cat="${escAttr(cat.id)}" />
           <span>${escAttr(sc.label)}</span>
         </span>
         <span class="cat-count">${(sc.total || 0).toLocaleString('he-IL')}</span>
@@ -1688,7 +1747,7 @@ function buildCategoryTree() {
       <div class="cat-group">
         <div class="cat-header">
           <label class="cat-radio-lbl">
-            <input type="radio" name="bizFilter" value="CAT::${escAttr(cat.id)}" data-label="${escAttr(cat.label)}" />
+            <input type="checkbox" data-cat-id="${escAttr(cat.id)}" />
             <span>${escAttr(cat.label)}</span>
           </label>
           <span class="cat-count">${(cat.total || 0).toLocaleString('he-IL')}</span>
@@ -1710,30 +1769,36 @@ function buildCategoryTree() {
     });
   });
 
-  treeEl.querySelectorAll('input[name="bizFilter"]').forEach(inp => {
-    inp.addEventListener('change', e => {
-      const [type, id] = e.target.value.split('::');
-      selectedFilter = {
-        type, id,
-        label: type === 'ALL' ? 'הכל (כל בתי העסק)' : (e.target.dataset.label || id)
-      };
+  const allChk = document.getElementById('chkBizAll');
+  allChk.addEventListener('change', () => {
+    selectedSubcats.clear();
+    syncCategoryTreeCheckboxes();
+    refreshMapView();
+  });
+
+  treeEl.querySelectorAll('input[data-cat-id]').forEach(catChk => {
+    catChk.addEventListener('change', e => {
+      const catId = e.target.dataset.catId;
+      const catObj = RAW.business_taxonomy.find(c => c.id === catId);
+      if (!catObj) return;
+      (catObj.subcategories || []).forEach(sc => {
+        if (e.target.checked) selectedSubcats.add(sc.id);
+        else selectedSubcats.delete(sc.id);
+      });
+      syncCategoryTreeCheckboxes();
       refreshMapView();
     });
   });
-}
 
-function setBasemap(key) {
-  if (!BASEMAPS[key]) return;
-  currentBasemap = key;
-  document.querySelectorAll('[data-basemap]').forEach(b => b.classList.toggle('active', b.dataset.basemap === key));
-  if (!tlvMap || !miniMap) return;
-  const bm = BASEMAPS[key];
-  if (mainTileLayer) tlvMap.removeLayer(mainTileLayer);
-  if (miniTileLayer) miniMap.removeLayer(miniTileLayer);
-  mainTileLayer = L.tileLayer(bm.url, { attribution: bm.attrib, maxNativeZoom: bm.maxNativeZoom, maxZoom: 19 }).addTo(tlvMap);
-  miniTileLayer = L.tileLayer(bm.url, { maxNativeZoom: bm.maxNativeZoom, maxZoom: 18 }).addTo(miniMap);
-  mainTileLayer.bringToBack();
-  miniTileLayer.bringToBack();
+  treeEl.querySelectorAll('input[data-sub-id]').forEach(subChk => {
+    subChk.addEventListener('change', e => {
+      const subId = e.target.dataset.subId;
+      if (e.target.checked) selectedSubcats.add(subId);
+      else selectedSubcats.delete(subId);
+      syncCategoryTreeCheckboxes();
+      refreshMapView();
+    });
+  });
 }
 
 function initLeafletMaps() {
@@ -1754,7 +1819,7 @@ function initLeafletMaps() {
   pinsPane.style.pointerEvents = 'none';
   pinCanvasRenderer = L.canvas({ pane: 'bizPinsPane', padding: 0.5 });
 
-  const bm = BASEMAPS[currentBasemap];
+  const bm = OSM_BASEMAP;
   mainTileLayer = L.tileLayer(bm.url, { attribution: bm.attrib, maxNativeZoom: bm.maxNativeZoom, maxZoom: 19 }).addTo(tlvMap);
   polyLayerGroup = L.layerGroup().addTo(tlvMap);
   bizLayerGroup = L.layerGroup().addTo(tlvMap);
@@ -1788,9 +1853,7 @@ function initLeafletMaps() {
   document.getElementById('btnBackToCity').addEventListener('click', exitNeighborhoodZoom);
   document.getElementById('miniInsetTitle').addEventListener('click', exitNeighborhoodZoom);
   miniMap.on('click', exitNeighborhoodZoom);
-  document.querySelectorAll('[data-basemap]').forEach(btn => {
-    btn.addEventListener('click', () => setBasemap(btn.dataset.basemap));
-  });
+
 
   tlvMap.on('popupclose', () => {
     if (selectedPinRing) {
@@ -2060,16 +2123,15 @@ function renderNeighborhoodPins(nbIdx) {
   const nb = RAW.neighborhoods[nbIdx];
   bizLayerGroup.clearLayers();
 
-  const catIds = RAW.cat_ids || [];
   const subcatIds = RAW.subcat_ids || [];
-  const catFilterIdx = selectedFilter.type === 'CAT' ? catIds.indexOf(selectedFilter.id) : -1;
-  const subFilterIdx = selectedFilter.type === 'SUB' ? subcatIds.indexOf(selectedFilter.id) : -1;
+  const activeSubIdxSet = selectedSubcats.size > 0
+    ? new Set(Array.from(selectedSubcats).map(id => subcatIds.indexOf(id)).filter(i => i >= 0))
+    : null;
 
   const bizList = Array.isArray(RAW.all_businesses) ? RAW.all_businesses : (RAW.accessible_businesses || []);
   const matches = bizList.filter(b => {
     if (b[2] !== nbIdx) return false;
-    if (selectedFilter.type === 'CAT' && b[3] !== catFilterIdx) return false;
-    if (selectedFilter.type === 'SUB' && b[4] !== subFilterIdx) return false;
+    if (activeSubIdxSet && !activeSubIdxSet.has(b[4])) return false;
     return true;
   });
 
@@ -2121,7 +2183,7 @@ function renderNeighborhoodPins(nbIdx) {
 
   const highCount = matches.filter(b => b[5] >= 58.6).length;
   document.getElementById('mapZoomTitle').textContent =
-    `${nb.nameSchuna} • ${matches.length.toLocaleString('he-IL')} עסקים ב-${groups.length.toLocaleString('he-IL')} כתובות (${highCount.toLocaleString('he-IL')} בנגישות גבוהה) • ${selectedFilter.label}`;
+    `${nb.nameSchuna} • ${matches.length.toLocaleString('he-IL')} עסקים ב-${groups.length.toLocaleString('he-IL')} כתובות (${highCount.toLocaleString('he-IL')} בנגישות גבוהה) • ${getActiveFilterLabel()}`;
 
   const pinStroke = isDark ? '#0d1117' : (useMapColorblindScale ? '#0f172a' : '#1e293b');
   const baseWeight = (!isDark && useMapColorblindScale) ? 1.5 : 1.25;
