@@ -930,23 +930,52 @@
       .hero p { font-size: 0.85rem; }
       .h-badge { font-size: 0.72rem; padding: 3px 9px; }
 
-      .top-bar { padding: 8px 10px; }
-      .top-bar-inner { flex-wrap: nowrap; gap: 8px; }
-      .nav-links {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-        padding-bottom: 2px;
-        flex: 1;
-        min-width: 0;
+      .top-bar {
+        position: static;
+        padding: 8px 10px;
       }
-      .nav-links::-webkit-scrollbar { display: none; }
-      .nav-link { white-space: nowrap; flex-shrink: 0; font-size: 0.76rem; padding: 5px 10px; }
-      .theme-btn { white-space: nowrap; flex-shrink: 0; font-size: 0.76rem; padding: 5px 10px; }
+      .top-bar-inner {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        align-items: stretch;
+      }
+      .nav-links {
+        display: contents;
+      }
+      .nav-link {
+        white-space: normal;
+        text-align: center;
+        justify-content: center;
+        line-height: 1.25;
+        font-size: 0.74rem;
+        padding: 7px 8px;
+        border-radius: 10px;
+        min-height: 40px;
+      }
+      .nav-github {
+        order: 1;
+        min-height: 34px;
+        padding: 6px 10px;
+      }
+      .theme-btn {
+        order: 2;
+        justify-content: center;
+        text-align: center;
+        white-space: nowrap;
+        font-size: 0.75rem;
+        padding: 6px 10px;
+        border-radius: 10px;
+        min-height: 34px;
+        border-width: 1.5px;
+      }
+      .nav-links a[href="#viz1"] { order: 3; }
+      .nav-links a[href="#viz2"] { order: 4; }
+      .nav-links a[href="#viz4"] { order: 5; }
+      .nav-links a[href="#viz3"] { order: 6; }
 
       .container { padding: 0 10px; margin: 14px auto 40px; }
-      .viz-card { padding: 14px 12px; margin-bottom: 18px; border-radius: 12px; scroll-margin-top: 58px; }
+      .viz-card { padding: 14px 12px; margin-bottom: 18px; border-radius: 12px; scroll-margin-top: 12px; }
       .viz-head { padding-bottom: 10px; margin-bottom: 12px; gap: 8px; }
       .viz-head h2 { font-size: 1.12rem; }
       .viz-sub { font-size: 0.82rem; }
@@ -1458,7 +1487,34 @@ function renderViz1() {
   const chartDiv = document.getElementById('chartViz1');
   chartDiv.style.height = h + 'px';
 
-  const yLabels = shown.map(d => (mob && d.nameSchuna.length > 18 ? d.nameSchuna.slice(0, 17) + '…' : d.nameSchuna));
+  const MOBILE_NBHD_LABELS = {
+    'הצפון הישן -החלק הצפוני (ונמל תל-אביב)': 'הצפון הישן (צפון)',
+    'הצפון הישן - החלק הדרומי':               'הצפון הישן (דרום)',
+    'הצפון החדש - החלק הצפוני':               'הצפון החדש (צפון)',
+    'הצפון החדש - סביבת ככר המדינה':          'הצפון החדש (ככר)',
+    'הצפון החדש - החלק הדרומי':               'הצפון החדש (דרום)',
+    'תל ברוך צפון, תך ברוך ומעוז אביב':       'תל ברוך ומעוז אביב',
+    'גלילות, צוקי אביב ואזור שדה דב':         'גלילות וצוקי אביב',
+    'רמת אביב (ואוניברסיטת תל-אביב)':         'רמת אביב',
+    'צפון יפו, יפו העתיקה ונמל יפו':          'צפון יפו והעתיקה',
+    'גבעת הרצל, אזור המלאכה יפו':             'גבעת הרצל ומלאכה',
+    'פקרית השלום (ופארק החורשות)':            'פקרית השלום',
+    'עזרא והארגזים (ופארק דרום)':             'עזרא והארגזים',
+    'נוה אליעזר וכפר שלם מזרח':               'נוה אליעזר (מזרח)',
+    'נוה ברבור, כפר שלם מערב':                'נוה ברבור (מערב)',
+    "תל-כביר-נוה עופר, יפו ב'":               'תל-כביר / נוה עופר',
+    'מכללת יפו-תל-אביב ודקר':                 'מכללת יפו ודקר',
+    'רמת הטייסים (ואורות)':                   'רמת הטייסים',
+    'רמת החי"ל (ועתידים)':                    'רמת החי"ל ועתידים',
+    'המשתלה (וקריית שאול)':                   'המשתלה וקרית שאול',
+    "יפו ד' (גבעת התמרים)":                   "יפו ד' (התמרים)",
+    'צהלון ושיכוני חיסכון':                   'צהלון וחיסכון',
+    'גני צהלה ורמות צהלה':                    'גני ורמות צהלה',
+  };
+  const yLabels = shown.map(d => d.nameSchuna);
+  const yTickLabels = mob
+    ? yLabels.map(name => MOBILE_NBHD_LABELS[name] || (name.length > 18 ? name.slice(0, 17) + '…' : name))
+    : yLabels;
 
   const traces = V1_METRICS.filter(m => weights[m.key] > 0).map(m => ({
     type: 'bar',
@@ -1485,7 +1541,7 @@ function renderViz1() {
     x: shown.map(d => d.total + 1.5),
     text: shown.map(d => `<b>${d.total.toFixed(1)}</b>`),
     textposition: 'middle right',
-    textfont: { size: v1Limit === 'ALL' ? 10.5 : 12.5, color: tc.text, family: 'Heebo, sans-serif' },
+    textfont: { size: mob ? (v1Limit === 'ALL' ? 8.8 : 10.5) : (v1Limit === 'ALL' ? 10.5 : 12.5), color: tc.text, family: 'Heebo, sans-serif' },
     hoverinfo: 'skip',
   });
 
@@ -1501,10 +1557,10 @@ function renderViz1() {
       font: { size: mob ? 13 : 15, color: tc.text },
       y: 0.98
     },
-    margin: mob ? { t: 96, b: 48, l: 118, r: 28 } : { t: 84, b: 56, l: 215, r: 44 },
+    margin: mob ? { t: 96, b: 48, l: 122, r: 28 } : { t: 84, b: 56, l: 215, r: 44 },
     xaxis: {
       title: { text: 'ציון התאמה משוקלל (0–100)', standoff: 8, font: { size: mob ? 10.5 : 12 } },
-      range: [0, mob ? 115 : 108],
+      range: [0, mob ? 120 : 108],
       fixedrange: true,
       gridcolor: tc.grid,
       zerolinecolor: tc.grid
@@ -1513,6 +1569,7 @@ function renderViz1() {
       autorange: 'reversed',
       dtick: 1,
       fixedrange: true,
+      ...(mob ? { tickmode: 'array', tickvals: yLabels, ticktext: yTickLabels } : {}),
       tickfont: { size: mob ? (v1Limit === 'ALL' ? 9.5 : 10.5) : (v1Limit === 'ALL' ? 10.5 : 12.5), color: tc.text }
     },
     legend: {
@@ -2575,23 +2632,6 @@ function toggleTheme() {
   safeRun('viz2', refreshMapView);
   safeRun('viz3', renderViz3);
   safeRun('viz4Bars', renderViz4Bars);
-
-  let resizeTimer = null;
-  let lastMobileState = isMobileViewport();
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      const nowMobile = isMobileViewport();
-      if (nowMobile !== lastMobileState) {
-        lastMobileState = nowMobile;
-        safeRun('viz1', renderViz1);
-        safeRun('viz3', renderViz3);
-        safeRun('viz4Bars', renderViz4Bars);
-      }
-      if (tlvMap) tlvMap.invalidateSize();
-      if (miniMap && zoomedNbhdName !== null) miniMap.invalidateSize();
-    }, 180);
-  });
 }
 
 function initVideoModal() {
@@ -2678,6 +2718,23 @@ function initApp(data) {
   safeRun('viz2', initLeafletMaps);
   safeRun('viz3', renderViz3);
   safeRun('viz4Bars', renderViz4Bars);
+
+  let resizeTimer = null;
+  let lastMobileState = isMobileViewport();
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const nowMobile = isMobileViewport();
+      if (nowMobile !== lastMobileState) {
+        lastMobileState = nowMobile;
+        safeRun('viz1', renderViz1);
+        safeRun('viz3', renderViz3);
+        safeRun('viz4Bars', renderViz4Bars);
+      }
+      if (tlvMap) tlvMap.invalidateSize();
+      if (miniMap && zoomedNbhdName !== null) miniMap.invalidateSize();
+    }, 180);
+  });
 }
 
 fetch('dashboard_data.json?v=6.0', { cache: 'no-store' })
